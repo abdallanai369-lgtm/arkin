@@ -73,38 +73,42 @@ svg.sp{width:100%;height:60px;margin-top:8px}svg.sp path{fill:none;stroke:#ff3b2
 .note h3{margin:0 0 6px;color:var(--tx);font-size:16px}
 footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body><div class="wrap">
+.tag{cursor:pointer}textarea{resize:vertical;font-family:inherit;font-size:15px}
+#modal{display:none;position:fixed;inset:0;z-index:50;background:#000c;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
+#modal .box{max-width:640px;width:100%;margin:auto}#modal label{display:block;margin:12px 0 4px;color:var(--mut);font-size:13px}
+.warn{background:#ff2d2d18;border:1px solid #ff2d2d66;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.8;color:#ffb3ad}
+iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="brainsym" viewBox="0 0 100 100"><g fill="none" stroke="#ff3b2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14c-6-6-18-4-22 4-8 0-14 8-12 16-6 4-6 14 0 18-2 8 4 16 12 16 3 8 14 12 22 6"/><path d="M50 14c6-6 18-4 22 4 8 0 14 8 12 16 6 4 6 14 0 18 2 8-4 16-12 16-3 8-14 12-22 6"/><path d="M50 14v72"/><path d="M50 34h-12l-6 8M50 52H36l-6 8M50 68h-10M50 34h12l6 8M50 52h14l6 8M50 68h10"/></g><g fill="#ff3b2d"><circle cx="32" cy="42" r="2.4"/><circle cx="30" cy="60" r="2.4"/><circle cx="68" cy="42" r="2.4"/><circle cx="70" cy="60" r="2.4"/></g></symbol></defs></svg>
 <nav>
 <div class="logo" data-go="home"><svg><use href="#brainsym"/></svg><div><span class="brand">أركين</span><br><small class="brandsub">Arkin · by TITAN Digital</small></div></div>
 <div class="links" id="links"><a data-go="home">الرئيسية</a><a data-go="build">ابنِ مشروع</a><a data-go="chat">المحادثة</a><a data-go="dash">لوحة التحكم</a><a data-go="price">الخطط</a><a data-go="login" id="authlink">دخول</a></div>
-<span class="tag" id="themebtn" title="تبديل الاسم الظاهر">الاسم: Arkin ⇄ Abdallahjoker AI</span>
+<span class="tag" id="setbtn">⚙ مفتاح API</span>
 </nav>
 
 <section class="scr on" id="s-home">
 <svg class="brain"><use href="#brainsym"/></svg>
 <h1>اكتب <em>كلمة واحدة</em><br>واطلع بمشروع جاهز</h1>
-<p class="sub">موقع أو تطبيق أو لعبة. اكتب الفكرة في كلمة، اختار النوع، وخد مشروع شغال تعاينه وتنزّله فورًا. <span class="badge real">القوالب شغالة</span> <span class="badge demo">الذكاء الاصطناعي: قريبًا</span></p>
+<p class="sub">موقع أو تطبيق أو لعبة. اكتب الفكرة في كلمة، اختار النوع، وخد مشروع شغال تعاينه وتنزّله فورًا. <span class="badge real">القوالب شغالة</span> <span class="badge real">الذكاء الاصطناعي: بمفتاحك أنت</span> <span class="badge real">محرك 3D</span></p>
 <div class="center"><button class="btn" data-go="build">ابدأ البناء</button> &nbsp; <button class="btn g" data-go="chat">جرّب المحادثة</button></div>
 <div class="grid">
 <div class="glass"><svg class="ic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><h3>مشروع جاهز بكلمة</h3><p>موقع أو تطبيق أو لعبة بملف HTML واحد، تعاينه وتنزّله وتعدّل عليه.</p></div>
 <div class="glass"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><h3>حساب ولوحة تحكم</h3><p>شاشات دخول وتسجيل ولوحة تحكم كنموذج عرض. الحساب محفوظ في متصفحك فقط.</p></div>
-<div class="glass"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><h3>محرك قابل للتوصيل</h3><p>أركين هو المحرك. الخطوة الجاية توصيله بنماذج ذكاء اصطناعي حقيقية بمفتاح API خاص بصاحب الحساب.</p></div>
+<div class="glass"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><h3>ذكاء اصطناعي بمفتاحك + تبديل تلقائي</h3><p>أدخل مفتاح OpenRouter (أو أي مزوّد) في الإعدادات، وحدد سلسلة نماذج بالترتيب. لو نموذج وصل للحد أو فشل، أركين ينتقل للي بعده تلقائيًا.</p></div>
 </div></section>
 
 <section class="scr" id="s-build">
-<h1>ابنِ <em>مشروعك</em></h1><p class="sub">التوليد حاليًا من قوالب داخل المتصفح، وليس من نموذج ذكاء اصطناعي.</p>
+<h1>ابنِ <em>مشروعك</em></h1><p class="sub">اختر وضع القوالب (بدون مفتاح) أو وضع الذكاء الاصطناعي (بمفتاحك).</p>
 <div class="glass" style="max-width:760px;margin:auto">
-<div class="types" id="types"><button data-t="site" class="on">🌐 موقع</button><button data-t="app">📱 تطبيق</button><button data-t="game">🎮 لعبة</button></div>
+<div class="types" id="types"><button data-t="site" class="on">🌐 موقع</button><button data-t="app">📱 تطبيق</button><button data-t="game">🎮 لعبة 2D</button><button data-t="g3">🧊 لعبة 3D (محرك أركين)</button></div><div class="types" id="modes"><button data-m="tpl" class="on">⚙ قوالب (بدون ذكاء اصطناعي)</button><button data-m="ai">✨ ذكاء اصطناعي (بمفتاحك)</button></div>
 <div class="row"><input class="t" id="w" placeholder="مثال: قهوة، عيادة، فضاء، ثعبان…" maxlength="30"><button class="btn" id="go">ابنِ ✦</button></div>
-<div class="chips" id="chips"></div></div>
+<div class="chips" id="chips"></div><div id="aibox" style="display:none;margin-top:12px"><textarea id="extra" rows="2" placeholder="تفاصيل إضافية (اختياري): ألوان، مزايا، أسلوب…"></textarea><div class="sub" style="margin:8px 0 0;font-size:13px;text-align:right">بيستخدم سلسلة النماذج في الإعدادات بالترتيب، ولو نموذج وصل للحد أو فشل بينتقل للي بعده. التكلفة والحدود على حسابك عند المزوّد.</div></div><pre id="stat" style="height:auto;min-height:0;max-height:160px;margin-top:12px;white-space:pre-wrap;background:transparent;border:0;color:#ffb3ad;padding:0;direction:rtl;text-align:right;font-family:inherit"></pre></div>
 <div id="out"><div class="bar"><b id="ttl"></b><div class="acts"><button id="re">🎲 نسخة تانية</button><button id="cp">نسخ الكود</button><button class="p" id="dl">⬇ تنزيل</button></div></div>
 <div class="tabs"><button class="on" data-v="pv">معاينة</button><button data-v="cd">الكود</button></div>
 <div class="frame" id="pv"><iframe id="fr" sandbox="allow-scripts"></iframe></div><pre id="cd" style="display:none"></pre></div>
 </section>
 
 <section class="scr" id="s-chat">
-<h1>محادثة <em>تجريبية</em></h1><p class="sub"><span class="badge demo">محاكاة</span> الردود مكتوبة مسبقًا، ولا يوجد نموذج ذكاء اصطناعي متصل. اكتب كلمة وهتقدر تبنيها مباشرة.</p>
+<h1>محادثة <em>تجريبية</em></h1><p class="sub"><span class="badge demo">محاكاة</span> الردود هنا مكتوبة مسبقًا (مش نموذج). اكتب كلمة وهتقدر تبنيها مباشرة، وللتوليد بنموذج حقيقي استخدم صفحة «ابنِ مشروع» بوضع الذكاء الاصطناعي.</p>
 <div class="glass chat"><div id="msgs"></div><div class="send"><input class="t" id="ci" placeholder="اكتب رسالة أو كلمة…"><button class="btn" id="cs">إرسال</button></div></div>
 </section>
 
@@ -121,7 +125,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
 <h1>الخطط <em>(عرض توضيحي)</em></h1><p class="sub">مفيش دفع ولا اشتراك حقيقي دلوقتي. دي شاشة عرض للشكل المستقبلي.</p>
 <div class="grid">
 <div class="glass price"><h3>تجريبي</h3><div class="big">مجاني الآن</div><ul><li>بناء بالقوالب</li><li>معاينة وتنزيل</li></ul><button class="btn" data-go="build">ابدأ</button></div>
-<div class="glass price"><h3>بالذكاء الاصطناعي</h3><div class="big">قريبًا</div><ul><li>توليد حر بنماذج حقيقية</li><li>بمفتاح API خاص بك</li><li>التكلفة على الاستخدام</li></ul><button class="btn g" disabled style="opacity:.6">غير متاح بعد</button></div>
+<div class="glass price"><h3>بالذكاء الاصطناعي</h3><div class="big">بمفتاحك</div><ul><li>توليد حر بنماذج حقيقية</li><li>تبديل تلقائي بين النماذج</li><li>التكلفة والحدود عند المزوّد</li></ul><button class="btn" data-go="build">جرّب</button></div>
 <div class="glass price"><h3>للفرق</h3><div class="big">قريبًا</div><ul><li>حسابات وسيرفر</li><li>مشاريع محفوظة</li></ul><button class="btn g" disabled style="opacity:.6">غير متاح بعد</button></div>
 </div></section>
 
@@ -133,10 +137,104 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
 <div class="note"><h3>بصراحة: إيه اللي شغال دلوقتي؟</h3>
 <div><span class="badge real">شغال</span> بناء مواقع وتطبيقات وألعاب من قوالب داخل المتصفح، ملف HTML حقيقي يتنزّل.</div>
 <div><span class="badge demo">عرض</span> الحساب والمحادثة ولوحة التحكم والخطط شاشات نموذجية، وأرقامها توضيحية ما عدا عدّاد مشاريعك.</div>
-<div><span class="badge demo">قريبًا</span> التوليد الحر بنماذج ذكاء اصطناعي عن طريق مفتاح API خاص بصاحب الحساب.</div>
-<div style="margin-top:6px">المنصة <b>ليست نموذج ذكاء اصطناعي</b> ولا تستدعي أي نموذج حاليًا.</div></div>
-<footer><span class="brand">أركين</span> · منتج من TITAN Digital · نموذج تجريبي</footer>
+<div><span class="badge real">شغال بمفتاحك</span> التوليد بنماذج ذكاء اصطناعي حقيقية من مزوّد تختاره، بمفتاح API بتاعك إنت، مع انتقال تلقائي بين النماذج. الجودة والتكلفة والحدود حسب حسابك عند المزوّد.</div><div><span class="badge real">شغال</span> محرك ويب ثلاثي الأبعاد (WebGL) بدقة عرض حتى 4K. هو محرك ويب صغير وليس بديلًا ليونيتي، والأداء حسب الجهاز.</div>
+<div style="margin-top:6px">أركين <b>ليس نموذج ذكاء اصطناعي</b>: هو واجهة تستدعي النموذج الذي تختاره بمفتاحك. بدون مفتاح، يعمل وضع القوالب فقط.</div></div>
+<div id="modal"><div class="glass box"><h2>⚙ إعدادات الذكاء الاصطناعي</h2>
+<div class="warn"><b>تنبيه أمان:</b> المفتاح بيتحفظ في متصفحك فقط (مش بيتبعت لأي سيرفر تبعنا، والنداء بيروح مباشرة من المتصفح للمزوّد). أي حد يوصل لمتصفحك أو لإضافة فيه ممكن يقرأه. استخدم مفتاح بحد صرف صغير، ولا تدخله على جهاز عام.</div>
+<label style="margin-top:14px"><input type="checkbox" id="remember"> احفظ المفاتيح في هذا المتصفح (localStorage). لو مش مفعّل بتتمسح بإغلاق التبويب.</label>
+<div id="keys"></div>
+<label>عنوان المزوّد المخصص (يبدأ بـ https وينتهي قبل /chat/completions)</label><input class="t" id="cbase" dir="ltr" placeholder="https://example.com/v1">
+<label>سلسلة النماذج بالترتيب (سطر لكل نموذج، الصيغة: مزوّد | اسم-النموذج). لو الأول فشل أو وصل للحد بينتقل للتالي:</label>
+<textarea class="t" id="chain" rows="5" dir="ltr" placeholder="openrouter | model-id&#10;anthropic | model-id&#10;gemini | model-id"></textarea>
+<div class="acts" style="margin-top:12px"><button class="p" id="msave">حفظ</button><button id="msuggest">اقتراح سلسلة مجانية (OpenRouter)</button><button id="mtest">اختبار مفتاح OpenRouter</button><button id="mclose">إغلاق</button></div>
+<div id="setmsg" class="sub" style="margin:10px 0 0;text-align:right"></div></div></div><footer><span class="brand">أركين</span> · منتج من TITAN Digital · نموذج تجريبي</footer>
 </div>
+<script type="text/plain" id="engsrc">/* Arkin Engine v0.1 - small web 3D engine on top of three.js (WebGL). Not Unity. */
+class ArkinEngine{
+  constructor(o={}){
+    this.o=o;this.THREE=THREE;this.quality=o.quality||'auto';
+    const c=this.canvas=document.createElement('canvas');document.body.appendChild(c);
+    c.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0';
+    this.renderer=new THREE.WebGLRenderer({canvas:c,antialias:true});
+    this.renderer.shadowMap.enabled=true;
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(o.background??0x0a0a14);
+    if(o.fog!==false)this.scene.fog=new THREE.Fog(this.scene.background,35,130);
+    this.camera=new THREE.PerspectiveCamera(60,1,0.1,600);this.camera.position.set(0,9,14);
+    this.scene.add(new THREE.HemisphereLight(0xbfd4ff,0x221018,0.9));
+    const sun=this.sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(20,40,15);sun.castShadow=true;
+    sun.shadow.mapSize.set(2048,2048);const s=sun.shadow.camera;s.left=-40;s.right=40;s.top=40;s.bottom=-40;s.far=140;
+    this.scene.add(sun);
+    this.statics=[];this.bodies=[];this.updates=[];this.gravity=o.gravity??-30;this.t=0;this._follow=null;
+    this.keys=new Set();this.stick={x:0,y:0};this._jump=false;
+    addEventListener('keydown',e=>{this.keys.add(e.code);if(e.code==='Space'){this._jump=true;e.preventDefault()}});
+    addEventListener('keyup',e=>this.keys.delete(e.code));
+    let org=null;
+    c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX<innerWidth/2)org={x:t.clientX,y:t.clientY,id:t.identifier};else this._jump=true}e.preventDefault()},{passive:false});
+    c.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(org&&t.identifier===org.id){this.stick.x=Math.max(-1,Math.min(1,(t.clientX-org.x)/50));this.stick.y=Math.max(-1,Math.min(1,(t.clientY-org.y)/50))}e.preventDefault()},{passive:false});
+    c.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(org&&t.identifier===org.id){org=null;this.stick.x=this.stick.y=0}});
+    this._ui();this.resize();addEventListener('resize',()=>this.resize());
+  }
+  _ui(){
+    const d=document.createElement('div');d.style.cssText='position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;font:600 14px system-ui,Tahoma;color:#fff;pointer-events:none;text-shadow:0 0 6px #000;direction:rtl;gap:8px';
+    this.hudEl=document.createElement('div');this.hudEl.style.cssText='background:#0008;padding:8px 14px;border-radius:12px;border:1px solid #ff2d2d66;max-width:60%';
+    const r=document.createElement('div');r.style.cssText='pointer-events:auto;display:flex;gap:6px;align-items:center;background:#0008;padding:6px 10px;border-radius:12px;border:1px solid #ff2d2d66;font-size:12px';
+    this.fpsEl=document.createElement('span');
+    const sel=document.createElement('select');sel.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;padding:2px';
+    [['auto','Auto'],['1080p','1080p'],['1440p','1440p'],['4k','4K']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)});
+    sel.value=this.quality;sel.onchange=()=>{this.quality=sel.value;this.resize()};
+    const fs=document.createElement('button');fs.textContent='⛶';fs.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;cursor:pointer';fs.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
+    r.append(this.fpsEl,'الدقة:',sel,fs);d.append(this.hudEl,r);document.body.appendChild(d);
+    document.body.style.cssText+=';margin:0;overflow:hidden;background:#000';
+  }
+  hud(h){this.hudEl.innerHTML=h}
+  resize(){
+    const W=innerWidth,H=innerHeight,a=W/H;let h;
+    if(this.quality==='4k')h=2160;else if(this.quality==='1440p')h=1440;else if(this.quality==='1080p')h=1080;else h=Math.round(H*Math.min(devicePixelRatio||1,2));
+    this.renderer.setPixelRatio(1);this.renderer.setSize(Math.round(h*a),h,false);
+    this.camera.aspect=a;this.camera.updateProjectionMatrix();this.renderH=h;
+  }
+  _mesh(geo,o){
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:o.color??0xffffff,roughness:o.rough??0.55,metalness:o.metal??0.15,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1}));
+    m.castShadow=true;m.receiveShadow=true;if(o.pos)m.position.set(...o.pos);this.scene.add(m);return m;
+  }
+  box(o){const[w,h,d]=o.size||[1,1,1];const m=this._mesh(new THREE.BoxGeometry(w,h,d),o);const half=new THREE.Vector3(w/2,h/2,d/2);
+    if(o.static)this.statics.push({mesh:m,half});if(o.body)this._body(m,half);return m}
+  sphere(o){const r=o.r||1;const m=this._mesh(new THREE.SphereGeometry(r,32,24),o);if(o.body)this._body(m,new THREE.Vector3(r,r,r));return m}
+  _body(m,half){m.vel=new THREE.Vector3();m.half=half;m.grounded=false;this.bodies.push(m)}
+  axis(){const k=this.keys;let x=(k.has('KeyD')||k.has('ArrowRight')?1:0)-(k.has('KeyA')||k.has('ArrowLeft')?1:0);let y=(k.has('KeyS')||k.has('ArrowDown')?1:0)-(k.has('KeyW')||k.has('ArrowUp')?1:0);
+    x+=this.stick.x;y+=this.stick.y;const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y}}
+  jump(){const j=this._jump;this._jump=false;return j}
+  onUpdate(f){this.updates.push(f)}
+  follow(m,off=[0,9,12],k=4){this._follow={m,off:new THREE.Vector3(...off),k}}
+  _phys(dt){
+    for(const b of this.bodies){
+      b.vel.y+=this.gravity*dt;b.position.addScaledVector(b.vel,dt);b.grounded=false;
+      for(const s of this.statics){
+        const sp=s.mesh.position,dx=b.position.x-sp.x,dy=b.position.y-sp.y,dz=b.position.z-sp.z;
+        const px=b.half.x+s.half.x-Math.abs(dx),py=b.half.y+s.half.y-Math.abs(dy),pz=b.half.z+s.half.z-Math.abs(dz);
+        if(px>0&&py>0&&pz>0){
+          if(py<=px&&py<=pz){b.position.y+=py*Math.sign(dy||1);if(dy>0){if(b.vel.y<0)b.vel.y=0;b.grounded=true}else if(b.vel.y>0)b.vel.y=0}
+          else if(px<=pz){b.position.x+=px*Math.sign(dx||1);b.vel.x=0}
+          else{b.position.z+=pz*Math.sign(dz||1);b.vel.z=0}
+        }
+      }
+    }
+  }
+  start(){
+    let last=performance.now(),fa=0,n=0,fl=last;
+    const loop=now=>{
+      const dt=Math.min(0.05,(now-last)/1000);last=now;this.t+=dt;
+      const steps=Math.ceil(dt/(1/120))||1;for(let i=0;i<steps;i++)this._phys(dt/steps);
+      for(const f of this.updates)f(dt,this.t);
+      if(this._follow){const f=this._follow,tp=f.m.position.clone().add(f.off);this.camera.position.lerp(tp,1-Math.exp(-f.k*dt));this.camera.lookAt(f.m.position.x,f.m.position.y+1,f.m.position.z)}
+      this.renderer.render(this.scene,this.camera);
+      n++;if(now-fl>500){this.fpsEl.textContent=Math.round(n*1000/(now-fl))+' FPS · '+this.renderH+'p';n=0;fl=now}
+      requestAnimationFrame(loop);
+    };requestAnimationFrame(loop);
+  }
+}
+const Arkin={Engine:ArkinEngine,THREE};
+</script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let type='site',cur=null,seed=0;
@@ -158,17 +256,122 @@ return head(W,p,`body{display:flex;flex-direction:column;align-items:center;padd
 
 function go(n){$$('section.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));$$('#links a').forEach(a=>a.classList.toggle('on',a.dataset.go===n));if(n==='dash')$('#nproj').textContent=store.get('arkin_n','0');scrollTo({top:0,behavior:'smooth'});if(location.hash!=='#'+n)history.replaceState(null,'','#'+n)}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
-const names=[['أركين','Arkin · by TITAN Digital'],['Abdallahjoker AI','Powered by Arkin engine · TITAN Digital']];
-function brand(i){store.set('arkin_brand',i);$$('.brand').forEach(b=>b.textContent=names[i][0]);$('.brandsub').textContent=names[i][1];document.title=names[i][0]+' — بناء المشاريع بكلمة واحدة'}
-$('#themebtn').onclick=()=>brand(store.get('arkin_brand','0')==='0'?1:0);brand(+store.get('arkin_brand','0'));
-const ex={site:['قهوة','عيادة','فضاء','جيم','مطعم'],app:['مهام','عادات','مصروفات','قراءة'],game:['ثعبان','فضاء','نينجا','كنز']};
+const ex={site:['قهوة','عيادة','فضاء','جيم','مطعم'],app:['مهام','عادات','مصروفات','قراءة'],game:['ثعبان','فضاء','نينجا','كنز'],g3:['فضاء','غابة','نينجا','كنز']};
 function chips(){$('#chips').innerHTML=ex[type].map(x=>`<button>${x}</button>`).join('');$$('#chips button').forEach(b=>b.onclick=()=>{$('#w').value=b.textContent;build()})}
 $$('#types button').forEach(b=>b.onclick=()=>{$$('#types button').forEach(x=>x.classList.remove('on'));b.classList.add('on');type=b.dataset.t;chips()});chips();
-function build(){const w=$('#w').value.trim();if(!w){$('#w').focus();return}seed=0;make(w)}
-function make(w){const g={site:genSite,app:genApp,game:genGame}[type];cur={w,html:g(w,seed)};store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
-$('#out').style.display='block';$('#ttl').textContent=({site:'موقع',app:'تطبيق',game:'لعبة'})[type]+' «'+w+'»';$('#fr').srcdoc=cur.html;$('#cd').textContent=cur.html;setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
+/* ===== 3D templates (target: Arkin Engine) ===== */
+function wrap3d(js,title){const E=document.getElementById('engsrc').textContent;
+return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title></head><body><script type="module">import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";\n'+E+'\n'+js.replace(/<\/script/gi,'<\\/script')+'\n'+S}
+function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=k%2;
+const head=`const WORD=${JSON.stringify(w)},H=${H};const col=(s,l)=>new THREE.Color().setHSL(H/360,s,l);let sd=${SD};const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const eng=new Arkin.Engine({background:col(.5,.06)});const help='<br><small>WASD / أسهم: حركة · مسافة: قفز · لمس: اسحب يسار وانقر يمين</small>';
+`;
+const A=`eng.box({size:[70,1,70],color:col(.5,.18),pos:[0,-.5,0],static:true});
+for(let i=0;i<10;i++){const s=2+rnd()*3,h=1+rnd()*3;eng.box({size:[s,h,s],color:col(.7,.35),pos:[(rnd()-.5)*50,h/2,(rnd()-.5)*50],static:true})}
+const p=eng.sphere({r:.8,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,3,0],body:true});
+const stars=[];for(let i=0;i<14;i++)stars.push(eng.box({size:[.8,.8,.8],color:0xffd24d,emissive:0xff9a00,glow:1.2,pos:[(rnd()-.5)*52,1.6,(rnd()-.5)*52]}));
+let score=0,time=60,over=false;eng.follow(p,[0,10,13]);
+eng.onUpdate((dt,t)=>{
+ if(!over){const a=eng.axis();p.vel.x=a.x*10;p.vel.z=a.y*10;if(eng.jump()&&p.grounded)p.vel.y=13;time-=dt;if(time<=0)over=true}
+ stars.forEach((s,i)=>{if(!s.visible)return;s.rotation.y+=dt*2;s.position.y=1.6+Math.sin(t*3+i)*.3;if(!over&&s.position.distanceTo(p.position)<1.6){s.visible=false;score++}});
+ if(score===stars.length)over=true;
+ if(p.position.y<-12){p.position.set(0,4,0);p.vel.set(0,0,0)}
+ eng.hud(over?(score===stars.length?'🏆 جمعت كل النجوم!':'انتهى الوقت · النقاط '+score+'/'+stars.length)+' · حدّث الصفحة للإعادة':'<b>'+WORD+'</b> · ⭐ '+score+'/'+stars.length+' · ⏱ '+Math.ceil(time)+help);
+});eng.start();`;
+const B=`let x=0,y=0,z=0;eng.box({size:[8,1,8],color:col(.6,.3),pos:[0,-.5,0],static:true});
+for(let i=0;i<12;i++){z-=5+rnd()*2.5;x=Math.max(-10,Math.min(10,x+(rnd()-.5)*5));y=Math.max(0,Math.min(6,y+(rnd()-.35)*1.4));eng.box({size:[4,1,4],color:col(.7,.28+i*.02),pos:[x,y-.5,z],static:true})}
+const goal=eng.sphere({r:.9,color:0xffd24d,emissive:0xff9a00,glow:1.5,pos:[x,y+1.6,z]});
+const p=eng.sphere({r:.7,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,2,0],body:true});
+let won=false,falls=0;eng.follow(p,[0,8,11]);
+eng.onUpdate((dt,t)=>{
+ const a=eng.axis();p.vel.x=a.x*10;p.vel.z=a.y*10;if(eng.jump()&&p.grounded)p.vel.y=13;
+ goal.rotation.y+=dt*2;goal.position.y=y+1.6+Math.sin(t*3)*.25;
+ if(p.position.y<-12){p.position.set(0,3,0);p.vel.set(0,0,0);falls++}
+ if(!won&&goal.position.distanceTo(p.position)<1.8)won=true;
+ eng.hud(won?'🏆 وصلت للنهاية! السقطات: '+falls+' · حدّث الصفحة للإعادة':'<b>'+WORD+'</b> · وصّل للكرة الذهبية · سقطات: '+falls+help);
+});eng.start();`;
+return wrap3d(head+(v?B:A),w)}
+/* ===== providers / failover ===== */
+const PROV={
+ openrouter:{n:'OpenRouter (مفتاح موحّد)',base:'https://openrouter.ai/api/v1',kind:'oai'},
+ openai:{n:'OpenAI',base:'https://api.openai.com/v1',kind:'oai'},
+ anthropic:{n:'Anthropic',base:'https://api.anthropic.com/v1',kind:'anth'},
+ gemini:{n:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta',kind:'gem'},
+ groq:{n:'Groq',base:'https://api.groq.com/openai/v1',kind:'oai'},
+ custom:{n:'مخصص (OpenAI-compatible)',base:'',kind:'oai'}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+const getKey=p=>ssGet('arkin_key_'+p)||lsGet('arkin_key_'+p)||'';
+function setKey(p,v,persist){try{sessionStorage.removeItem('arkin_key_'+p);localStorage.removeItem('arkin_key_'+p)}catch(e){}if(!v)return;try{(persist?localStorage:sessionStorage).setItem('arkin_key_'+p,v)}catch(e){}}
+const getCfg=()=>{try{return JSON.parse(lsGet('arkin_cfg')||'{}')}catch(e){return{}}};
+const setCfg=c=>{try{localStorage.setItem('arkin_cfg',JSON.stringify(c))}catch(e){}};
+function chainList(){const c=getCfg();return (c.chain||'').split('\n').map(s=>s.trim()).filter(s=>s.includes('|')).map(s=>{const i=s.indexOf('|');return{p:s.slice(0,i).trim(),m:s.slice(i+1).trim()}})}
+function baseOf(p){return p==='custom'?(getCfg().customBase||'').replace(/\/+$/,''):PROV[p].base}
+async function callRoute(r,sys,user){
+ const P=PROV[r.p],key=getKey(r.p),base=baseOf(r.p);if(!P)throw new Error('مزوّد غير معروف');if(!key)throw new Error('لا يوجد مفتاح');if(!base)throw new Error('لا يوجد عنوان');
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),150000);let res,j;
+ try{
+  if(P.kind==='oai'){res=await fetch(base+'/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,...(r.p==='openrouter'?{'X-Title':'Arkin'}:{})},body:JSON.stringify({model:r.m,messages:[{role:'system',content:sys},{role:'user',content:user}]})})}
+  else if(P.kind==='anth'){res=await fetch(base+'/messages',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:r.m,max_tokens:16000,system:sys,messages:[{role:'user',content:user}]})})}
+  else{res=await fetch(base+'/models/'+encodeURIComponent(r.m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}]})})}
+  try{j=await res.json()}catch(e){j=null}
+ }finally{clearTimeout(to)}
+ if(!res.ok){const m=(j&&(j.error&&(j.error.message||j.error)||j.message))||'';const e=new Error('HTTP '+res.status+(m?' · '+String(m).slice(0,140):''));e.status=res.status;throw e}
+ let text='',model=r.m;
+ if(P.kind==='oai'){text=j?.choices?.[0]?.message?.content||'';model=j?.model||r.m}
+ else if(P.kind==='anth'){text=(j?.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');model=j?.model||r.m}
+ else{text=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+ if(!text.trim())throw new Error('رد فاضي');
+ return{text,model,provider:r.p};
+}
+async function runChain(sys,user,onLog){
+ const ch=chainList();if(!ch.length)throw new Error('NOCHAIN');const log=[];
+ for(const r of ch){
+  if(!getKey(r.p)){log.push(PROV[r.p]?.n+' · '+r.m+' → تخطّي (لا يوجد مفتاح)');onLog(log);continue}
+  onLog(log.concat(['⏳ '+r.m+' …']));
+  try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m);onLog(log);out.log=log;return out}
+  catch(e){log.push('✗ '+r.m+' → '+(e.name==='AbortError'?'انتهت المهلة':e.message)+' → التالي');onLog(log)}
+ }
+ const err=new Error('كل النماذج فشلت');err.log=log;throw err;
+}
+const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
+/* ===== builder ===== */
+let mode='tpl';const TT={site:'موقع',app:'تطبيق',game:'لعبة',g3:'لعبة 3D'};
+function build(){const w=$('#w').value.trim();if(!w){$('#w').focus();return}seed=0;mode==='ai'?aiMake(w):make(w)}
+function show(w,html){cur={w,html};store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
+ $('#out').style.display='block';$('#ttl').textContent=TT[type]+' «'+w+'»';$('#fr').srcdoc=html;$('#cd').textContent=html;setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
+function make(w){const g={site:genSite,app:genApp,game:genGame,g3:genG3}[type];$('#stat').textContent='';show(w,g(w,seed))}
+async function aiMake(w){
+ if(!chainList().length||!chainList().some(r=>getKey(r.p))){openSet('أضف مفتاح API وسلسلة النماذج أولًا.');return}
+ const btn=$('#go');btn.disabled=true;btn.textContent='جاري التوليد…';const st=$('#stat');
+ const user='النوع: '+({site:'موقع ويب',app:'تطبيق ويب',game:'لعبة ثنائية الأبعاد على canvas',g3:'لعبة ثلاثية الأبعاد بمحرك أركين'})[type]+'\nالفكرة (كلمة واحدة): '+w+(($('#extra').value||'').trim()?'\nتفاصيل إضافية: '+$('#extra').value.trim():'');
+ try{
+  const out=await runChain(type==='g3'?SYS_G3:SYS_HTML,user,l=>st.textContent=l.join('\n'));
+  let code=extractCode(out.text);const html=type==='g3'&&!/<html/i.test(code)?wrap3d(code,w):code;
+  st.textContent='أجاب: '+out.model+' ('+PROV[out.provider].n+')'+(out.log.length>1?'\n'+out.log.join('\n'):'');
+  show(w,html);
+ }catch(e){
+  st.textContent=(e.message==='NOCHAIN'?'سلسلة النماذج فاضية. افتح الإعدادات.':'فشل التوليد: '+e.message+'\n'+(e.log||[]).join('\n'));
+ }finally{btn.disabled=false;btn.textContent='ابنِ ✦'}
+}
+$$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));$('#aibox').style.display=mode==='ai'?'block':'none'});
+/* ===== settings modal ===== */
+function openSet(msg){$('#modal').style.display='flex';$('#setmsg').textContent=msg||'';fillSet()}
+function fillSet(){const c=getCfg();$('#chain').value=c.chain||'';$('#cbase').value=c.customBase||'';$('#remember').checked=!!c.remember;
+ $('#keys').innerHTML=Object.keys(PROV).map(p=>`<label>${PROV[p].n}</label><input class="t kin" data-p="${p}" type="password" autocomplete="off" dir="ltr" placeholder="${p==='openrouter'?'sk-or-… (المفتاح الموحّد، الأساسي)':'اختياري'}" value="${getKey(p).replace(/"/g,'')}">`).join('')}
+function saveSet(){const rem=$('#remember').checked;$$('.kin').forEach(i=>setKey(i.dataset.p,i.value.trim(),rem));setCfg({...getCfg(),chain:$('#chain').value.trim(),customBase:$('#cbase').value.trim(),remember:rem});$('#setmsg').textContent='تم الحفظ ✓'}
+$('#setbtn').onclick=()=>openSet();$('#mclose').onclick=()=>$('#modal').style.display='none';$('#msave').onclick=saveSet;
+$('#msuggest').onclick=async()=>{const m=$('#setmsg');m.textContent='جاري جلب قائمة النماذج من OpenRouter…';try{
+  const d=(await (await fetch('https://openrouter.ai/api/v1/models')).json()).data;
+  const free=d.filter(x=>x.id.endsWith(':free')&&/text/.test((x.architecture?.input_modalities||['text']).join())).sort((a,b)=>(b.context_length||0)-(a.context_length||0));
+  const seen=new Set(),pick=[];for(const x of free){const fam=x.id.split('/')[0];if(!seen.has(fam)){seen.add(fam);pick.push(x.id)}if(pick.length>=4)break}
+  $('#chain').value=pick.map(i=>'openrouter | '+i).join('\n');m.textContent='تم اقتراح '+pick.length+' نماذج مجانية حاليًا (القائمة بتتغير). عدّل الترتيب براحتك ثم احفظ.'}catch(e){m.textContent='تعذّر جلب القائمة: '+e.message}};
+$('#mtest').onclick=async()=>{const m=$('#setmsg'),k=($('.kin[data-p=openrouter]').value||'').trim();if(!k){m.textContent='اكتب مفتاح OpenRouter أولًا';return}
+ try{const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+k}});const j=await r.json().catch(()=>null);
+  m.textContent=r.ok?'المفتاح صالح ✓ '+(j&&j.data&&j.data.limit_remaining!=null?'· رصيد متبقٍ: '+j.data.limit_remaining:''):'المفتاح مرفوض (HTTP '+r.status+')'}catch(e){m.textContent='فشل الاتصال: '+e.message}};
+
 $('#go').onclick=build;$('#w').onkeydown=e=>{if(e.key==='Enter')build()};
-$('#re').onclick=()=>{if(cur){seed++;make(cur.w)}};
+$('#re').onclick=()=>{if(!cur)return;if(mode==='ai')aiMake(cur.w);else{seed++;make(cur.w)}};
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(cur.html);$('#cp').textContent='تم ✓'}catch(e){$('#cp').textContent='انسخ يدويًا'}setTimeout(()=>$('#cp').textContent='نسخ الكود',1500)};
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cur.html],{type:'text/html'}));a.download='arkin-'+type+'.html';a.click()};
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#pv').style.display=b.dataset.v=='pv'?'block':'none';$('#cd').style.display=b.dataset.v=='cd'?'block':'none'});
