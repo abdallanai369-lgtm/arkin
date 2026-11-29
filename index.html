@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أركين Arkin — ابنِ أي مشروع بكلمة واحدة | TITAN Digital</title>
+<style>
+:root{--bg:#07080d;--card:#10121b;--line:#222638;--tx:#eef0f8;--mut:#8b90a8;--a:#7c5cff;--b:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;
+background-image:radial-gradient(900px 500px at 80% -10%,#7c5cff33,transparent),radial-gradient(700px 400px at 0% 10%,#22d3ee22,transparent)}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px;display:flex;gap:10px;align-items:center}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--a),var(--b));display:inline-block}
+.tag{font-size:12px;border:1px solid var(--line);padding:5px 12px;border-radius:99px;color:var(--mut)}
+h1{font-size:clamp(30px,5vw,52px);margin:0 0 12px;line-height:1.25;text-align:center}
+h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);max-width:640px;margin:0 auto 28px;line-height:1.8}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;max-width:760px;margin:auto;box-shadow:0 20px 60px #0008}
+.types{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.types button{flex:1;min-width:90px;background:#0b0d15;border:1px solid var(--line);color:var(--mut);padding:10px;border-radius:12px;cursor:pointer;font:inherit;font-weight:600}
+.types button.on{color:#fff;border-color:var(--a);background:#7c5cff22}
+.row{display:flex;gap:10px}
+input{flex:1;background:#0b0d15;border:1px solid var(--line);color:var(--tx);padding:15px 16px;border-radius:14px;font:inherit;font-size:18px;outline:none;min-width:0}
+input:focus{border-color:var(--a)}
+.go{background:linear-gradient(135deg,var(--a),var(--b));border:0;color:#fff;font:inherit;font-weight:700;padding:0 26px;border-radius:14px;cursor:pointer;font-size:16px}
+.chips{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:transparent;border:1px dashed var(--line);color:var(--mut);border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
+.chips button:hover{color:#fff;border-color:var(--b)}
+#out{display:none;margin-top:34px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar b{font-size:18px}.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{background:var(--card);border:1px solid var(--line);color:var(--tx);padding:9px 16px;border-radius:11px;cursor:pointer;font:inherit}
+.acts button.p{background:var(--a);border-color:var(--a)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{background:none;border:0;color:var(--mut);padding:6px 12px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+.tabs button.on{color:#fff;border-color:var(--b)}
+.frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+iframe{width:100%;height:520px;border:0;display:block}
+pre{direction:ltr;text-align:left;margin:0;background:#0b0d15;color:#c7cbe0;padding:16px;height:520px;overflow:auto;font-size:12.5px;border:1px solid var(--line);border-radius:16px}
+.honest{margin:46px auto 0;max-width:760px;border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:var(--mut);line-height:1.9;font-size:14px;background:#0d0f17}
+.honest h3{margin:0 0 6px;color:var(--tx);font-size:16px}
+.honest .s{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;margin-inline-start:6px}
+.ok{background:#16a34a33;color:#4ade80}.soon{background:#f59e0b33;color:#fbbf24}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:30px}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03040a;--card:#0a0d1acc;--line:#ffffff18;--a:#8a5cff;--b:#00e5ff;--c:#ff3df0;--g:#39ff9a}
+body{font-family:Cairo,"Space Grotesk",system-ui,sans-serif;background:var(--bg);overflow-x:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+background:radial-gradient(600px 400px at 85% 5%,#8a5cff55,transparent 70%),radial-gradient(520px 380px at 10% 15%,#00e5ff33,transparent 70%),radial-gradient(500px 400px at 50% 100%,#ff3df025,transparent 70%);animation:aur 14s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:48px 48px;
+-webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%)}
+@keyframes aur{to{transform:translate3d(-3%,2%,0) scale(1.12);filter:hue-rotate(40deg)}}
+.wrap{position:relative;z-index:1}
+.logo{font-weight:900;font-size:26px;letter-spacing:1px}
+.logo i{width:34px;height:34px;border-radius:50%;background:conic-gradient(from 0deg,var(--a),var(--b),var(--c),var(--a));box-shadow:0 0 24px #8a5cffaa,0 0 50px #00e5ff55;animation:spin 6s linear infinite;position:relative}
+.logo i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#03040a}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag{font-family:"Space Grotesk",monospace;letter-spacing:.5px;background:#ffffff08;backdrop-filter:blur(10px);border-color:#00e5ff44;color:#7ff3ff}
+h1{font-weight:900;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--b),var(--a),var(--c),var(--b));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite;filter:drop-shadow(0 0 18px #8a5cff77)}
+@keyframes flow{to{background-position:250% 0}}
+.sub{color:#9aa2c4}
+.box,.honest{background:linear-gradient(160deg,#ffffff12,#ffffff05);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid #ffffff1f;box-shadow:0 0 0 1px #00e5ff10,0 30px 80px #000a,0 0 60px #8a5cff22,inset 0 1px 0 #ffffff25}
+.box{position:relative}.box::before{content:"";position:absolute;inset:-1px;border-radius:21px;padding:1px;background:linear-gradient(135deg,#00e5ff99,transparent 35%,transparent 65%,#ff3df099);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.types button{background:#ffffff08;border-color:#ffffff14;transition:.25s}.types button:hover{color:#fff;transform:translateY(-2px)}
+.types button.on{background:linear-gradient(135deg,#8a5cff40,#00e5ff25);border-color:#00e5ffaa;box-shadow:0 0 22px #00e5ff44;color:#fff}
+input{background:#02030a99;border-color:#ffffff20;font-family:inherit}
+input:focus{border-color:var(--b);box-shadow:0 0 0 3px #00e5ff25,0 0 30px #00e5ff33}
+.go{background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 28px #8a5cff88;transition:.25s;animation:pulse 2.6s ease-in-out infinite;font-family:inherit}
+.go:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 0 46px #00e5ffaa}
+@keyframes pulse{50%{box-shadow:0 0 44px #00e5ff99}}
+.chips button{border-color:#ffffff22;transition:.2s}.chips button:hover{box-shadow:0 0 14px #00e5ff55;color:#7ff3ff}
+#out{animation:rise .6s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.frame{border:1px solid #00e5ff44;box-shadow:0 0 50px #00e5ff22,0 30px 80px #000a}
+.acts button{background:#ffffff0a;backdrop-filter:blur(8px);transition:.2s;font-family:inherit}.acts button:hover{border-color:var(--b)}
+.acts button.p{background:linear-gradient(135deg,var(--a),var(--b));border:0}
+.tabs button.on{border-color:var(--c)}
+.ok{background:#39ff9a22;color:#39ff9a}.soon{background:#ffb02022;color:#ffc857}
+.honest .s{font-family:"Space Grotesk",sans-serif}
+.box,.honest,h1,.sub{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body><div class="wrap">
+<nav><div class="logo"><i></i>أركين <small style="font-weight:500;color:var(--mut);font-size:13px">Arkin <b style="color:#00e5ff">·</b> by TITAN Digital</small></div><span class="tag">نموذج تجريبي · Prototype</span></nav>
+<h1>اكتب <span>كلمة واحدة</span><br>واطلع بمشروع جاهز</h1>
+<p class="sub">موقع، تطبيق، أو لعبة. اكتب الفكرة في كلمة، اختار النوع، وخد مشروع شغال تعاينه وتنزّله فورًا.</p>
+<div class="box">
+<div class="types" id="types">
+<button data-t="site" class="on">🌐 موقع</button><button data-t="app">📱 تطبيق</button><button data-t="game">🎮 لعبة</button></div>
+<div class="row"><input id="w" placeholder="مثال: قهوة، عيادة، فضاء، ثعبان…" maxlength="30" autofocus><button class="go" id="go">ابنِ ✦</button></div>
+<div class="chips" id="chips"></div>
+</div>
+<div id="out">
+<div class="bar"><b id="ttl"></b><div class="acts"><button id="re">🎲 نسخة تانية</button><button id="cp">نسخ الكود</button><button class="p" id="dl">⬇ تنزيل</button></div></div>
+<div class="tabs"><button class="on" data-v="pv">معاينة</button><button data-v="cd">الكود</button></div>
+<div class="frame" id="pv"><iframe id="fr" sandbox="allow-scripts"></iframe></div><pre id="cd" style="display:none"></pre>
+</div>
+<div class="honest"><h3>بصراحة: إيه اللي شغال دلوقتي؟</h3>
+<div>التوليد من قوالب جاهزة داخل المتصفح، من غير سيرفر ولا ذكاء اصطناعي <span class="s ok">شغال</span></div>
+<div>المشروع الناتج ملف HTML واحد حقيقي، يشتغل ويتنزّل ويتعدّل <span class="s ok">شغال</span></div>
+<div>التوليد الحر بنماذج ذكاء اصطناعي (كود وصور) عن طريق مفتاح API خاص بصاحب الحساب <span class="s soon">الخطوة الجاية</span></div>
+<div style="margin-top:8px">المنصة دي <b>مش نموذج ذكاء اصطناعي</b> ومش بتستدعي أي نموذج حاليًا. الخطوة الجاية بتوصلها بنماذج حقيقية وتكلفتها على الاستخدام.</div></div>
+<footer>أركين Arkin · منتج من TITAN Digital · نموذج تجريبي</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);let type='site',cur=null,seed=0;
+const ex={site:['قهوة','عيادة','فضاء','جيم','مطعم'],app:['مهام','عادات','مصروفات','قراءة'],game:['ثعبان','فضاء','نينجا','كنز']};
+function chips(){$('#chips').innerHTML=ex[type].map(x=>`<button>${x}</button>`).join('');document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{$('#w').value=b.textContent;build()})}
+document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#types button').forEach(x=>x.classList.remove('on'));b.classList.add('on');type=b.dataset.t;chips()});
+chips();
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S='<'+'/script>';
+function pal(w,k){const h=(hash(w)+k*67)%360;return{a:`hsl(${h} 85% 60%)`,b:`hsl(${(h+50)%360} 90% 62%)`,bg:`hsl(${h} 40% 8%)`}}
+function head(w,p,extra){return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${w}</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:${p.bg};color:#f2f3f8}${extra}</style></head><body>`}
+function genSite(w,k){const p=pal(w,k);const W=esc(w);const F=[['⚡','سريع','تجربة سلسة من أول لحظة'],['🛡️','موثوق','جودة تعتمد عليها كل يوم'],['✨','مميز','تفاصيل بتفرّق عن غيرك']];
+return head(W,p,`nav{display:flex;justify-content:space-between;padding:22px 7%;align-items:center}.l{font-weight:800;font-size:22px}nav a{color:#bbb;margin-inline-start:20px;text-decoration:none}.h{text-align:center;padding:90px 7% 70px}.h h1{font-size:clamp(36px,7vw,72px);margin:0 0 14px;background:linear-gradient(90deg,${p.a},${p.b});-webkit-background-clip:text;background-clip:text;color:transparent}.h p{color:#aab;max-width:560px;margin:0 auto 28px;line-height:1.9}.b{background:linear-gradient(135deg,${p.a},${p.b});color:#000;font-weight:700;border:0;padding:14px 30px;border-radius:99px;font-size:16px;cursor:pointer}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:0 7% 60px}.c{background:#ffffff0d;border:1px solid #ffffff18;border-radius:18px;padding:24px}.c div{font-size:30px}.c h3{margin:10px 0 6px}.c p{margin:0;color:#aab}footer{text-align:center;color:#778;padding:30px}`)+
+`<nav><div class="l">${W}</div><div><a href="#">الرئيسية</a><a href="#f">المميزات</a><a href="#">تواصل</a></div></nav><div class="h"><h1>${W}</h1><p>مرحبًا بك في عالم ${W}. صفحة جاهزة تقدر تعدّل نصوصها وألوانها وتنشرها.</p><button class="b" onclick="alert('أهلًا في ${W}!')">ابدأ الآن</button></div><div class="g" id="f">${F.map(f=>`<div class="c"><div>${f[0]}</div><h3>${f[1]}</h3><p>${f[2]} مع ${W}.</p></div>`).join('')}</div><footer>© ${W}</footer></body></html>`}
+function genApp(w,k){const p=pal(w,k);const W=esc(w);
+return head(W,p,`.a{max-width:460px;margin:40px auto;padding:0 16px}h1{background:linear-gradient(90deg,${p.a},${p.b});-webkit-background-clip:text;background-clip:text;color:transparent}.r{display:flex;gap:8px}input{flex:1;padding:13px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0f;color:#fff;font:inherit}button{border:0;border-radius:12px;padding:0 18px;background:${p.a};color:#000;font-weight:700;cursor:pointer;font:inherit}ul{list-style:none;padding:0;margin:18px 0}li{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #ffffff15;border-radius:12px;padding:12px;margin-bottom:8px}li.d span{text-decoration:line-through;opacity:.45}li span{flex:1;cursor:pointer}li b{cursor:pointer;color:#f87171}.s{color:#99a;font-size:14px}`)+
+`<div class="a"><h1>${W}</h1><div class="r"><input id="i" placeholder="أضف عنصر جديد في ${W}…"><button onclick="add()">إضافة</button></div><ul id="l"></ul><div class="s" id="s"></div></div><script>const K='app-'+document.title;let d=[];try{d=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}function sv(){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}r()}function add(){const v=i.value.trim();if(!v)return;d.push({t:v,x:0});i.value='';sv()}i.onkeydown=e=>{if(e.key==='Enter')add()};function r(){l.innerHTML=d.map((x,n)=>'<li class="'+(x.x?'d':'')+'"><span onclick="d['+n+'].x^=1;sv()"></span><b onclick="d.splice('+n+',1);sv()">✕</b></li>').join('');[...l.children].forEach((e,n)=>e.firstChild.textContent=d[n].t);s.textContent=d.filter(x=>x.x).length+' من '+d.length+' مكتمل'}r()${S}</body></html>`}
+function genGame(w,k){const p=pal(w,k);const W=esc(w);
+return head(W,p,`body{display:flex;flex-direction:column;align-items:center;padding:20px}h1{margin:0 0 4px;background:linear-gradient(90deg,${p.a},${p.b});-webkit-background-clip:text;background-clip:text;color:transparent}.i{color:#aab;margin-bottom:10px}canvas{max-width:100%;border:1px solid #ffffff22;border-radius:16px;background:#00000055;touch-action:none}button{margin-top:12px;border:0;background:${p.a};color:#000;font-weight:700;padding:11px 26px;border-radius:99px;cursor:pointer;font:inherit}`)+
+`<h1>${W}</h1><div class="i" id="i">اسحب للتحرك والتقط النجوم · تجنّب الصخور</div><canvas id="c" width="420" height="520"></canvas><button onclick="go()">ابدأ من جديد</button><script>const c=document.getElementById('c'),x=c.getContext('2d');let px,it,sc,lv,t,run;const A='${p.a}',B='${p.b}';function go(){px=210;it=[];sc=0;lv=3;t=0;run=1}function mv(e){const r=c.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX);px=Math.max(20,Math.min(400,(cx-r.left)*420/r.width))}c.onmousemove=mv;c.ontouchmove=e=>{e.preventDefault();mv(e)};onkeydown=e=>{if(e.key==='ArrowLeft')px-=24;if(e.key==='ArrowRight')px+=24;px=Math.max(20,Math.min(400,px))};function f(){x.clearRect(0,0,420,520);if(run){t++;if(t%(30-Math.min(18,sc))==0)it.push({x:Math.random()*380+20,y:-10,s:Math.random()<.65})}it.forEach(o=>o.y+=3+sc*.12);it=it.filter(o=>{if(Math.abs(o.x-px)<26&&Math.abs(o.y-480)<26){if(o.s)sc++;else lv--;return false}if(o.y>540){return false}return true});if(lv<=0)run=0;it.forEach(o=>{x.font='26px serif';x.textAlign='center';x.fillText(o.s?'⭐':'🪨',o.x,o.y)});x.fillStyle=B;x.beginPath();x.moveTo(px,462);x.lineTo(px-22,505);x.lineTo(px+22,505);x.fill();x.fillStyle='#fff';x.font='18px system-ui';x.textAlign='start';x.fillText('النقاط: '+sc+'   ❤'.repeat(1)+lv,12,26);if(!run){x.fillStyle='#000a';x.fillRect(0,200,420,110);x.fillStyle='#fff';x.textAlign='center';x.font='bold 26px system-ui';x.fillText('انتهت — نقاطك '+sc,210,262)}requestAnimationFrame(f)}go();f()${S}</body></html>`}
+function build(){const w=$('#w').value.trim();if(!w){$('#w').focus();return}seed=0;make(w)}
+function make(w){const g={site:genSite,app:genApp,game:genGame}[type];cur={w,html:g(w,seed)};
+$('#out').style.display='block';$('#ttl').textContent=({site:'موقع',app:'تطبيق',game:'لعبة'})[type]+' «'+w+'»';$('#fr').srcdoc=cur.html;$('#cd').textContent=cur.html;
+setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
+$('#go').onclick=build;$('#w').onkeydown=e=>{if(e.key==='Enter')build()};
+$('#re').onclick=()=>{if(cur){seed++;make(cur.w)}};
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(cur.html);$('#cp').textContent='تم ✓'}catch(e){$('#cp').textContent='انسخ يدويًا'}setTimeout(()=>$('#cp').textContent='نسخ الكود',1500)};
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cur.html],{type:'text/html'}));a.download='arkin-'+type+'.html';a.click()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#pv').style.display=b.dataset.v=='pv'?'block':'none';$('#cd').style.display=b.dataset.v=='cd'?'block':'none'});
+</script></body></html>
