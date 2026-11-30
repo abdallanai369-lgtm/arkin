@@ -104,7 +104,8 @@ iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <div class="chips" id="chips"></div><div id="aibox" style="display:none;margin-top:12px"><textarea id="extra" rows="2" placeholder="تفاصيل إضافية (اختياري): ألوان، مزايا، أسلوب…"></textarea><div class="sub" style="margin:8px 0 0;font-size:13px;text-align:right">بيستخدم سلسلة النماذج في الإعدادات بالترتيب، ولو نموذج وصل للحد أو فشل بينتقل للي بعده. التكلفة والحدود على حسابك عند المزوّد.</div></div><pre id="stat" style="height:auto;min-height:0;max-height:160px;margin-top:12px;white-space:pre-wrap;background:transparent;border:0;color:#ffb3ad;padding:0;direction:rtl;text-align:right;font-family:inherit"></pre></div>
 <div id="out"><div class="bar"><b id="ttl"></b><div class="acts"><button id="re">🎲 نسخة تانية</button><button id="cp">نسخ الكود</button><button class="p" id="dl">⬇ تنزيل</button></div></div>
 <div class="tabs"><button class="on" data-v="pv">معاينة</button><button data-v="cd">الكود</button></div>
-<div class="frame" id="pv"><iframe id="fr" sandbox="allow-scripts"></iframe></div><pre id="cd" style="display:none"></pre></div>
+<div class="frame" id="pv"><iframe id="fr" sandbox="allow-scripts"></iframe></div><pre id="cd" style="display:none"></pre>
+<div id="ed" class="glass" style="margin-top:14px;padding:14px"><b>عدّل بالكلام ✎</b><div class="sub" style="margin:4px 0 8px;font-size:13px;text-align:right">اكتب التعديل (مثال: خلّي الألوان أخضر، زوّد قسم أسعار) والنموذج يعدّل الكود الحالي. بيحتاج مفتاح وسلسلة نماذج في الإعدادات.</div><div id="edlog" style="font-size:13px;margin-bottom:8px"></div><div class="row"><input class="t" id="edin" placeholder="اكتب التعديل…" maxlength="400"><button class="btn" id="edgo">عدّل</button><button class="btn" id="edundo" style="background:#222;box-shadow:none">↩ تراجع</button></div><pre id="edst" style="height:auto;min-height:0;max-height:160px;overflow:auto;font-size:12px;white-space:pre-wrap;margin-top:8px"></pre></div></div>
 </section>
 
 <section class="scr" id="s-chat">
@@ -338,7 +339,7 @@ function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*
 /* ===== builder ===== */
 let mode='tpl';const TT={site:'موقع',app:'تطبيق',game:'لعبة',g3:'لعبة 3D'};
 function build(){const w=$('#w').value.trim();if(!w){$('#w').focus();return}seed=0;mode==='ai'?aiMake(w):make(w)}
-function show(w,html){cur={w,html};store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
+function show(w,html,o){o=o||{};cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[]};renderEd();store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
  $('#out').style.display='block';$('#ttl').textContent=TT[type]+' «'+w+'»';$('#fr').srcdoc=html;$('#cd').textContent=html;setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
 function make(w){const g={site:genSite,app:genApp,game:genGame,g3:genG3}[type];$('#stat').textContent='';show(w,g(w,seed))}
 async function aiMake(w){
@@ -349,12 +350,33 @@ async function aiMake(w){
   const out=await runChain(type==='g3'?SYS_G3:SYS_HTML,user,l=>st.textContent=l.join('\n'));
   let code=extractCode(out.text);const html=type==='g3'&&!/<html/i.test(code)?wrap3d(code,w):code;
   st.textContent='أجاب: '+out.model+' ('+PROV[out.provider].n+')'+(out.log.length>1?'\n'+out.log.join('\n'):'');
-  show(w,html);
+  show(w,html,{src:code,kind:type==='g3'&&!/<html/i.test(code)?'js':'html'});
  }catch(e){
   st.textContent=(e.message==='NOCHAIN'?'سلسلة النماذج فاضية. افتح الإعدادات.':'فشل التوليد: '+e.message+'\n'+(e.log||[]).join('\n'));
  }finally{btn.disabled=false;btn.textContent='ابنِ ✦'}
 }
 $$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));$('#aibox').style.display=mode==='ai'?'block':'none'});
+
+/* ===== edit by chat ===== */
+const SYS_EDIT=' You are EDITING existing code. Return the FULL updated code (not a diff), keep everything that already works, and change only what the user asks for.';
+function renderEd(){const l=$('#edlog');if(!l||!cur)return;l.innerHTML=cur.hist.map(h=>'<div>• '+h.i.replace(/</g,'&lt;')+' <span style="opacity:.6">('+h.m+')</span></div>').join('');$('#edst').textContent=''}
+async function aiEdit(){
+ if(!cur)return;const i=$('#edin').value.trim();if(!i){$('#edin').focus();return}
+ if(!chainList().length||!chainList().some(r=>getKey(r.p))){openSet('التعديل بالكلام بيحتاج مفتاح API وسلسلة نماذج.');return}
+ const b=$('#edgo');b.disabled=true;b.textContent='جاري…';const st=$('#edst');
+ const user='الكود الحالي:\n```'+cur.kind+'\n'+cur.src+'\n```\nالتعديل المطلوب: '+i+'\nأرجع الكود كاملًا بعد التعديل داخل كتلة واحدة.';
+ try{
+  const out=await runChain((cur.kind==='js'?SYS_G3:SYS_HTML)+SYS_EDIT,user,l=>st.textContent=l.join('\n'));
+  const code=extractCode(out.text);if(code.length<40)throw Object.assign(new Error('رد فاضي'),{log:out.log});
+  const html=cur.kind==='js'?wrap3d(code,cur.w):code;
+  const hist=cur.hist.concat([{i,m:out.model,src:cur.src,html:cur.html}]);
+  show(cur.w,html,{src:code,kind:cur.kind,hist});$('#edin').value='';
+  $('#edst').textContent='أجاب: '+out.model+' ('+PROV[out.provider].n+')'+(out.log.length>1?'\n'+out.log.join('\n'):'');
+ }catch(e){st.textContent='فشل التعديل: '+e.message+'\n'+(e.log||[]).join('\n')}
+ finally{b.disabled=false;b.textContent='عدّل'}
+}
+function aiUndo(){if(!cur||!cur.hist.length)return;const h=cur.hist[cur.hist.length-1];const hist=cur.hist.slice(0,-1);show(cur.w,h.html,{src:h.src,kind:cur.kind,hist})}
+$('#edgo').onclick=aiEdit;$('#edin').onkeydown=e=>{if(e.key==='Enter')aiEdit()};$('#edundo').onclick=aiUndo;
 /* ===== settings modal ===== */
 function openSet(msg){$('#modal').style.display='flex';$('#setmsg').textContent=msg||'';fillSet()}
 function fillSet(){const c=getCfg();$('#chain').value=c.chain||'';$('#cbase').value=c.customBase||'';$('#remember').checked=!!c.remember;
