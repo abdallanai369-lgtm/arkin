@@ -151,7 +151,7 @@ iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <div class="acts" style="margin-top:12px"><button class="p" id="msave">حفظ</button><button id="msuggest">اقتراح سلسلة مجانية (OpenRouter)</button><button id="mtest">اختبار مفتاح OpenRouter</button><button id="mclose">إغلاق</button></div>
 <div id="setmsg" class="sub" style="margin:10px 0 0;text-align:right"></div></div></div><footer><span class="brand">أركين</span> · منتج من TITAN Digital · نموذج تجريبي</footer>
 </div>
-<script type="text/plain" id="engsrc">/* Arkin Engine v0.3 - small web 3D engine on top of three.js (WebGL). Not Unity. */
+<script type="text/plain" id="engsrc">/* Arkin Engine v0.4 - small web 3D engine on top of three.js (WebGL). Not Unity. */
 class ArkinEngine{
   constructor(o={}){
     this.o=o;this.THREE=THREE;this.quality=o.quality||'auto';
@@ -174,7 +174,7 @@ class ArkinEngine{
     c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX<innerWidth/2)org={x:t.clientX,y:t.clientY,id:t.identifier};else this._jump=true}e.preventDefault()},{passive:false});
     c.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(org&&t.identifier===org.id){this.stick.x=Math.max(-1,Math.min(1,(t.clientX-org.x)/50));this.stick.y=Math.max(-1,Math.min(1,(t.clientY-org.y)/50))}e.preventDefault()},{passive:false});
     c.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(org&&t.identifier===org.id){org=null;this.stick.x=this.stick.y=0}});
-    this._ui();this.resize();addEventListener('resize',()=>this.resize());
+    this._ui();this._touchUI(c);this.resize();addEventListener('resize',()=>this.resize());
   }
   _ui(){
     const d=document.createElement('div');d.style.cssText='position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;font:600 14px system-ui,Tahoma;color:#fff;pointer-events:none;text-shadow:0 0 6px #000;direction:rtl;gap:8px';
@@ -188,6 +188,20 @@ class ArkinEngine{
     const mu=document.createElement('button'),pa=document.createElement('button');for(const b of[mu,pa])b.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;cursor:pointer';mu.textContent='🔊';mu.onclick=()=>{this.muted=!this.muted;mu.textContent=this.muted?'🔇':'🔊'};pa.textContent='⏸';pa.onclick=()=>this.pause();addEventListener('keydown',ev=>{if(ev.code==='KeyP')this.pause()});this._pa=pa;
     r.append(this.fpsEl,'الدقة:',sel,mu,pa,fs);d.append(this.hudEl,r);document.body.appendChild(d);
     document.body.style.cssText+=';margin:0;overflow:hidden;background:#000';
+  }
+  _touchUI(c){
+    if(!(('ontouchstart' in window)||navigator.maxTouchPoints>0))return;
+    const mk=(css)=>{const e=document.createElement('div');e.style.cssText='position:fixed;border-radius:50%;pointer-events:none;z-index:7;'+css;document.body.appendChild(e);return e};
+    const base=mk('width:110px;height:110px;left:24px;bottom:28px;border:2px solid #ff2d2d88;background:#ff2d2d14');
+    const knob=mk('width:46px;height:46px;left:56px;bottom:60px;background:#ff2d2dcc;box-shadow:0 0 14px #ff2d2d');
+    const jb=mk('width:84px;height:84px;right:26px;bottom:34px;border:2px solid #ff2d2d88;background:#ff2d2d22;color:#fff;font:700 15px system-ui,Tahoma;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px #000');jb.textContent='قفز';
+    let id=null,ox=0,oy=0;
+    const set=(x,y)=>{knob.style.left=(56+x*32)+'px';knob.style.bottom=(60-y*32)+'px'};
+    c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){if(t.clientX>=innerWidth/2){jb.style.background='#ff2d2d88';setTimeout(()=>jb.style.background='#ff2d2d22',150)}else id=t.identifier}},{passive:true});
+    const upd=()=>{if(id!==null)set(this.stick.x,this.stick.y)};
+    c.addEventListener('touchmove',upd,{passive:true});
+    c.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;set(0,0)}},{passive:true});
+    this.touch=true;
   }
   hud(h){this.hudEl.innerHTML=h}
   resize(){
@@ -263,6 +277,7 @@ Object.assign(ArkinEngine.prototype,{
       return{ok:false,reason:im2?'cors':'unreachable',displayable:!!im2,url}});
   },
   async skin(mesh,src){const r=await this.loadImage(src);
+    if(r.ok&&mesh.isGroup){mesh.children.forEach(c=>c.visible=false);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:r.texture}));const k=r.w/r.h;sp.scale.set(2.6*k,2.6,1);sp.position.y=.5;mesh.add(sp);return true}
     if(r.ok){mesh.material.map=r.texture;mesh.material.color.set(0xffffff);mesh.material.emissive&&mesh.material.emissive.set(0x000000);mesh.material.needsUpdate=true;return true}
     this.toast(r.reason==='cors'?'الصورة بتمنع التحميل من المتصفح (CORS)، استخدمنا لون بديل. نزّلها وارفعها من جهازك.':'تعذر تحميل الصورة، استخدمنا لون بديل.');return false},
   sprite(o){const s=new THREE.Sprite(new THREE.SpriteMaterial({color:o.color??0xffffff}));const[w,h]=o.size||[2,2];s.scale.set(w,h,1);if(o.pos)s.position.set(...o.pos);this.scene.add(s);
@@ -271,6 +286,37 @@ Object.assign(ArkinEngine.prototype,{
     if(r.ok){this.scene.background=r.texture;this.scene.fog=null;return true}
     if(r.displayable){this.scene.background=null;this.scene.fog=null;this.renderer.setClearColor(0,0);document.body.style.background='url("'+r.url.replace(/"/g,'%22')+'") center/cover no-repeat #000';this.toast('الخلفية اتحمّلت كخلفية عادية لأن الموقع بيمنع استخدامها كنسيج 3D.');return true}
     this.toast('تعذر تحميل صورة الخلفية، فضلنا على اللون الافتراضي.');return false}
+});
+Object.assign(ArkinEngine.prototype,{
+  /* v0.4: visual building blocks. All procedural (no image files needed). */
+  _m(o){return new THREE.MeshStandardMaterial({color:o.color??0xffffff,roughness:o.rough??0.5,metalness:o.metal??0.2,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1})},
+  _part(g,geo,o,x,y,z){const m=new THREE.Mesh(geo,this._m(o));m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m},
+  shape(o){const T=o.type||'box',r=o.r||1,[w,h,d]=o.size||[1,1,1];
+    const G={box:()=>new THREE.BoxGeometry(w,h,d),sphere:()=>new THREE.SphereGeometry(r,32,24),cylinder:()=>new THREE.CylinderGeometry(r,r,h,24),cone:()=>new THREE.ConeGeometry(r,h,24),torus:()=>new THREE.TorusGeometry(r,r*.35,16,32),gem:()=>new THREE.OctahedronGeometry(r),crystal:()=>new THREE.IcosahedronGeometry(r,0),capsule:()=>new THREE.CapsuleGeometry(r,h,8,16),ring:()=>new THREE.TorusKnotGeometry(r*.7,r*.22,64,8)};
+    const m=this._mesh((G[T]||G.box)(),o);if(o.rot)m.rotation.set(...o.rot);if(o.static){const b=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).multiplyScalar(.5);this.statics.push({mesh:m,half:b})}
+    if(o.body)this._body(m,new THREE.Vector3(r,r,r));return m},
+  /* avatar(style,{color,accent,pos}) styles: robot car rocket cat ghost ball. It is a physics body. */
+  avatar(style,o={}){const c=o.color??0x4da3ff,a=o.accent??0xffd24d,g=new THREE.Group(),P=(geo,col,x,y,z,ex)=>this._part(g,geo,Object.assign({color:col},ex||{}),x,y,z);
+    const eye=(x,y,z)=>{P(new THREE.SphereGeometry(.14,12,12),0xffffff,x,y,z);P(new THREE.SphereGeometry(.07,12,12),0x111111,x,y,z+.1)};
+    if(style==='robot'){P(new THREE.BoxGeometry(1.1,1.1,.8),c,0,.1,0,{metal:.6});P(new THREE.BoxGeometry(.8,.6,.7),0xdddddd,0,.95,0,{metal:.5});eye(-.2,1,.35);eye(.2,1,.35);P(new THREE.CylinderGeometry(.04,.04,.5),a,0,1.5,0);P(new THREE.SphereGeometry(.1,10,10),a,0,1.8,0,{emissive:a});P(new THREE.BoxGeometry(.3,.8,.3),c,-.75,.1,0);P(new THREE.BoxGeometry(.3,.8,.3),c,.75,.1,0)}
+    else if(style==='car'){P(new THREE.BoxGeometry(1.6,.5,2.8),c,0,.3,0,{metal:.6});P(new THREE.BoxGeometry(1.2,.45,1.3),0x222a3a,0,.75,-.1,{metal:.8,rough:.2});for(const x of[-.9,.9])for(const z of[-.9,.9]){const w=P(new THREE.CylinderGeometry(.38,.38,.3,16),0x151515,x,.1,z);w.rotation.z=Math.PI/2}P(new THREE.BoxGeometry(.3,.15,.05),a,-.5,.35,1.42,{emissive:a});P(new THREE.BoxGeometry(.3,.15,.05),a,.5,.35,1.42,{emissive:a})}
+    else if(style==='rocket'){P(new THREE.CylinderGeometry(.5,.5,1.8,20),0xf2f2f2,0,.5,0,{metal:.4});P(new THREE.ConeGeometry(.5,.9,20),c,0,1.85,0);P(new THREE.SphereGeometry(.22,14,14),0x66ccff,0,.8,.45,{emissive:0x2288cc});for(let i=0;i<3;i++){const f=P(new THREE.BoxGeometry(.1,.7,.5),c,Math.cos(i*2.09)*.6,-.2,Math.sin(i*2.09)*.6);f.rotation.y=-i*2.09}P(new THREE.ConeGeometry(.3,.7,12),a,0,-.75,0,{emissive:a,glow:1.5}).rotation.x=Math.PI}
+    else if(style==='cat'){P(new THREE.SphereGeometry(.8,24,18),c,0,0,0);P(new THREE.SphereGeometry(.55,24,18),c,0,.85,.1);P(new THREE.ConeGeometry(.2,.4,4),c,-.32,1.4,.1);P(new THREE.ConeGeometry(.2,.4,4),c,.32,1.4,.1);eye(-.2,.95,.55);eye(.2,.95,.55);P(new THREE.SphereGeometry(.07,10,10),0xff7a9a,0,.8,.65);const t=P(new THREE.CylinderGeometry(.08,.05,1,8),c,0,.1,-.9);t.rotation.x=1}
+    else if(style==='ghost'){P(new THREE.CapsuleGeometry(.65,.7,8,16),0xffffff,0,.2,0,{emissive:0x9999ff,glow:.5});eye(-.22,.6,.55);eye(.22,.6,.55)}
+    else{P(new THREE.SphereGeometry(.8,32,24),c,0,0,0,{emissive:c,glow:.5});P(new THREE.TorusGeometry(.82,.06,8,32),a,0,0,0,{emissive:a})}
+    if(o.pos)g.position.set(...o.pos);g.userData.style=style;this.scene.add(g);this._body(g,new THREE.Vector3(.8,.8,.8));this.onUpdate((dt)=>{const v=g.vel;if(Math.hypot(v.x,v.z)>.5)g.rotation.y=Math.atan2(v.x,v.z)});return g},
+  /* pickup(kind,pos): coin gem heart-ish crystal. Spins in place when you call spin(). */
+  pickup(kind,pos,color){const k=kind||'coin';const m=k==='gem'?this.shape({type:'gem',r:.6,color:color??0x3dffe0,emissive:color??0x00ccaa,glow:1.2,pos}):k==='crystal'?this.shape({type:'crystal',r:.55,color:color??0xff6ad5,emissive:color??0xcc2299,glow:1,pos}):this.shape({type:'cylinder',r:.55,size:[1,.18,1],color:color??0xffd24d,emissive:0xff9a00,glow:1.1,pos});if(k==='coin')m.rotation.x=Math.PI/2;m.userData.kind=k;return m},
+  /* scenery(kind,x,z,scale): tree house cloud pillar rock. Solid ones block the player. */
+  scenery(kind,x,z,sc=1){const g=new THREE.Group(),P=(geo,col,px,py,pz)=>this._part(g,geo,{color:col,rough:.8,metal:0},px,py,pz);let half;
+    if(kind==='tree'){P(new THREE.CylinderGeometry(.3,.4,2,8),0x6b4226,0,1,0);P(new THREE.ConeGeometry(1.6,2.6,10),0x2e8b57,0,3.2,0);P(new THREE.ConeGeometry(1.2,2,10),0x3aa86b,0,4.6,0);half=[.5,2.5,.5]}
+    else if(kind==='house'){P(new THREE.BoxGeometry(3.2,2.4,3.2),0xe9d8b4,0,1.2,0);const r=P(new THREE.ConeGeometry(2.6,1.6,4),0xb5473a,0,3.2,0);r.rotation.y=Math.PI/4;P(new THREE.BoxGeometry(.7,1.4,.1),0x6b4226,0,.7,1.62);half=[1.6,1.6,1.6]}
+    else if(kind==='cloud'){for(const[a,b,c]of[[0,0,1],[1.1,-.2,.8],[-1.1,-.2,.8],[.4,.5,.7]])this._part(g,new THREE.SphereGeometry(c,16,12),{color:0xffffff,rough:1,metal:0,emissive:0x888899,glow:.3},a,b,0);g.position.set(x,12+Math.random()*6,z);g.scale.setScalar(sc*2);this.scene.add(g);return g}
+    else if(kind==='pillar'){P(new THREE.CylinderGeometry(.7,.8,5,16),0xcfc7b0,0,2.5,0);P(new THREE.BoxGeometry(2,.5,2),0xb8ae92,0,5.2,0);half=[.8,2.7,.8]}
+    else{P(new THREE.DodecahedronGeometry(1.2),0x7a7f88,0,.9,0);half=[1.1,1.1,1.1]}
+    g.position.set(x,0,z);g.scale.setScalar(sc);this.scene.add(g);if(half)this.statics.push({mesh:{position:new THREE.Vector3(x,half[1]*sc,z)},half:new THREE.Vector3(half[0]*sc,half[1]*sc,half[2]*sc)});
+    return g},
+  sky(top=0x1a2a6c,bot=0xfdbb2d){const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+new THREE.Color(top).getHexString());gr.addColorStop(1,'#'+new THREE.Color(bot).getHexString());x.fillStyle=gr;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;this.scene.background=t;this.scene.fog=new THREE.Fog(bot,40,140)}
 });
 const Arkin={Engine:ArkinEngine,THREE};
 </script>
@@ -320,13 +366,15 @@ $$('#types button').forEach(b=>b.onclick=()=>{$$('#types button').forEach(x=>x.c
 /* ===== 3D templates (target: Arkin Engine) ===== */
 function wrap3d(js,title){const E=document.getElementById('engsrc').textContent;
 return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title></head><body><script type="module">import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";\n'+assetsJs()+E+'\n'+js.replace(/<\/script/gi,'<\\/script')+'\n'+S}
-function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=k%4;
+function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=k%5;
 const head=`const WORD=${JSON.stringify(w)},H=${H};const col=(s,l)=>new THREE.Color().setHSL(H/360,s,l);let sd=${SD};const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const eng=new Arkin.Engine({background:col(.5,.06)});const help='<br><small>WASD / أسهم: حركة · مسافة: قفز · لمس: اسحب يسار وانقر يمين</small>';
 `;
 const A=`eng.box({size:[70,1,70],color:col(.5,.18),pos:[0,-.5,0],static:true});
 for(let i=0;i<10;i++){const s=2+rnd()*3,h=1+rnd()*3;eng.box({size:[s,h,s],color:col(.7,.35),pos:[(rnd()-.5)*50,h/2,(rnd()-.5)*50],static:true})}
-const p=eng.sphere({r:.8,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,3,0],body:true});
-const stars=[];for(let i=0;i<14;i++)stars.push(eng.box({size:[.8,.8,.8],color:0xffd24d,emissive:0xff9a00,glow:1.2,pos:[(rnd()-.5)*52,1.6,(rnd()-.5)*52]}));
+const STY=['robot','car','rocket','cat','ghost','ball'][H%6];eng.sky(col(.6,.25).getHex(),col(.7,.6).getHex());
+for(let i=0;i<9;i++)eng.scenery(['tree','house','pillar','rock'][i%4],(rnd()-.5)*56,(rnd()-.5)*56,.9+rnd()*.5);for(let i=0;i<5;i++)eng.scenery('cloud',(rnd()-.5)*90,(rnd()-.5)*90);
+const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
+const KD=['gem','crystal','coin'][H%3];const stars=[];for(let i=0;i<14;i++)stars.push(eng.pickup(KD,[(rnd()-.5)*52,1.6,(rnd()-.5)*52]));
 let score=0,time=60,over=false;eng.follow(p,[0,10,13]);
 eng.onUpdate((dt,t)=>{
  if(!over){const a=eng.axis();p.vel.x=a.x*10;p.vel.z=a.y*10;if(eng.jump()&&p.grounded)p.vel.y=13;time-=dt;if(time<=0)over=true}
@@ -350,7 +398,7 @@ eng.onUpdate((dt,t)=>{
 const C=`eng.box({size:[70,1,70],color:col(.5,.16),pos:[0,-.5,0],static:true});
 for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color:col(.6,.3),pos:[(rnd()-.5)*46,h/2,(rnd()-.5)*46],static:true})}
 const p=eng.sphere({r:.8,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,3,0],body:true});
-const en=eng.sphere({r:1,color:0xff2d2d,emissive:0xff0000,glow:1.4,pos:[20,3,20],body:true});
+const en=eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[20,3,20]});
 const coins=[];for(let i=0;i<10;i++)coins.push(eng.box({size:[.8,.8,.8],color:0xffd24d,emissive:0xff9a00,glow:1.2,pos:[(rnd()-.5)*46,1.6,(rnd()-.5)*46]}));
 let score=0,over=false,tt=0;eng.follow(p,[0,10,13]);
 eng.onUpdate((dt,t)=>{
@@ -376,7 +424,26 @@ eng.onUpdate((dt,t)=>{
  if(goal.position.distanceTo(p.position)<1.8){won=true;eng.sfx('win');eng.burst(goal.position,0xffd24d,30);const b=eng.best('tower',Math.max(1,Math.round(2000/(tt+falls*5))));eng.banner('🏆 وصلت لقمة البرج!','الوقت '+tt.toFixed(1)+' ث · سقطات '+falls+' · أفضل نتيجة '+b)}
  eng.hud('<b>'+WORD+'</b> · اطلع لقمة البرج (في منصات بتتحرك) · سقطات: '+falls+help);
 });eng.start();`;
-return wrap3d(head+[A,B,C,D][v],w)}
+const E=`eng.box({size:[70,1,70],color:col(.5,.16),pos:[0,-.5,0],static:true});
+for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color:col(.6,.3),pos:[(rnd()-.5)*46,h/2,(rnd()-.5)*46],static:true})}
+const STY=['robot','car','rocket','cat','ghost','ball'][(H+2)%6];eng.sky(col(.5,.2).getHex(),col(.6,.55).getHex());for(let i=0;i<6;i++)eng.scenery(['tree','pillar','rock'][i%3],(rnd()-.5)*52,(rnd()-.5)*52,1+rnd()*.4);for(let i=0;i<4;i++)eng.scenery('cloud',(rnd()-.5)*90,(rnd()-.5)*90);
+const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
+const foes=[];const stars=[];let level=0,score=0,lives=3,inv=0,over=false,total=0;
+function addFoe(){foes.push(eng.avatar(['robot','ghost','cat'][foes.length%3],{color:0xff2d2d,accent:0xff0000,pos:[(rnd()<.5?-1:1)*22,3,(rnd()<.5?-1:1)*22]}))}
+function nextLevel(){level++;stars.forEach(s=>eng.scene.remove(s));stars.length=0;const n=5+level*2;for(let i=0;i<n;i++)stars.push(eng.pickup(['gem','coin','crystal'][i%3],[(rnd()-.5)*50,1.6,(rnd()-.5)*50]));if(level<=4||level%2===0)addFoe();foes.forEach((f,i)=>{f.position.set((i%2?-1:1)*22,3,(i<2?1:-1)*22);f.vel.set(0,0,0)});p.position.set(0,3,0);p.vel.set(0,0,0);if(level>1){eng.sfx('win');eng.toast('المستوى '+level)}}
+nextLevel();eng.follow(p,[0,10,13]);
+eng.onUpdate((dt,t)=>{
+ if(over)return;total+=dt;inv=Math.max(0,inv-dt);
+ const a=eng.axis();p.vel.x=a.x*10;p.vel.z=a.y*10;if(eng.jump()&&p.grounded){p.vel.y=13;eng.sfx('jump')}
+ let hit=false;foes.forEach((f,i)=>{const d=eng.chase(f,p,2.6+level*.45+i*.1);if(d<1.7&&inv<=0)hit=true});
+ stars.forEach(s=>{if(!s.visible)return;s.rotation.y+=dt*2;if(s.position.distanceTo(p.position)<1.6){s.visible=false;score++;eng.sfx('coin');eng.burst(s.position)}});
+ if(p.position.y<-12){p.position.set(0,4,0);p.vel.set(0,0,0);hit=inv<=0}
+ if(hit){lives--;inv=1.8;eng.sfx('hit');eng.burst(p.position,0xff2d2d,18);p.position.set(0,4,0);p.vel.set(0,0,0)}
+ if(lives<=0){over=true;eng.sfx('lose');const b=eng.best('levels',score);eng.banner('💥 انتهت المحاولات','وصلت المستوى '+level+' · نجوم '+score+' · أفضل نتيجة '+b)}
+ else if(stars.every(s=>!s.visible))nextLevel();
+ eng.hud('<b>'+WORD+'</b> · مستوى '+level+' · ⭐ '+score+' · '+'❤'.repeat(Math.max(0,lives))+(inv>0?' 🛡':'')+help);
+});eng.start();`;
+return wrap3d(head+[A,B,C,D,E][v],w)}
 /* ===== providers / failover ===== */
 const PROV={
  openrouter:{n:'OpenRouter (مفتاح موحّد)',base:'https://openrouter.ai/api/v1',kind:'oai'},
@@ -420,7 +487,7 @@ async function runChain(sys,user,onLog){
  const err=new Error('كل النماذج فشلت');err.log=log;throw err;
 }
 const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
-const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
 function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
 /* ===== builder ===== */
 let mode='tpl';const TT={site:'موقع',app:'تطبيق',game:'لعبة',g3:'لعبة 3D',egy:'موقع نشاط'};
