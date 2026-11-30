@@ -151,7 +151,7 @@ iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <div class="acts" style="margin-top:12px"><button class="p" id="msave">حفظ</button><button id="msuggest">اقتراح سلسلة مجانية (OpenRouter)</button><button id="mtest">اختبار مفتاح OpenRouter</button><button id="mclose">إغلاق</button></div>
 <div id="setmsg" class="sub" style="margin:10px 0 0;text-align:right"></div></div></div><footer><span class="brand">أركين</span> · منتج من TITAN Digital · نموذج تجريبي</footer>
 </div>
-<script type="text/plain" id="engsrc">/* Arkin Engine v0.1 - small web 3D engine on top of three.js (WebGL). Not Unity. */
+<script type="text/plain" id="engsrc">/* Arkin Engine v0.2 - small web 3D engine on top of three.js (WebGL). Not Unity. */
 class ArkinEngine{
   constructor(o={}){
     this.o=o;this.THREE=THREE;this.quality=o.quality||'auto';
@@ -185,7 +185,8 @@ class ArkinEngine{
     [['auto','Auto'],['1080p','1080p'],['1440p','1440p'],['4k','4K']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)});
     sel.value=this.quality;sel.onchange=()=>{this.quality=sel.value;this.resize()};
     const fs=document.createElement('button');fs.textContent='⛶';fs.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;cursor:pointer';fs.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
-    r.append(this.fpsEl,'الدقة:',sel,fs);d.append(this.hudEl,r);document.body.appendChild(d);
+    const mu=document.createElement('button'),pa=document.createElement('button');for(const b of[mu,pa])b.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;cursor:pointer';mu.textContent='🔊';mu.onclick=()=>{this.muted=!this.muted;mu.textContent=this.muted?'🔇':'🔊'};pa.textContent='⏸';pa.onclick=()=>this.pause();addEventListener('keydown',ev=>{if(ev.code==='KeyP')this.pause()});this._pa=pa;
+    r.append(this.fpsEl,'الدقة:',sel,mu,pa,fs);d.append(this.hudEl,r);document.body.appendChild(d);
     document.body.style.cssText+=';margin:0;overflow:hidden;background:#000';
   }
   hud(h){this.hudEl.innerHTML=h}
@@ -225,9 +226,9 @@ class ArkinEngine{
   start(){
     let last=performance.now(),fa=0,n=0,fl=last;
     const loop=now=>{
-      const dt=Math.min(0.05,(now-last)/1000);last=now;this.t+=dt;
-      const steps=Math.ceil(dt/(1/120))||1;for(let i=0;i<steps;i++)this._phys(dt/steps);
-      for(const f of this.updates)f(dt,this.t);
+      const dt=Math.min(0.05,(now-last)/1000);last=now;if(!this.paused)this.t+=dt;
+      if(!this.paused){const steps=Math.ceil(dt/(1/120))||1;for(let i=0;i<steps;i++)this._phys(dt/steps);
+      for(const f of this.updates)f(dt,this.t)}
       if(this._follow){const f=this._follow,tp=f.m.position.clone().add(f.off);this.camera.position.lerp(tp,1-Math.exp(-f.k*dt));this.camera.lookAt(f.m.position.x,f.m.position.y+1,f.m.position.z)}
       this.renderer.render(this.scene,this.camera);
       n++;if(now-fl>500){this.fpsEl.textContent=Math.round(n*1000/(now-fl))+' FPS · '+this.renderH+'p';n=0;fl=now}
@@ -235,6 +236,19 @@ class ArkinEngine{
     };requestAnimationFrame(loop);
   }
 }
+
+Object.assign(ArkinEngine.prototype,{
+  pause(){this.paused=!this.paused;if(this._pa)this._pa.textContent=this.paused?'▶':'⏸'},
+  sfx(n){if(this.muted)return;try{const a=this._ac||(this._ac=new(window.AudioContext||window.webkitAudioContext)());const P={coin:[880,1320,.12,'square'],jump:[300,600,.12,'sine'],hit:[200,60,.3,'sawtooth'],win:[520,1040,.5,'triangle'],lose:[300,80,.6,'sawtooth']}[n]||[440,440,.1,'sine'];const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=P[3];o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+P[2]);o.connect(g);g.connect(a.destination);o.start();o.stop(t+P[2]+.02)}catch(e){}},
+  burst(pos,color=0xffd24d,n=14){
+    if(!this._pt){this._pt=[];this.onUpdate(dt=>{for(let i=this._pt.length-1;i>=0;i--){const p=this._pt[i];p.life-=dt;p.vel.y-=20*dt;p.mesh.position.addScaledVector(p.vel,dt);p.mesh.scale.setScalar(Math.max(.01,p.life*2));if(p.life<=0){this.scene.remove(p.mesh);this._pt.splice(i,1)}}})}
+    for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshBasicMaterial({color}));m.position.copy(pos);this.scene.add(m);this._pt.push({mesh:m,life:.5,vel:new THREE.Vector3((Math.random()-.5)*8,Math.random()*7,(Math.random()-.5)*8)})}},
+  banner(t,sub){let b=this._bn;if(!b){b=this._bn=document.createElement('div');b.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000a;color:#fff;font:700 32px system-ui,Tahoma;direction:rtl;text-align:center;z-index:9';document.body.appendChild(b)}
+    b.innerHTML='<div>'+t+'</div><div style="font-size:18px;font-weight:500">'+(sub||'')+'</div><button style="font:inherit;font-size:18px;background:#ff2d2d;color:#fff;border:0;border-radius:10px;padding:8px 22px;cursor:pointer" onclick="location.reload()">العب تاني</button>'},
+  best(key,score){const k='arkin_best_'+key;let b=0;try{b=+localStorage.getItem(k)||0;if(score>b){b=score;localStorage.setItem(k,String(b))}}catch(e){b=Math.max(b,score)}return b},
+  chase(m,target,speed){const dx=target.position.x-m.position.x,dz=target.position.z-m.position.z,d=Math.hypot(dx,dz)||1;m.vel.x=dx/d*speed;m.vel.z=dz/d*speed;if(m.position.y<-12){m.position.set(target.position.x+15,4,target.position.z+15);m.vel.set(0,0,0)}return Math.hypot(dx,dz,target.position.y-m.position.y)},
+  mover(m,axis,range,speed){const base=m.position[axis];if(!this._mv){this._mv=[];this.onUpdate((dt,t)=>{for(const o of this._mv){const nv=o.base+Math.sin(t*o.speed)*o.range,dl=nv-o.m.position[o.axis];o.m.position[o.axis]=nv;const h=o.m.userData.half||(o.m.userData.half=new THREE.Box3().setFromObject(o.m).getSize(new THREE.Vector3()).multiplyScalar(.5));for(const b of this.bodies){if(!b.grounded)continue;const q=b.position.clone().sub(o.m.position);if(Math.abs(q.x)<h.x+b.half.x&&Math.abs(q.z)<h.z+b.half.z&&Math.abs(q.y-(h.y+b.half.y))<.4)b.position[o.axis]+=dl}}})}this._mv.push({m,axis,range,speed,base})}
+});
 const Arkin={Engine:ArkinEngine,THREE};
 </script>
 <script>
@@ -283,7 +297,7 @@ $$('#types button').forEach(b=>b.onclick=()=>{$$('#types button').forEach(x=>x.c
 /* ===== 3D templates (target: Arkin Engine) ===== */
 function wrap3d(js,title){const E=document.getElementById('engsrc').textContent;
 return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title></head><body><script type="module">import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";\n'+E+'\n'+js.replace(/<\/script/gi,'<\\/script')+'\n'+S}
-function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=k%2;
+function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=k%4;
 const head=`const WORD=${JSON.stringify(w)},H=${H};const col=(s,l)=>new THREE.Color().setHSL(H/360,s,l);let sd=${SD};const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const eng=new Arkin.Engine({background:col(.5,.06)});const help='<br><small>WASD / أسهم: حركة · مسافة: قفز · لمس: اسحب يسار وانقر يمين</small>';
 `;
 const A=`eng.box({size:[70,1,70],color:col(.5,.18),pos:[0,-.5,0],static:true});
@@ -310,7 +324,36 @@ eng.onUpdate((dt,t)=>{
  if(!won&&goal.position.distanceTo(p.position)<1.8)won=true;
  eng.hud(won?'🏆 وصلت للنهاية! السقطات: '+falls+' · حدّث الصفحة للإعادة':'<b>'+WORD+'</b> · وصّل للكرة الذهبية · سقطات: '+falls+help);
 });eng.start();`;
-return wrap3d(head+(v?B:A),w)}
+const C=`eng.box({size:[70,1,70],color:col(.5,.16),pos:[0,-.5,0],static:true});
+for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color:col(.6,.3),pos:[(rnd()-.5)*46,h/2,(rnd()-.5)*46],static:true})}
+const p=eng.sphere({r:.8,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,3,0],body:true});
+const en=eng.sphere({r:1,color:0xff2d2d,emissive:0xff0000,glow:1.4,pos:[20,3,20],body:true});
+const coins=[];for(let i=0;i<10;i++)coins.push(eng.box({size:[.8,.8,.8],color:0xffd24d,emissive:0xff9a00,glow:1.2,pos:[(rnd()-.5)*46,1.6,(rnd()-.5)*46]}));
+let score=0,over=false,tt=0;eng.follow(p,[0,10,13]);
+eng.onUpdate((dt,t)=>{
+ if(over)return;tt+=dt;
+ const a=eng.axis();p.vel.x=a.x*10;p.vel.z=a.y*10;if(eng.jump()&&p.grounded){p.vel.y=13;eng.sfx('jump')}
+ const d=eng.chase(en,p,3.5+Math.min(4,tt*.08));
+ coins.forEach(s=>{if(!s.visible)return;s.rotation.y+=dt*2;if(s.position.distanceTo(p.position)<1.6){s.visible=false;score++;eng.sfx('coin');eng.burst(s.position)}});
+ if(p.position.y<-12){p.position.set(0,4,0);p.vel.set(0,0,0)}
+ if(d<1.7){over=true;eng.sfx('lose');eng.banner('😵 الأحمر مسكك','جمعت '+score+'/'+coins.length)}
+ else if(score===coins.length){over=true;eng.sfx('win');const b=eng.best('chase',Math.round(1000/tt));eng.banner('🏆 كسبت!','الوقت '+tt.toFixed(1)+' ثانية · أفضل نتيجة '+b)}
+ eng.hud('<b>'+WORD+'</b> · ⭐ '+score+'/'+coins.length+' · اهرب من الكرة الحمراء'+help);
+});eng.start();`;
+const D=`eng.box({size:[8,1,8],color:col(.6,.3),pos:[0,-.5,0],static:true});
+let z=0;const N=12;let gx=0,gy=0;
+for(let i=0;i<N;i++){z-=5;const y=(i+1)*.9;const m=eng.box({size:[4,1,4],color:col(.7,.25+i*.03),pos:[0,y-.5,z],static:true});if(i%3===1)eng.mover(m,'x',4,1.1+i*.08);gx=0;gy=y}
+const goal=eng.sphere({r:.9,color:0xffd24d,emissive:0xff9a00,glow:1.5,pos:[0,gy+1.8,z]});
+const p=eng.sphere({r:.7,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,2,0],body:true});
+let won=false,falls=0,tt=0;eng.follow(p,[0,8,11]);
+eng.onUpdate((dt,t)=>{
+ if(won)return;tt+=dt;const a=eng.axis();p.vel.x=a.x*9;p.vel.z=a.y*9;if(eng.jump()&&p.grounded){p.vel.y=14;eng.sfx('jump')}
+ goal.rotation.y+=dt*2;
+ if(p.position.y<-12){p.position.set(0,3,0);p.vel.set(0,0,0);falls++;eng.sfx('hit')}
+ if(goal.position.distanceTo(p.position)<1.8){won=true;eng.sfx('win');eng.burst(goal.position,0xffd24d,30);const b=eng.best('tower',Math.max(1,Math.round(2000/(tt+falls*5))));eng.banner('🏆 وصلت لقمة البرج!','الوقت '+tt.toFixed(1)+' ث · سقطات '+falls+' · أفضل نتيجة '+b)}
+ eng.hud('<b>'+WORD+'</b> · اطلع لقمة البرج (في منصات بتتحرك) · سقطات: '+falls+help);
+});eng.start();`;
+return wrap3d(head+[A,B,C,D][v],w)}
 /* ===== providers / failover ===== */
 const PROV={
  openrouter:{n:'OpenRouter (مفتاح موحّد)',base:'https://openrouter.ai/api/v1',kind:'oai'},
@@ -354,13 +397,13 @@ async function runChain(sys,user,onLog){
  const err=new Error('كل النماذج فشلت');err.log=log;throw err;
 }
 const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
-const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
 function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
 /* ===== builder ===== */
 let mode='tpl';const TT={site:'موقع',app:'تطبيق',game:'لعبة',g3:'لعبة 3D',egy:'موقع نشاط'};
 function build(){const w=$('#w').value.trim();if(!w){$('#w').focus();return}seed=0;mode==='ai'?aiMake(w):make(w)}
-function show(w,html,o){o=o||{};cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[]};renderEd();store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
- $('#out').style.display='block';$('#ttl').textContent=TT[type]+' «'+w+'»';$('#fr').srcdoc=html;$('#cd').textContent=html;setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
+function show(w,html,o){o=o||{};cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0};renderEd();store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
+ $('#out').style.display='block';$('#ttl').textContent=TT[type]+' «'+w+'»';$('#fr').srcdoc=hook(html);$('#cd').textContent=html;setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
 function make(w){const g={site:genSite,app:genApp,game:genGame,g3:genG3,egy:genEgy}[type];$('#stat').textContent='';show(w,g(w,seed))}
 async function aiMake(w){
  if(!chainList().length||!chainList().some(r=>getKey(r.p))){openSet('أضف مفتاح API وسلسلة النماذج أولًا.');return}
@@ -370,13 +413,32 @@ async function aiMake(w){
   const out=await runChain(type==='g3'?SYS_G3:SYS_HTML,user,l=>st.textContent=l.join('\n'));
   let code=extractCode(out.text);const html=type==='g3'&&!/<html/i.test(code)?wrap3d(code,w):code;
   st.textContent='أجاب: '+out.model+' ('+PROV[out.provider].n+')'+(out.log.length>1?'\n'+out.log.join('\n'):'');
-  show(w,html,{src:code,kind:type==='g3'&&!/<html/i.test(code)?'js':'html'});
+  show(w,html,{src:code,kind:type==='g3'&&!/<html/i.test(code)?'js':'html',ai:true});
  }catch(e){
   st.textContent=(e.message==='NOCHAIN'?'سلسلة النماذج فاضية. افتح الإعدادات.':'فشل التوليد: '+e.message+'\n'+(e.log||[]).join('\n'));
  }finally{btn.disabled=false;btn.textContent='ابنِ ✦'}
 }
 $$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));$('#aibox').style.display=mode==='ai'?'block':'none'});
 
+
+/* ===== preview error hook + one auto-fix ===== */
+const HOOK='<script>addEventListener("error",function(e){parent.postMessage({arkinErr:String(e.message||"error")},"*")});addEventListener("unhandledrejection",function(e){parent.postMessage({arkinErr:String(e.reason)},"*")})<\/script>';
+function hook(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+HOOK):HOOK+h}
+addEventListener('message',async e=>{
+ if(!cur||e.source!==$('#fr').contentWindow||!e.data||!e.data.arkinErr)return;
+ const msg=String(e.data.arkinErr).slice(0,300);const st=$('#edst');
+ if(!cur.ai||cur.fixTries>=1||cur.fixing){st.textContent='⚠ خطأ في المعاينة: '+msg;return}
+ if(!chainList().some(r=>getKey(r.p)))return;
+ cur.fixing=true;st.textContent='⚠ خطأ في المعاينة: '+msg+'\nبحاول أصلّحه تلقائيًا (مرة واحدة)…';
+ try{
+  const user='الكود التالي طلع الخطأ ده في المتصفح: '+msg+'\n```'+cur.kind+'\n'+cur.src+'\n```\nأصلح الخطأ فقط وأرجع الكود كاملًا.';
+  const out=await runChain((cur.kind==='js'?SYS_G3:SYS_HTML)+SYS_EDIT,user,l=>st.textContent='تصليح تلقائي…\n'+l.join('\n'));
+  const code=extractCode(out.text);if(code.length<40)throw new Error('رد فاضي');
+  const html=cur.kind==='js'?wrap3d(code,cur.w):code;
+  const hist=cur.hist.concat([{i:'تصليح تلقائي: '+msg.slice(0,60),m:out.model,src:cur.src,html:cur.html}]);
+  show(cur.w,html,{src:code,kind:cur.kind,hist,ai:true,fixTries:1});$('#edst').textContent='اتصلّح تلقائيًا بواسطة: '+out.model;
+ }catch(er){cur.fixing=false;st.textContent='⚠ خطأ في المعاينة: '+msg+'\nالتصليح التلقائي فشل: '+er.message}
+});
 /* ===== edit by chat ===== */
 const SYS_EDIT=' You are EDITING existing code. Return the FULL updated code (not a diff), keep everything that already works, and change only what the user asks for.';
 function renderEd(){const l=$('#edlog');if(!l||!cur)return;l.innerHTML=cur.hist.map(h=>'<div>• '+h.i.replace(/</g,'&lt;')+' <span style="opacity:.6">('+h.m+')</span></div>').join('');$('#edst').textContent=''}
@@ -390,7 +452,7 @@ async function aiEdit(){
   const code=extractCode(out.text);if(code.length<40)throw Object.assign(new Error('رد فاضي'),{log:out.log});
   const html=cur.kind==='js'?wrap3d(code,cur.w):code;
   const hist=cur.hist.concat([{i,m:out.model,src:cur.src,html:cur.html}]);
-  show(cur.w,html,{src:code,kind:cur.kind,hist});$('#edin').value='';
+  show(cur.w,html,{src:code,kind:cur.kind,hist,ai:true});$('#edin').value='';
   $('#edst').textContent='أجاب: '+out.model+' ('+PROV[out.provider].n+')'+(out.log.length>1?'\n'+out.log.join('\n'):'');
  }catch(e){st.textContent='فشل التعديل: '+e.message+'\n'+(e.log||[]).join('\n')}
  finally{b.disabled=false;b.textContent='عدّل'}
