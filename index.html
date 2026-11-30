@@ -102,9 +102,10 @@ iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <div class="types" id="types"><button data-t="site" class="on">🌐 موقع</button><button data-t="app">📱 تطبيق</button><button data-t="game">🎮 لعبة 2D</button><button data-t="g3">🧊 لعبة 3D (محرك أركين)</button></div><div class="types" id="modes"><button data-m="tpl" class="on">⚙ قوالب (بدون ذكاء اصطناعي)</button><button data-m="ai">✨ ذكاء اصطناعي (بمفتاحك)</button></div>
 <div class="row"><input class="t" id="w" placeholder="مثال: قهوة، عيادة، فضاء، ثعبان…" maxlength="30"><button class="btn" id="go">ابنِ ✦</button></div>
 <div class="chips" id="chips"></div><div id="aibox" style="display:none;margin-top:12px"><textarea id="extra" rows="2" placeholder="تفاصيل إضافية (اختياري): ألوان، مزايا، أسلوب…"></textarea><div class="sub" style="margin:8px 0 0;font-size:13px;text-align:right">بيستخدم سلسلة النماذج في الإعدادات بالترتيب، ولو نموذج وصل للحد أو فشل بينتقل للي بعده. التكلفة والحدود على حسابك عند المزوّد.</div></div><pre id="stat" style="height:auto;min-height:0;max-height:160px;margin-top:12px;white-space:pre-wrap;background:transparent;border:0;color:#ffb3ad;padding:0;direction:rtl;text-align:right;font-family:inherit"></pre></div>
-<div id="out"><div class="bar"><b id="ttl"></b><div class="acts"><button id="re">🎲 نسخة تانية</button><button id="cp">نسخ الكود</button><button class="p" id="dl">⬇ تنزيل</button></div></div>
+<div id="out"><div class="bar"><b id="ttl"></b><div class="acts"><button id="re">🎲 نسخة تانية</button><button id="cp">نسخ الكود</button><button id="pub">🚀 انشر على رابط</button><button class="p" id="dl">⬇ تنزيل</button></div></div>
 <div class="tabs"><button class="on" data-v="pv">معاينة</button><button data-v="cd">الكود</button></div>
 <div class="frame" id="pv"><iframe id="fr" sandbox="allow-scripts"></iframe></div><pre id="cd" style="display:none"></pre>
+<div id="pubbox" class="glass" style="display:none;margin-top:14px;padding:14px"><b>النشر</b><pre id="pubst" style="height:auto;min-height:0;max-height:200px;overflow:auto;font-size:12px;white-space:pre-wrap;margin:8px 0"></pre><div id="publink"></div></div>
 <div id="ed" class="glass" style="margin-top:14px;padding:14px"><b>عدّل بالكلام ✎</b><div class="sub" style="margin:4px 0 8px;font-size:13px;text-align:right">اكتب التعديل (مثال: خلّي الألوان أخضر، زوّد قسم أسعار) والنموذج يعدّل الكود الحالي. بيحتاج مفتاح وسلسلة نماذج في الإعدادات.</div><div id="edlog" style="font-size:13px;margin-bottom:8px"></div><div class="row"><input class="t" id="edin" placeholder="اكتب التعديل…" maxlength="400"><button class="btn" id="edgo">عدّل</button><button class="btn" id="edundo" style="background:#222;box-shadow:none">↩ تراجع</button></div><pre id="edst" style="height:auto;min-height:0;max-height:160px;overflow:auto;font-size:12px;white-space:pre-wrap;margin-top:8px"></pre></div></div>
 </section>
 
@@ -377,6 +378,35 @@ async function aiEdit(){
 }
 function aiUndo(){if(!cur||!cur.hist.length)return;const h=cur.hist[cur.hist.length-1];const hist=cur.hist.slice(0,-1);show(cur.w,h.html,{src:h.src,kind:cur.kind,hist})}
 $('#edgo').onclick=aiEdit;$('#edin').onkeydown=e=>{if(e.key==='Enter')aiEdit()};$('#edundo').onclick=aiUndo;
+
+/* ===== publish to GitHub Pages (user token, browser -> api.github.com) ===== */
+const GH='https://api.github.com',REPO='arkin-sites';
+async function gh(tok,path,opt){opt=opt||{};const r=await fetch(GH+path,{method:opt.method||'GET',headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:opt.body?JSON.stringify(opt.body):undefined});let j=null;try{j=await r.json()}catch(e){}return{s:r.status,j}}
+const b64=t=>{const b=new TextEncoder().encode(t);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
+async function publish(){
+ if(!cur)return;const tok=getKey('github');
+ if(!tok){openSet('النشر بيحتاج GitHub token (صلاحية public_repo). المفتاح بيفضل في متصفحك. الموقع المنشور بيبقى عام لأي حد معاه الرابط.');return}
+ $('#pubbox').style.display='block';const st=$('#pubst'),lk=$('#publink'),L=[];const say=t=>{L.push(t);st.textContent=L.join('\n')};lk.innerHTML='';
+ const btn=$('#pub');btn.disabled=true;
+ try{
+  const u=await gh(tok,'/user');if(u.s!==200)throw new Error('التوكن مرفوض أو منتهي (HTTP '+u.s+')');const me=u.j.login;say('✓ الحساب: '+me);
+  let r=await gh(tok,'/repos/'+me+'/'+REPO);
+  if(r.s===404){say('إنشاء مستودع '+REPO+' (عام)…');r=await gh(tok,'/user/repos',{method:'POST',body:{name:REPO,description:'Sites published from Arkin (prototype)',auto_init:true,private:false}});if(r.s!==201)throw new Error('تعذر إنشاء المستودع (HTTP '+r.s+') '+(r.j&&r.j.message||''));await new Promise(x=>setTimeout(x,2500))}
+  else if(r.s!==200)throw new Error('تعذر الوصول للمستودع (HTTP '+r.s+')');
+  const br=r.j.default_branch||'main';say('✓ المستودع جاهز');
+  const slug=(type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  const f=await gh(tok,'/repos/'+me+'/'+REPO+'/contents/'+slug+'/index.html',{method:'PUT',body:{message:'Publish '+slug+' from Arkin',content:b64(cur.html),branch:br}});
+  if(f.s!==201&&f.s!==200)throw new Error('فشل رفع الملف (HTTP '+f.s+') '+(f.j&&f.j.message||''));say('✓ الملف اترفع: '+slug+'/index.html');
+  const pg=await gh(tok,'/repos/'+me+'/'+REPO+'/pages');
+  if(pg.s===404){say('تفعيل GitHub Pages…');const e=await gh(tok,'/repos/'+me+'/'+REPO+'/pages',{method:'POST',body:{source:{branch:br,path:'/'}}});if(e.s!==201&&e.s!==409)throw new Error('تعذر تفعيل Pages (HTTP '+e.s+') '+(e.j&&e.j.message||''))}
+  const url='https://'+me+'.github.io/'+REPO+'/'+slug+'/';say('⏳ بانتظار ما الرابط يشتغل (ممكن ياخد لحد دقيقتين)…');
+  let up=false;for(let i=0;i<24&&!up;i++){await new Promise(x=>setTimeout(x,5000));try{const q=await fetch(url+'?t='+Date.now(),{cache:'no-store'});up=q.ok}catch(e){}}
+  lk.innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:#ff6b6b;word-break:break-all">'+url+'</a> <button id="pcp">نسخ</button>'+(up?'':'<div class="sub" style="text-align:right;font-size:13px">لسه GitHub بينشر. جرّب الرابط بعد دقيقة.</div>');
+  $('#pcp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(url);
+  say(up?'✓ الرابط شغال وعام لأي حد معاه الرابط.':'⚠ الملف اترفع لكن الرابط لسه مش جاهز.');
+ }catch(e){say('✗ '+e.message)}finally{btn.disabled=false}
+}
+$('#pub').onclick=publish;
 /* ===== settings modal ===== */
 function openSet(msg){$('#modal').style.display='flex';$('#setmsg').textContent=msg||'';fillSet()}
 function fillSet(){const c=getCfg();$('#chain').value=c.chain||'';$('#cbase').value=c.customBase||'';$('#remember').checked=!!c.remember;
