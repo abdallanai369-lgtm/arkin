@@ -649,7 +649,7 @@ const eng=new Arkin.Engine({background:0x0a0a14});
 eng.sky(0x1a2a4a,0x0a0a14);
 eng.box({size:[40,1,40],color:0x2a2f3a,pos:[0,-.5,0],static:true});
 const wall=eng.box({size:[1,6,10],color:0x8a2d3d,pos:[0,3,-8],static:true});
-const crate=eng.box({size:[2,2,2],color:0xd4a017,pos:[6,1,-3],static:true});
+const crate=eng.box({size:[2,2,2],color:0xd4a017,pos:[6,4,-3],body:true,freezeRot:true});
 const p=eng.avatar('robot',{color:0x2d9bff,pos:[0,1,10]});
 eng.follow(p,[0,10,14]);
 eng.onUpdate(dt=>{eng.control(p,dt,{speed:8,jump:11})});
@@ -670,7 +670,7 @@ window.__test=()=>{
   const blocked=eng.hasLine(new THREE.Vector3(0,2,4),new THREE.Vector3(0,2,-14));
   const open=eng.hasLine(new THREE.Vector3(-8,2,4),new THREE.Vector3(-8,2,-14));
   const near=eng.nearest(p.position,null,{exclude:p});
-  const range=eng.inRange(p.position,8).length;
+  const range=eng.inRange(p.position,8,[crate]).length;
   return{rayHitWall:ahead&&ahead.mesh===wall,rayDist:ahead?Math.round(ahead.distance*10)/10:null,
     blockedLOS:blocked,openLOS:open,nearestIsCrate:near&&near.mesh===crate,
     nearDist:near?Math.round(near.distance*10)/10:null,inRange8:range,fps:eng.fps||0}};
