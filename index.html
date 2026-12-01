@@ -333,7 +333,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v3</span>
+  <span class="vtag">v4</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -663,6 +663,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v4</b> — محرر المستويات: تراجع، 3 أشكال (مكعب/لوح/عمود)، تصدير واستيراد المستوى بكود، وحفظ تلقائي.</span></div>
         <div class="row"><span>•</span><span><b>v3</b> — 3 قوالب فيزياء جديدة (دومينو، بولينج، ومحرر مستويات: ابني بمكعبات وجرّب الفيزياء واحفظ).</span></div>
         <div class="row"><span>•</span><span><b>v2.5</b> — فيزياء حقيقية (cannon-es): أجسام صلبة بكتلة واحتكاك وتصادم، ولعبة جديدة "اضرب البرج" في قوالب الـ3D. المحرك مفتوح للذكاء الاصطناعي عبر eng.physInit / eng.rigid.</span></div>
         <div class="row"><span>•</span><span><b>v2</b> — ملف واحد، استوديو بمعاينة مباشرة، مكتبة مشاريع، إصلاح تلقائي، اختصار أوامر، ونشر من مكان واحد.</span></div>
@@ -1306,36 +1307,48 @@ eng.start();
 const T9=`await eng.physInit({gravity:-22});
 eng.camera.position.set(8,9,13);eng.camera.lookAt(0,1,0);eng.sky(col(.5,.1).getHex(),col(.6,.3).getHex());
 const S=1.2,KEY='arkin_sand_'+WORD;
+const SH=[[S,S,S],[S*3,S/3,S],[S,S*2,S]],SHN=['مكعب','لوح','عمود'];
 const gr=eng.box({size:[40,1,40],color:col(.3,.08),pos:[0,-.5,0],static:true});eng.rigid(gr,{mass:0});
 const grid=new THREE.GridHelper(40,Math.round(40/S),0xff2d2d,0x552222);grid.position.y=.01;eng.scene.add(grid);
-const blocks=[];let mode='build',playing=false,ci=0,camA=Math.atan2(8,13);const CL=[0xff2d2d,0x2d9bff,0x2dff7a,0xffd22d,0xc02dff];const live=[];
-function add(x,y,z,c){const m=eng.box({size:[S,S,S],color:CL[c%5],pos:[x,y,z],static:true});m.userData.c=c;blocks.push(m);return m}
-try{const sv=JSON.parse(localStorage.getItem(KEY)||'[]');for(const q of sv)add(q[0],q[1],q[2],q[3])}catch(e){}
-if(!blocks.length){for(let i=0;i<4;i++)add(i*S-1.8,S/2,0,0);add(-1.2,S*1.5,0,1)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(blocks.map(m=>[m.position.x,m.position.y,m.position.z,m.userData.c])))}catch(e){}}
-function remove(m){const i=eng.statics.findIndex(q=>q.mesh===m);if(i>=0)eng.statics.splice(i,1);eng.scene.remove(m);blocks.splice(blocks.indexOf(m),1)}
+const blocks=[];let mode='build',playing=false,ci=0,ti=0,camA=Math.atan2(8,13);const CL=[0xff2d2d,0x2d9bff,0x2dff7a,0xffd22d,0xc02dff];const live=[],hist=[];
+function add(x,y,z,c,t){t=t||0;const sz=SH[t];const m=eng.box({size:sz,color:CL[c%5],pos:[x,y,z],static:true});m.userData.c=c;m.userData.t=t;blocks.push(m);return m}
+function dump(){return blocks.map(m=>[+m.position.x.toFixed(3),+m.position.y.toFixed(3),+m.position.z.toFixed(3),m.userData.c,m.userData.t])}
+function load(a){for(const q of a)if(Array.isArray(q)&&q.length>=4&&q.slice(0,3).every(Number.isFinite))add(q[0],q[1],q[2],q[3]|0,(q[4]|0)%3)}
+try{load(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+if(!blocks.length){for(let i=0;i<4;i++)add(i*S-1.8,S/2,0,0,0);add(-1.2,S*1.5,0,1,0)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}}
+function remove(m){const i=eng.statics.findIndex(q=>q.mesh===m);if(i>=0)eng.statics.splice(i,1);eng.scene.remove(m);const j=blocks.indexOf(m);if(j>=0)blocks.splice(j,1)}
+function clearAll(){for(const m of blocks.slice())remove(m)}
+function undo(){if(playing){eng.toast('ارجع للتعديل الأول');return}const h=hist.pop();if(!h){eng.toast('مفيش حاجة للتراجع');return}if(h.k==='add')remove(h.m);else if(h.k==='del'){const q=h.d;h.m2=add(q[0],q[1],q[2],q[3],q[4])}else if(h.k==='all'){clearAll();load(h.d)}save();eng.sfx('hit')}
+function overlap(x,y,z,t){const a=SH[t];return blocks.some(m=>{const b=SH[m.userData.t];return Math.abs(m.position.x-x)<(a[0]+b[0])/2-.05&&Math.abs(m.position.y-y)<(a[1]+b[1])/2-.05&&Math.abs(m.position.z-z)<(a[2]+b[2])/2-.05})}
 const rc=new THREE.Raycaster(),pt=new THREE.Vector2();
 function cam(){const r=17;eng.camera.position.set(Math.sin(camA)*r,9,Math.cos(camA)*r);eng.camera.lookAt(0,1.2,0)}cam();
 eng.canvas.addEventListener('pointerdown',e=>{if(eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);
 if(playing){const d=rc.ray.direction.clone().normalize();const b=eng.sphere({r:.5,color:0xffffff,emissive:0x555555,glow:.6,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:4,shape:'sphere',r:.5});eng.launch(b,d,30);live.push(b);eng.sfx('jump');return}
 const h=rc.intersectObjects([gr,...blocks])[0];if(!h)return;
-if(mode==='del'){if(h.object!==gr){remove(h.object);eng.sfx('hit');save()}return}
-let x,y,z;if(h.object===gr){x=Math.round(h.point.x/S)*S;z=Math.round(h.point.z/S)*S;y=S/2}else{const n=h.face.normal;x=h.object.position.x+n.x*S;y=h.object.position.y+n.y*S;z=h.object.position.z+n.z*S}
-if(blocks.length>=220){eng.toast('الحد الأقصى 220 مكعب');return}
-if(blocks.some(q=>Math.abs(q.position.x-x)<.1&&Math.abs(q.position.y-y)<.1&&Math.abs(q.position.z-z)<.1))return;add(x,y,z,ci);eng.sfx('coin');save()});
+if(mode==='del'){if(h.object!==gr){const m=h.object;hist.push({k:'del',d:[m.position.x,m.position.y,m.position.z,m.userData.c,m.userData.t]});remove(m);eng.sfx('hit');save()}return}
+const nh=SH[ti];let x,y,z;if(h.object===gr){x=Math.round(h.point.x/S)*S;z=Math.round(h.point.z/S)*S;y=nh[1]/2}else{const n=h.face.normal,oh=SH[h.object.userData.t];x=h.object.position.x+n.x*(oh[0]+nh[0])/2;y=h.object.position.y+n.y*(oh[1]+nh[1])/2;z=h.object.position.z+n.z*(oh[2]+nh[2])/2}
+if(blocks.length>=220){eng.toast('الحد الأقصى 220 قطعة');return}
+if(overlap(x,y,z,ti))return;const m=add(x,y,z,ci,ti);hist.push({k:'add',m});if(hist.length>100)hist.shift();eng.sfx('coin');save()});
 const bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:8px;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:7;direction:rtl';document.body.appendChild(bar);
 function btn(t,f){const b=document.createElement('button');b.textContent=t;b.style.cssText='background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:8px 12px;font:600 14px system-ui,Tahoma;cursor:pointer';b.onclick=ev=>{ev.stopPropagation();f(b)};bar.appendChild(b);return b}
-const bBuild=btn('🧱 بناء',()=>{mode='build';ui()}),bDel=btn('🗑 مسح',()=>{mode='del';ui()}),bCol=btn('🎨 لون',()=>{ci=(ci+1)%5;mode='build';ui()});
-btn('⟲',()=>{camA-=.35;cam()});btn('⟳',()=>{camA+=.35;cam()});
+const bBuild=btn('🧱 بناء',()=>{mode='build';ui()}),bDel=btn('🗑 مسح',()=>{mode='del';ui()}),bCol=btn('🎨 لون',()=>{ci=(ci+1)%5;mode='build';ui()}),bSh=btn('📦 '+SHN[0],()=>{ti=(ti+1)%3;mode='build';ui()});
+btn('↩ تراجع',undo);btn('⟲',()=>{camA-=.35;cam()});btn('⟳',()=>{camA+=.35;cam()});
 const bPlay=btn('▶ جرّب',toggle);
-const info=btn('🧹 فاضي',()=>{if(playing)return;for(const m of blocks.slice())remove(m);save()});
-function ui(){bBuild.style.borderColor=mode==='build'?'#fff':'#ff2d2d88';bDel.style.borderColor=mode==='del'?'#fff':'#ff2d2d88';bCol.style.color='#'+new THREE.Color(CL[ci]).getHexString()}ui();
+btn('🧹 فاضي',()=>{if(playing)return;if(blocks.length)hist.push({k:'all',d:dump()});clearAll();save()});
+function exportCode(){const j=JSON.stringify({v:1,n:WORD,b:dump()});let c='';try{c=btoa(unescape(encodeURIComponent(j)))}catch(e){c=j}return c}
+function importCode(c){try{c=String(c).trim();let j;try{j=decodeURIComponent(escape(atob(c)))}catch(e){j=c}const o=JSON.parse(j);const a=Array.isArray(o)?o:o.b;if(!Array.isArray(a)||!a.length)throw 0;if(a.length>220)throw 0;hist.push({k:'all',d:dump()});clearAll();load(a);save();return blocks.length}catch(e){return -1}}
+window.__lv={exp:exportCode,imp:importCode,n:()=>blocks.length,undo};
+btn('📤 كود المستوى',()=>{const c=exportCode();const done=()=>eng.toast('📋 اتنسخ كود المستوى · ابعته لحد يستورده');try{navigator.clipboard.writeText(c).then(done,()=>{prompt('انسخ الكود',c)})}catch(e){prompt('انسخ الكود',c)}
+try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));a.download='arkin-level-'+WORD+'.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){}});
+btn('📥 استيراد',()=>{if(playing)return;const c=prompt('الصق كود المستوى هنا');if(!c)return;const n=importCode(c);eng.toast(n<0?'⚠ الكود مش صالح':'✅ اتحمّل '+n+' قطعة')});
+function ui(){bBuild.style.borderColor=mode==='build'?'#fff':'#ff2d2d88';bDel.style.borderColor=mode==='del'?'#fff':'#ff2d2d88';bCol.style.color='#'+new THREE.Color(CL[ci]).getHexString();bSh.textContent='📦 '+SHN[ti]}ui();
 let saved=[];
 function toggle(){if(!playing){playing=true;bPlay.textContent='⏹ رجوع للتعديل';saved=blocks.map(m=>m.position.clone());for(const m of blocks){const i=eng.statics.findIndex(q=>q.mesh===m);if(i>=0)eng.statics.splice(i,1);eng.rigid(m,{mass:1,friction:.5})}eng.toast('اضغط على المشهد لإطلاق كور')}
-else{playing=false;bPlay.textContent='▶ جرّب';for(const b of live){eng.unrigid(b);eng.scene.remove(b)}live.length=0;blocks.forEach((m,i)=>{eng.unrigid(m);m.position.copy(saved[i]);m.quaternion.set(0,0,0,1);eng.statics.push({mesh:m,half:new THREE.Vector3(S/2,S/2,S/2)})})}}
+else{playing=false;bPlay.textContent='▶ جرّب';for(const b of live){eng.unrigid(b);eng.scene.remove(b)}live.length=0;blocks.forEach((m,i)=>{eng.unrigid(m);m.position.copy(saved[i]);m.quaternion.set(0,0,0,1);const sz=SH[m.userData.t];eng.statics.push({mesh:m,half:new THREE.Vector3(sz[0]/2,sz[1]/2,sz[2]/2)})})}}
 eng.onUpdate(()=>{for(const b of live)if(b.position.y<-8){eng.unrigid(b);eng.scene.remove(b);live.splice(live.indexOf(b),1)}
 for(const m of blocks)if(playing&&m.position.y<-8){const r=m.userData.rb;r.position.set(0,-9,0);r.velocity.set(0,0,0);r.mass=0;r.updateMassProperties()}
-eng.hud('<b>'+WORD+'</b> · 🧱 '+blocks.length+' · '+(playing?'▶ وضع التجربة':mode==='del'?'🗑 مسح':'🧱 بناء')+help2)});
+eng.hud('<b>'+WORD+'</b> · 🧱 '+blocks.length+' · '+(playing?'▶ وضع التجربة':mode==='del'?'🗑 مسح':'🧱 بناء · '+SHN[ti])+help2)});
 eng.start();
 `;
 const HELP2={6:'اضغط/المس مكان الهدف لإطلاق كورة',7:'اضغط لإطلاق كورة تقلب أول دومينو',8:'اضغط على المسار: الكورة بتتجه ناحية مكان الضغط',9:'اضغط المشهد للبناء · جرّب ▶ لتشغيل الفيزياء'};
