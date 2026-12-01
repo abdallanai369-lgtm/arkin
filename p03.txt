@@ -1,0 +1,54 @@
+<div class="glass price"><h3>تجريبي</h3><div class="big">مجاني الآن</div><ul><li>بناء بالقوالب</li><li>معاينة وتنزيل</li></ul><button class="btn" data-go="build">ابدأ</button></div>
+<div class="glass price"><h3>بالذكاء الاصطناعي</h3><div class="big">بمفتاحك</div><ul><li>توليد حر بنماذج حقيقية</li><li>تبديل تلقائي بين النماذج</li><li>التكلفة والحدود عند المزوّد</li></ul><button class="btn" data-go="build">جرّب</button></div>
+<div class="glass price"><h3>للفرق</h3><div class="big">قريبًا</div><ul><li>حسابات وسيرفر</li><li>مشاريع محفوظة</li></ul><button class="btn g" disabled style="opacity:.6">غير متاح بعد</button></div>
+</div></section>
+
+<section class="scr" id="s-login">
+<h1 id="ltitle">تسجيل <em>الدخول</em></h1><p class="sub"><span class="badge demo">نموذج عرض</span> مفيش سيرفر. الاسم بيتحفظ في متصفحك فقط ولا تدخل كلمة مرور حقيقية.</p>
+<div class="glass auth"><label>الاسم</label><input class="t" id="lu" placeholder="اسمك"><label>البريد الإلكتروني</label><input class="t" id="le" placeholder="name@example.com" dir="ltr"><label>كلمة المرور (للعرض فقط)</label><input class="t" id="lp" type="password" placeholder="••••••••" dir="ltr"><button class="btn" id="lgo">دخول</button><div class="sw" id="lsw">ليس لديك حساب؟ <a id="lt">إنشاء حساب</a></div></div>
+</section>
+
+<div class="note"><h3>بصراحة: إيه اللي شغال دلوقتي؟</h3>
+<div><span class="badge real">شغال</span> بناء مواقع وتطبيقات وألعاب من قوالب داخل المتصفح، ملف HTML حقيقي يتنزّل.</div>
+<div><span class="badge demo">عرض</span> الحساب والمحادثة ولوحة التحكم والخطط شاشات نموذجية، وأرقامها توضيحية ما عدا عدّاد مشاريعك.</div>
+<div><span class="badge real">شغال بمفتاحك</span> التوليد بنماذج ذكاء اصطناعي حقيقية من مزوّد تختاره، بمفتاح API بتاعك إنت، مع انتقال تلقائي بين النماذج. الجودة والتكلفة والحدود حسب حسابك عند المزوّد.</div><div><span class="badge real">شغال</span> محرك ويب ثلاثي الأبعاد (WebGL) بدقة عرض حتى 4K. هو محرك ويب صغير وليس بديلًا ليونيتي، والأداء حسب الجهاز.</div>
+<div style="margin-top:6px">أركين <b>ليس نموذج ذكاء اصطناعي</b>: هو واجهة تستدعي النموذج الذي تختاره بمفتاحك. بدون مفتاح، يعمل وضع القوالب فقط.</div></div>
+<div id="modal"><div class="glass box"><h2>⚙ إعدادات الذكاء الاصطناعي</h2>
+<div class="warn"><b>تنبيه أمان:</b> المفتاح بيتحفظ في متصفحك فقط (مش بيتبعت لأي سيرفر تبعنا، والنداء بيروح مباشرة من المتصفح للمزوّد). أي حد يوصل لمتصفحك أو لإضافة فيه ممكن يقرأه. استخدم مفتاح بحد صرف صغير، ولا تدخله على جهاز عام.</div>
+<label style="margin-top:14px"><input type="checkbox" id="remember"> احفظ المفاتيح في هذا المتصفح (localStorage). لو مش مفعّل بتتمسح بإغلاق التبويب.</label>
+<div id="keys"></div>
+<label>عنوان المزوّد المخصص (يبدأ بـ https وينتهي قبل /chat/completions)</label><input class="t" id="cbase" dir="ltr" placeholder="https://example.com/v1">
+<label>سلسلة النماذج بالترتيب (سطر لكل نموذج، الصيغة: مزوّد | اسم-النموذج). لو الأول فشل أو وصل للحد بينتقل للتالي:</label>
+<textarea class="t" id="chain" rows="5" dir="ltr" placeholder="openrouter | model-id&#10;anthropic | model-id&#10;gemini | model-id"></textarea>
+<div class="acts" style="margin-top:12px"><button class="p" id="msave">حفظ</button><button id="msuggest">اقتراح سلسلة مجانية (OpenRouter)</button><button id="mtest">اختبار مفتاح OpenRouter</button><button id="mclose">إغلاق</button></div>
+<div id="setmsg" class="sub" style="margin:10px 0 0;text-align:right"></div></div></div><footer><span class="brand">أركين</span> · منتج من TITAN Digital · نموذج تجريبي</footer>
+</div>
+<script type="text/plain" id="engsrc">/* Arkin Engine v0.6 - small web 3D engine on top of three.js (WebGL). Not Unity. */
+class ArkinEngine{
+  constructor(o={}){
+    this.o=o;this.THREE=THREE;this.quality=o.quality||'auto';
+    const c=this.canvas=document.createElement('canvas');document.body.appendChild(c);
+    c.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0';
+    this.renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+    this.renderer.shadowMap.enabled=true;
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(o.background??0x0a0a14);
+    if(o.fog!==false)this.scene.fog=new THREE.Fog(this.scene.background,35,130);
+    this.camera=new THREE.PerspectiveCamera(60,1,0.1,600);this.camera.position.set(0,9,14);
+    this.scene.add(new THREE.HemisphereLight(0xbfd4ff,0x221018,0.9));
+    const sun=this.sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(20,40,15);sun.castShadow=true;
+    sun.shadow.mapSize.set(2048,2048);const s=sun.shadow.camera;s.left=-40;s.right=40;s.top=40;s.bottom=-40;s.far=140;
+    this.scene.add(sun);this.scene.add(sun.target);
+    this.statics=[];this.bodies=[];this.updates=[];this.gravity=o.gravity??-30;this.t=0;this._follow=null;
+    this.keys=new Set();this.stick={x:0,y:0};this._jump=false;
+    addEventListener('keydown',e=>{this.keys.add(e.code);if(e.code==='Space'){if(!this._jumpHeld)this._jump=true;this._jumpHeld=true;e.preventDefault()}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyK')this._dash=true;if(e.code==='KeyR'&&this.onRestart)this.onRestart();if(e.code==='KeyH')this.helpToggle();if(e.code==='KeyM'&&this.onMenu)this.onMenu()});
+    addEventListener('keyup',e=>{this.keys.delete(e.code);if(e.code==='Space')this._jumpHeld=false});
+    this.vol=.8;this._scale=1;this._mixers=[];this.gp={x:0,y:0};this.sens=1;this.reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    try{const S=JSON.parse(localStorage.getItem('arkin_set')||'{}');if(S.vol!=null)this.vol=S.vol;if(S.sens!=null)this.sens=S.sens;if(S.reduce!=null)this.reduce=S.reduce;if(S.quality)this.quality=S.quality}catch(e){}
+    let org=null,jid=null;
+    c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
+      const db=this._dashBtn&&this._dashBtn.getBoundingClientRect();
+      if(db&&db.width&&Math.hypot(t.clientX-(db.left+db.width/2),t.clientY-(db.top+db.height/2))<db.width){this._dash=true;continue}
+      if(t.clientX<innerWidth/2&&!org){org={x:t.clientX,y:t.clientY,id:t.identifier};if(this._tstart)this._tstart(org)}
+      else if(jid===null){jid=t.identifier;this._jump=true;this._jumpHeld=true;if(this._tjump)this._tjump(1);if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(8)}catch(x){}}
+      else this._dash=true}e.preventDefault()},{passive:false});
+    c.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(org&&t.identifier===org.id){const R=50/this.sens;this.stick.x=Math.max(-1,Math.min(1,(t.clientX-org.x)/R));this.stick.y=Math.max(-1,Math.min(1,(t.clientY-org.y)/R));if(this._tmove)this._tmove()}e.preventDefault()},{passive:false});
