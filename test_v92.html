@@ -708,12 +708,12 @@ ArkinEngine.prototype.start=function(){this._errTrap();return _arkStart86.apply(
 const eng=new Arkin.Engine({background:0x0a0a14});
 eng.sky(0x1a2a4a,0x0a0a14);
 await eng.physInit({gravity:-10});
-eng.box({size:[60,1,60],color:0x2a2f3a,pos:[0,-.5,0],static:true});
-eng.box({size:[.1,6,12],color:0x8a2d3d,pos:[0,3,0],static:true});
+eng.rigid(eng.box({size:[60,1,60],color:0x2a2f3a,pos:[0,-.5,0],static:true}),{mass:0});
+eng.rigid(eng.box({size:[.1,6,12],color:0x8a2d3d,pos:[0,3,0],static:true}),{mass:0});
 eng.follow(eng.box({size:[1,1,1],color:0x000000,pos:[-10,3,0],static:true}),[-6,8,22]);
 eng.hud('اختبار v9.2 — CCD');
 eng.start();
-const shoot=(ccd,z)=>{const b=eng.sphere({r:.25,color:ccd?0x2dff8a:0xff3d3d,pos:[-25,2,z]});const rb=eng.rigid(b,{mass:1,shape:'sphere',r:.25});rb.noCcd=!ccd;rb.linearDamping=0;rb.velocity.set(180,0,0);return b};
+const shoot=(ccd,z)=>{const b=eng.sphere({r:.25,color:ccd?0x2dff8a:0xff3d3d,pos:[-25,2,z]});const rb=eng.rigid(b,{mass:1,shape:'sphere',r:.25});rb.noCcd=!ccd;rb.linearDamping=0;rb.allowSleep=false;rb.velocity.set(180,0,0);return b};
 window.__run=async()=>{const A=shoot(false,-3),B=shoot(true,3);await new Promise(r=>setTimeout(r,1800));
  return {noCcdX:Math.round(A.position.x*10)/10,ccdX:Math.round(B.position.x*10)/10,wallX:0,ccdHits:eng.ccdHits||0,fps:eng.fps||0}};
 
