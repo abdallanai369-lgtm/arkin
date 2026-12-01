@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v6.1</span>
+  <span class="vtag">v7.0</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -676,6 +676,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v7</b> — مشاركة المستوى بلينك (🔗): الكود بيتخزن في اللينك نفسه، وأي حد يفتحه يشوف مستواك.</span></div>
         <div class="row"><span>•</span><span><b>v6</b> — المحرر: وضع نقل (🔀) لسحب القطع، وتحديد متعدد (☑) لتحريك مجموعة مع بعض، مع تراجع.</span></div>
         <div class="row"><span>•</span><span><b>v5</b> — أداء الموبايل: دقة وظلال أخف تلقائيًا على الشاشات الصغيرة، وإطفاء الظلال لما الجهاز يتقل.</span></div>
         <div class="row"><span>•</span><span><b>v4.7</b> — إصلاح المنحدر: شكل وتد صحيح، وقطع المنحدر في المحرر مابتقعش من الأرض.</span></div>
@@ -1383,6 +1384,8 @@ window.__lv={exp:exportCode,imp:importCode,n:()=>blocks.length,undo};
 btn('📤 كود المستوى',()=>{const c=exportCode();const done=()=>eng.toast('📋 اتنسخ كود المستوى · ابعته لحد يستورده');try{navigator.clipboard.writeText(c).then(done,()=>{prompt('انسخ الكود',c)})}catch(e){prompt('انسخ الكود',c)}
 try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));a.download='arkin-level-'+WORD+'.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){}});
 btn('📥 استيراد',()=>{if(playing)return;const c=prompt('الصق كود المستوى هنا');if(!c)return;const n=importCode(c);eng.toast(n<0?'⚠ الكود مش صالح':'✅ اتحمّل '+n+' قطعة')});
+btn('🔗 مشاركة',()=>{if(playing)return;const u=location.href.split('#')[0]+'#l='+encodeURIComponent(exportCode());const done=()=>eng.toast('🔗 اتنسخ لينك المستوى · ابعته لحد يفتحه');try{navigator.clipboard.writeText(u).then(done,()=>{prompt('انسخ اللينك',u)})}catch(e){prompt('انسخ اللينك',u)}});
+try{if(location.hash.indexOf('#l=')===0){const n=importCode(decodeURIComponent(location.hash.slice(3)));if(n>0)eng.toast('🔗 اتحمّل مستوى متشارك: '+n+' قطعة')}}catch(e){}
 function ui(){bBuild.style.borderColor=mode==='build'?'#fff':'#ff2d2d88';bDel.style.borderColor=mode==='del'?'#fff':'#ff2d2d88';bMove.style.borderColor=mode==='move'?'#fff':'#ff2d2d88';bMulti.style.borderColor=multi?'#2d9bff':'#ff2d2d88';bCol.style.color='#'+new THREE.Color(CL[ci]).getHexString();bSh.textContent='📦 '+SHN[ti]}ui();
 let saved=[];
 function toggle(){if(!playing){drag=null;selClear();playing=true;bPlay.textContent='⏹ رجوع للتعديل';saved=blocks.map(m=>m.position.clone());for(const m of blocks){const i=eng.statics.findIndex(q=>q.mesh===m);if(i>=0)eng.statics.splice(i,1);eng.rigid(m,{mass:1,friction:.5})}eng.toast('اضغط على المشهد لإطلاق كور')}
