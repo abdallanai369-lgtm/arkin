@@ -689,7 +689,7 @@ const eng=new Arkin.Engine({background:0x0a0a14});
 eng.sky(0x1a2a4a,0x0a0a14);
 eng.box({size:[50,1,50],color:0x2a2f3a,pos:[0,-.5,0],static:true});
 eng.box({size:[2,6,12],color:0x8a2d3d,pos:[0,3,0],static:true}); // wall to hide behind
-const p=eng.avatar('robot',{color:0x2d9bff,pos:[-14,1,12]});
+const p=eng.avatar('robot',{color:0x2d9bff,pos:[-14,1,20]});
 const foe=eng.box({size:[1.2,1.8,1.2],color:0xd42d2d,pos:[10,0.9,0],body:true,freezeRot:true});
 let attacks=0,seenEv=0,lostEv=0;
 const brain=eng.ai(foe,{target:p,speed:5.5,sense:30,attackRange:2.2,attackEvery:.8,
@@ -700,7 +700,7 @@ eng.onUpdate(dt=>{eng.control(p,dt,{speed:9,jump:11})});
 eng.hud('اختبار v9.1 — ذكاء العدو');
 eng.start();
 window.__hide=()=>{p.position.set(3,1,0);p.vel.set(0,0,0)};   // behind wall (foe on other side)
-window.__show=()=>{p.position.set(-14,1,12);p.vel.set(0,0,0)}; // open ground
+window.__show=()=>{p.position.set(-14,1,20);p.vel.set(0,0,0)}; // open ground
 window.__test=()=>({state:brain.state,dist:Math.round(foe.position.distanceTo(p.position)*10)/10,
   foeX:Math.round(foe.position.x*10)/10,attacks,seenEv,lostEv,fps:eng.fps||0});
 
