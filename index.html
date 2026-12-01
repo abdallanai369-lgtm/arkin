@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v4.5</span>
+  <span class="vtag">v4.6</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1402,7 +1402,7 @@ if(grounded){const thr=-a.y,MAX=(CFG.difficulty==='easy'?30:26);if(thr>0&&fv<MAX
  cb.angularVelocity.y=-a.x*1.9*Math.max(-1,Math.min(1,fv/5))}
 spin+=fv*dt/.45;for(let i=0;i<4;i++){wm[i].rotation.x=spin;wm[i].rotation.y=i<2?-a.x*.45:0}
 const up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
-if(cb.position.y<-10)reset();
+if(cb.position.y<-10){cb.position.set(0,2.5,0);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)}
 const ff=f.clone();ff.y=0;ff.normalize();const want=new THREE.Vector3(chassis.position.x-ff.x*11,chassis.position.y+5.5,chassis.position.z-ff.z*11);camP.lerp(want,1-Math.exp(-3*dt));eng.camera.position.copy(camP);eng.camera.lookAt(chassis.position.x,chassis.position.y+1,chassis.position.z);
 for(const c of coins){if(!c.visible)continue;c.rotation.z+=dt*3;if(c.position.distanceTo(chassis.position)<2.4){c.visible=false;got++;eng.sfx('coin');eng.burst(c.position,0xffd24d,10)}}
 tl-=dt;if(got>=coins.length){over=true;eng.sfx('win');eng.banner('🏁 جمعت كل العملات!','باقي '+Math.ceil(tl)+' ثانية · أفضل '+eng.best('car_'+WORD,Math.round(tl*10)))}
