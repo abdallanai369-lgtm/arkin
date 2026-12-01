@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v6.0</span>
+  <span class="vtag">v6.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1356,17 +1356,17 @@ if(playing){const d=rc.ray.direction.clone().normalize();const b=eng.sphere({r:.
 const h=rc.intersectObjects([gr,...blocks])[0];if(!h)return;
 if(mode==='move'){
 if(h.object===gr){selClear();ui();return}
-const bm=h.object;
-if(multi){selOn(bm,!sel.has(bm));ui();return}
-if(!sel.has(bm)){selClear();selOn(bm,true)}
+const bm=h.object;const wasSel=sel.has(bm);
+if(multi&&!wasSel){selOn(bm,true);ui();return}
+if(!multi&&!wasSel){selClear();selOn(bm,true)}
 const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-bm.position.y);const p0=new THREE.Vector3();rc.ray.intersectPlane(plane,p0);
-drag={plane,p0,moved:false,items:[...sel].map(q=>({m:q,from:q.position.clone()}))};return}
+drag={plane,p0,moved:false,toggleOff:(multi&&wasSel)?bm:null,items:[...sel].map(q=>({m:q,from:q.position.clone()}))};return}
 if(mode==='del'){if(h.object!==gr){const m=h.object;hist.push({k:'del',d:[m.position.x,m.position.y,m.position.z,m.userData.c,m.userData.t,m.userData.r||0]});remove(m);eng.sfx('hit');save()}return}
 if(ti===4&&!hasM){ti=0;ui()}const nh=D(ti,ri);let x,y,z;if(h.object===gr){x=Math.round(h.point.x/S)*S;z=Math.round(h.point.z/S)*S;y=nh[1]/2}else{let n=h.face.normal.clone().transformDirection(h.object.matrixWorld);const an=[Math.abs(n.x),Math.abs(n.y),Math.abs(n.z)],mx=an.indexOf(Math.max(...an));n=new THREE.Vector3(mx===0?Math.sign(n.x):0,mx===1?Math.sign(n.y):0,mx===2?Math.sign(n.z):0);const oh=D(h.object.userData.t,h.object.userData.r||0);x=h.object.position.x+n.x*(oh[0]+nh[0])/2;y=h.object.position.y+n.y*(oh[1]+nh[1])/2;z=h.object.position.z+n.z*(oh[2]+nh[2])/2}
 if(blocks.length>=220){eng.toast('الحد الأقصى 220 قطعة');return}
 if(overlap(x,y,z,ti,ri))return;const m=add(x,y,z,ci,ti,ri);hist.push({k:'add',m});if(hist.length>100)hist.shift();eng.sfx('coin');save()});
 eng.canvas.addEventListener('pointermove',e=>{if(!drag)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);const p=new THREE.Vector3();if(!rc.ray.intersectPlane(drag.plane,p))return;const dx=p.x-drag.p0.x,dz=p.z-drag.p0.z;if(Math.hypot(dx,dz)>.05)drag.moved=true;for(const it of drag.items)it.m.position.set(Math.round((it.from.x+dx)/(S/2))*(S/2),it.from.y,Math.round((it.from.z+dz)/(S/2))*(S/2))});
-addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved)return;let bad=false;
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved){if(d.toggleOff){selOn(d.toggleOff,false);ui()}return}let bad=false;
 for(const it of d.items){const a=D(it.m.userData.t,it.m.userData.r||0);for(const m of blocks){if(sel.has(m))continue;const b=D(m.userData.t,m.userData.r||0);if(Math.abs(m.position.x-it.m.position.x)<(a[0]+b[0])/2-.05&&Math.abs(m.position.y-it.m.position.y)<(a[1]+b[1])/2-.05&&Math.abs(m.position.z-it.m.position.z)<(a[2]+b[2])/2-.05){bad=true;break}}if(bad)break}
 if(bad){for(const it of d.items)it.m.position.copy(it.from);eng.toast('المكان مش فاضي')}
 else{hist.push({k:'move',items:d.items.map(it=>({m:it.m,from:it.from}))});if(hist.length>100)hist.shift();save();eng.sfx('coin')}});
