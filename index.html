@@ -157,6 +157,12 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .g3{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.gcard{display:block;text-align:right;background:var(--card,#0e0e16);border:1px solid #ff2d2d33;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;color:inherit;font:inherit;transition:transform .15s,border-color .15s}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-3px);border-color:#ff2d2d;outline:0}
+.gcard svg{display:block;width:100%;height:auto}
+.gcard .gt{padding:10px 12px 12px}.gcard b{display:block;font-size:14px}.gcard small{color:var(--mu);font-size:12px;line-height:1.5}
+.gcard .tag{display:inline-block;font-size:10px;border:1px solid #ff2d2d66;border-radius:99px;padding:1px 7px;margin-top:6px;color:#ff8a8a}
+
 .feat{display:grid;gap:8px;align-content:start}
 .feat .ic{
   width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;
@@ -333,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v4</span>
+  <span class="vtag">v4.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -396,6 +402,12 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
       <div class="card feat"><div class="ic">🛠</div><h3>تعديل بالكلام + تراجع</h3><p>اكتب «خلّي الألوان أهدى» أو «ضيف قسم أسعار»، وترجع خطوة ورا بأي وقت.</p></div>
       <div class="card feat"><div class="ic">🚀</div><h3>تنزيل ونشر</h3><p>ملف HTML واحد تنزّله، أو تنشره على GitHub Pages بحسابك وتاخد رابط عام.</p></div>
     </div>
+
+    <section id="gallery" style="margin-top:34px">
+      <h2 style="font-size:20px;margin:0 0 4px">معرض ألعاب 3D</h2>
+      <p style="color:var(--mu);font-size:13px;margin:0 0 12px">اختار قالب وابدأ بنقرة. الصور رسومات توضيحية بسيطة، مش لقطات من اللعبة نفسها.</p>
+      <div class="grid g4" id="galGrid"></div>
+    </section>
 
     <div class="grid g2" style="margin-top:16px;align-items:start">
       <details class="acc" open>
@@ -663,6 +675,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v4.1</b> — مجسمات GLB كأجسام فيزياء (الكورة وقطع المحرر بتاخد شكل المجسم اللي ترفعه)، ومعرض قوالب 3D في الصفحة الرئيسية.</span></div>
         <div class="row"><span>•</span><span><b>v4</b> — محرر المستويات: تراجع، 3 أشكال (مكعب/لوح/عمود)، تصدير واستيراد المستوى بكود، وحفظ تلقائي.</span></div>
         <div class="row"><span>•</span><span><b>v3</b> — 3 قوالب فيزياء جديدة (دومينو، بولينج، ومحرر مستويات: ابني بمكعبات وجرّب الفيزياء واحفظ).</span></div>
         <div class="row"><span>•</span><span><b>v2.5</b> — فيزياء حقيقية (cannon-es): أجسام صلبة بكتلة واحتكاك وتصادم، ولعبة جديدة "اضرب البرج" في قوالب الـ3D. المحرك مفتوح للذكاء الاصطناعي عبر eng.physInit / eng.rigid.</span></div>
@@ -1040,6 +1053,8 @@ Object.assign(ArkinEngine.prototype,{
     b.position.set(m.position.x,m.position.y,m.position.z);b.quaternion.set(m.quaternion.x,m.quaternion.y,m.quaternion.z,m.quaternion.w);
     this.world.addBody(b);m.userData.rb=b;if(b.mass>0)this.rbs.push(m);return b;
   },
+  ballSkin(m){if(window.MODELS&&MODELS.item&&m.geometry&&m.geometry.parameters&&m.geometry.parameters.radius){const r=m.geometry.parameters.radius;this.skinModel(m,MODELS.item,r*2,-r)}},
+  modelBody(role,o={}){const sz=o.size||[1.2,1.2,1.2];const m=this.box({size:sz,color:o.color??0xffffff,pos:o.pos||[0,2,0],static:false});if(window.MODELS&&MODELS[role])this.skinModel(m,MODELS[role],sz[1],-sz[1]/2);this.rigid(m,{mass:o.mass??1});return m},
   launch(m,dir,speed){const b=m.userData.rb;b.wakeUp();b.velocity.set(dir.x*speed,dir.y*speed,dir.z*speed)},
   unrigid(m){const b=m.userData.rb;if(!b)return;this.world.removeBody(b);const i=this.rbs.indexOf(m);if(i>=0)this.rbs.splice(i,1);m.userData.rb=null}
 });
@@ -1252,7 +1267,7 @@ build(1);
 const rc=new THREE.Raycaster(),pt=new THREE.Vector2();let balls=7,sc=0,over=false,tEnd=0;const live=[];
 function toppled(){let n=0;for(const m of blocks)if(m.position.distanceTo(m.userData.p0)>1.3)n++;return n}
 eng.canvas.addEventListener('pointerdown',e=>{if(over||balls<=0||eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);const d=rc.ray.direction.clone().normalize();d.y+=.12;d.normalize();
-const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y-1+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:4,shape:'sphere',r:.55});eng.launch(b,d,36);live.push(b);balls--;eng.sfx('jump');eng.shake(.15);tEnd=eng.t+7});
+const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y-1+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:4,shape:'sphere',r:.55});eng.ballSkin(b);eng.launch(b,d,36);live.push(b);balls--;eng.sfx('jump');eng.shake(.15);tEnd=eng.t+7});
 eng.onUpdate((dt,t)=>{if(over)return;const n=toppled(),pct=n/blocks.length;
 for(const b of live)if(b.position.y<-8||b.position.z<-40){eng.unrigid(b);eng.scene.remove(b);live.splice(live.indexOf(b),1)}
 if(pct>=.7){over=true;eng.sfx('win');const b=eng.best(bestK,lv*100+n);eng.banner('🏆 مستوى '+lv+' خلص!','قلبت '+n+' من '+blocks.length+' · أفضل نتيجة '+b)}
@@ -1268,7 +1283,7 @@ for(let i=0;i<N;i++){const t=i/(N-1),a=t*Math.PI*2.1,r=9-t*5.5,x=Math.sin(a)*r*1
 const m=eng.box({size:[.35,2,1.3],color:new THREE.Color().setHSL(((H+t*160)%360)/360,.85,.5),pos:[x,1,z]});m.rotation.y=ang;m.userData.p0=m.position.clone();m.userData.fell=false;eng.rigid(m,{mass:.8,friction:.35});dom.push(m)}
 const rc=new THREE.Raycaster(),pt=new THREE.Vector2();let balls=3,over=false,tEnd=0,winT=0;const live=[];
 eng.canvas.addEventListener('pointerdown',e=>{if(over||balls<=0||eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);const d=rc.ray.direction.clone().normalize();
-const b=eng.sphere({r:.6,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:3,shape:'sphere',r:.6});eng.launch(b,d,30);live.push(b);balls--;eng.sfx('jump');tEnd=eng.t+8});
+const b=eng.sphere({r:.6,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:3,shape:'sphere',r:.6});eng.ballSkin(b);eng.launch(b,d,30);live.push(b);balls--;eng.sfx('jump');tEnd=eng.t+8});
 function fell(m){const q=m.quaternion,up=new THREE.Vector3(0,1,0).applyQuaternion(q);return up.y<.6||m.position.distanceTo(m.userData.p0)>2.2}
 eng.onUpdate((dt,t)=>{if(over)return;let n=0;for(const m of dom){if(fell(m)){n++;if(!m.userData.fell){m.userData.fell=true;eng.sfx('coin')}}}
 for(const b of live)if(b.position.y<-8){eng.unrigid(b);eng.scene.remove(b);live.splice(live.indexOf(b),1)}
@@ -1291,7 +1306,7 @@ function resetPins(onlyStanding){for(const m of pins){const b=m.userData.rb;if(o
 function revive(){for(const m of pins){if(m.userData.gone){const b=m.userData.rb;b.mass=.35;b.updateMassProperties();m.userData.gone=false;m.visible=true}}}
 eng.canvas.addEventListener('pointerdown',e=>{if(over||busy||eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);const hit=new THREE.Vector3();if(!rc.ray.intersectPlane(pl,hit))return;
 const o=new THREE.Vector3(Math.max(-2,Math.min(2,hit.x*.15)),.6,11),d=hit.clone().sub(o);d.y=0;d.normalize();
-const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[o.x,o.y,o.z]});eng.rigid(b,{mass:8,shape:'sphere',r:.55,adamp:.01,damp:0});eng.launch(b,d,30);live.push(b);busy=true;tWait=eng.t+5;eng.sfx('jump')});
+const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[o.x,o.y,o.z]});eng.rigid(b,{mass:8,shape:'sphere',r:.55,adamp:.01,damp:0});eng.ballSkin(b);eng.launch(b,d,30);live.push(b);busy=true;tWait=eng.t+5;eng.sfx('jump')});
 eng.onUpdate((dt,t)=>{if(over)return;
 for(const b of live)if(b.position.y<-5||b.position.z<-36){eng.unrigid(b);eng.scene.remove(b);live.splice(live.indexOf(b),1)}
 let n=0;for(const m of pins)if(!m.userData.gone&&down(m))n++;
@@ -1307,13 +1322,13 @@ eng.start();
 const T9=`await eng.physInit({gravity:-22});
 eng.camera.position.set(8,9,13);eng.camera.lookAt(0,1,0);eng.sky(col(.5,.1).getHex(),col(.6,.3).getHex());
 const S=1.2,KEY='arkin_sand_'+WORD;
-const SH=[[S,S,S],[S*3,S/3,S],[S,S*2,S]],SHN=['مكعب','لوح','عمود'];
+const SH=[[S,S,S],[S*3,S/3,S],[S,S*2,S],[S,S,S]],SHN=['مكعب','لوح','عمود','مجسم 3D'];const hasM=!!(window.MODELS&&MODELS.item);
 const gr=eng.box({size:[40,1,40],color:col(.3,.08),pos:[0,-.5,0],static:true});eng.rigid(gr,{mass:0});
 const grid=new THREE.GridHelper(40,Math.round(40/S),0xff2d2d,0x552222);grid.position.y=.01;eng.scene.add(grid);
 const blocks=[];let mode='build',playing=false,ci=0,ti=0,camA=Math.atan2(8,13);const CL=[0xff2d2d,0x2d9bff,0x2dff7a,0xffd22d,0xc02dff];const live=[],hist=[];
-function add(x,y,z,c,t){t=t||0;const sz=SH[t];const m=eng.box({size:sz,color:CL[c%5],pos:[x,y,z],static:true});m.userData.c=c;m.userData.t=t;blocks.push(m);return m}
+function add(x,y,z,c,t){t=t||0;const sz=SH[t];const m=eng.box({size:sz,color:CL[c%5],pos:[x,y,z],static:true});m.userData.c=c;m.userData.t=t;if(t===3){if(hasM)eng.skinModel(m,MODELS.item,S,-S/2)}blocks.push(m);return m}
 function dump(){return blocks.map(m=>[+m.position.x.toFixed(3),+m.position.y.toFixed(3),+m.position.z.toFixed(3),m.userData.c,m.userData.t])}
-function load(a){for(const q of a)if(Array.isArray(q)&&q.length>=4&&q.slice(0,3).every(Number.isFinite))add(q[0],q[1],q[2],q[3]|0,(q[4]|0)%3)}
+function load(a){for(const q of a)if(Array.isArray(q)&&q.length>=4&&q.slice(0,3).every(Number.isFinite))add(q[0],q[1],q[2],q[3]|0,Math.abs(q[4]|0)%4)}
 try{load(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
 if(!blocks.length){for(let i=0;i<4;i++)add(i*S-1.8,S/2,0,0,0);add(-1.2,S*1.5,0,1,0)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}}
@@ -1324,15 +1339,15 @@ function overlap(x,y,z,t){const a=SH[t];return blocks.some(m=>{const b=SH[m.user
 const rc=new THREE.Raycaster(),pt=new THREE.Vector2();
 function cam(){const r=17;eng.camera.position.set(Math.sin(camA)*r,9,Math.cos(camA)*r);eng.camera.lookAt(0,1.2,0)}cam();
 eng.canvas.addEventListener('pointerdown',e=>{if(eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);
-if(playing){const d=rc.ray.direction.clone().normalize();const b=eng.sphere({r:.5,color:0xffffff,emissive:0x555555,glow:.6,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:4,shape:'sphere',r:.5});eng.launch(b,d,30);live.push(b);eng.sfx('jump');return}
+if(playing){const d=rc.ray.direction.clone().normalize();const b=eng.sphere({r:.5,color:0xffffff,emissive:0x555555,glow:.6,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:4,shape:'sphere',r:.5});eng.ballSkin(b);eng.launch(b,d,30);live.push(b);eng.sfx('jump');return}
 const h=rc.intersectObjects([gr,...blocks])[0];if(!h)return;
 if(mode==='del'){if(h.object!==gr){const m=h.object;hist.push({k:'del',d:[m.position.x,m.position.y,m.position.z,m.userData.c,m.userData.t]});remove(m);eng.sfx('hit');save()}return}
-const nh=SH[ti];let x,y,z;if(h.object===gr){x=Math.round(h.point.x/S)*S;z=Math.round(h.point.z/S)*S;y=nh[1]/2}else{const n=h.face.normal,oh=SH[h.object.userData.t];x=h.object.position.x+n.x*(oh[0]+nh[0])/2;y=h.object.position.y+n.y*(oh[1]+nh[1])/2;z=h.object.position.z+n.z*(oh[2]+nh[2])/2}
+if(ti===3&&!hasM){ti=0;ui()}const nh=SH[ti];let x,y,z;if(h.object===gr){x=Math.round(h.point.x/S)*S;z=Math.round(h.point.z/S)*S;y=nh[1]/2}else{const n=h.face.normal,oh=SH[h.object.userData.t];x=h.object.position.x+n.x*(oh[0]+nh[0])/2;y=h.object.position.y+n.y*(oh[1]+nh[1])/2;z=h.object.position.z+n.z*(oh[2]+nh[2])/2}
 if(blocks.length>=220){eng.toast('الحد الأقصى 220 قطعة');return}
 if(overlap(x,y,z,ti))return;const m=add(x,y,z,ci,ti);hist.push({k:'add',m});if(hist.length>100)hist.shift();eng.sfx('coin');save()});
 const bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:8px;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:7;direction:rtl';document.body.appendChild(bar);
 function btn(t,f){const b=document.createElement('button');b.textContent=t;b.style.cssText='background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:8px 12px;font:600 14px system-ui,Tahoma;cursor:pointer';b.onclick=ev=>{ev.stopPropagation();f(b)};bar.appendChild(b);return b}
-const bBuild=btn('🧱 بناء',()=>{mode='build';ui()}),bDel=btn('🗑 مسح',()=>{mode='del';ui()}),bCol=btn('🎨 لون',()=>{ci=(ci+1)%5;mode='build';ui()}),bSh=btn('📦 '+SHN[0],()=>{ti=(ti+1)%3;mode='build';ui()});
+const bBuild=btn('🧱 بناء',()=>{mode='build';ui()}),bDel=btn('🗑 مسح',()=>{mode='del';ui()}),bCol=btn('🎨 لون',()=>{ci=(ci+1)%5;mode='build';ui()}),bSh=btn('📦 '+SHN[0],()=>{ti=(ti+1)%(hasM?4:3);mode='build';ui()});
 btn('↩ تراجع',undo);btn('⟲',()=>{camA-=.35;cam()});btn('⟳',()=>{camA+=.35;cam()});
 const bPlay=btn('▶ جرّب',toggle);
 btn('🧹 فاضي',()=>{if(playing)return;if(blocks.length)hist.push({k:'all',d:dump()});clearAll();save()});
@@ -1964,6 +1979,27 @@ addEventListener('keydown',e=>{
  go(location.hash.slice(1)||'home');
 })();
 
+</script>
+<script>
+(function(){
+const T=[['جامع نجوم','اجمع النجوم وتجنب الأعداء','عادي'],['منصات','اقفز بين المنصات واوصل للعلم','عادي'],['مطاردة','اهرب من اللي بيطاردك','عادي'],['برج متحرك','اطلع البرج قبل ما ينهار','عادي'],['مستويات','مراحل متدرجة الصعوبة','عادي'],['نفق لانهائي','سرعة وتفادي في نفق','عادي'],['اضرب البرج','فيزياء حقيقية: اقلب البرج بالكور','فيزياء'],['سلسلة دومينو','ابدأ السلسلة وشوفها تقع','فيزياء'],['بولينج','٣ جولات وستريك','فيزياء'],['محرر مستويات','ابني بمكعبات وألواح وجرّب','محرر']];
+function art(i){const h=(i*37+350)%360,c1='hsl('+h+',85%,55%)',c2='hsl('+((h+40)%360)+',80%,35%)',bg='<rect width="160" height="90" fill="#08080e"/><rect y="62" width="160" height="28" fill="'+c2+'" opacity=".45"/>';let s='';
+if(i===0)s='<circle cx="40" cy="30" r="7" fill="#ffd24d"/><circle cx="95" cy="22" r="7" fill="#ffd24d"/><circle cx="128" cy="40" r="7" fill="#ffd24d"/><rect x="66" y="48" width="24" height="24" rx="4" fill="'+c1+'"/>';
+else if(i===1)s='<rect x="10" y="56" width="40" height="8" fill="'+c1+'"/><rect x="62" y="44" width="36" height="8" fill="'+c1+'"/><rect x="110" y="30" width="40" height="8" fill="'+c1+'"/><rect x="76" y="30" width="12" height="14" rx="3" fill="#fff"/>';
+else if(i===2)s='<rect x="24" y="48" width="22" height="22" rx="4" fill="#fff"/><rect x="104" y="42" width="30" height="30" rx="4" fill="'+c1+'"/><path d="M52 60h44" stroke="'+c1+'" stroke-dasharray="4 4"/>';
+else if(i===3)s='<rect x="62" y="56" width="36" height="12" fill="'+c1+'"/><rect x="68" y="42" width="24" height="12" fill="'+c1+'" opacity=".8"/><rect x="74" y="28" width="12" height="12" fill="'+c1+'" opacity=".6"/><rect x="76" y="14" width="8" height="12" fill="#fff"/>';
+else if(i===4)s='<rect x="14" y="52" width="26" height="8" fill="'+c1+'"/><rect x="50" y="42" width="26" height="8" fill="'+c1+'"/><rect x="86" y="32" width="26" height="8" fill="'+c1+'"/><rect x="122" y="22" width="26" height="8" fill="'+c1+'"/>';
+else if(i===5)s='<path d="M80 12 L40 80 H120 Z" fill="none" stroke="'+c1+'" stroke-width="2"/><path d="M80 28 L58 76 H102 Z" fill="none" stroke="'+c1+'" stroke-width="2" opacity=".7"/><rect x="74" y="58" width="12" height="10" fill="#fff"/>';
+else if(i===6)s='<g fill="'+c1+'"><rect x="92" y="50" width="14" height="14"/><rect x="108" y="50" width="14" height="14"/><rect x="124" y="50" width="14" height="14"/><rect x="100" y="36" width="14" height="14"/><rect x="116" y="36" width="14" height="14"/><rect x="108" y="22" width="14" height="14"/></g><circle cx="38" cy="52" r="9" fill="#ff2d2d"/><path d="M48 50 L88 44" stroke="#fff6" stroke-dasharray="3 3"/>';
+else if(i===7){for(let k=0;k<9;k++)s+='<rect x="'+(18+k*15)+'" y="'+(38+Math.sin(k)*4)+'" width="6" height="26" fill="hsl('+((h+k*14)%360)+',85%,55%)" transform="rotate('+(k*9)+' '+(21+k*15)+' 64)"/>'}
+else if(i===8)s='<path d="M60 90 L72 20 H88 L100 90 Z" fill="#fff1"/><g fill="#fff"><rect x="76" y="14" width="5" height="12" rx="2"/><rect x="84" y="14" width="5" height="12" rx="2"/><rect x="80" y="26" width="5" height="12" rx="2"/></g><circle cx="80" cy="74" r="8" fill="#ff2d2d"/>';
+else s='<g fill="'+c1+'"><rect x="40" y="52" width="16" height="16"/><rect x="56" y="52" width="16" height="16"/><rect x="72" y="52" width="16" height="16"/><rect x="56" y="36" width="16" height="16" fill="#2d9bff"/></g><rect x="100" y="60" width="44" height="6" fill="#ffd22d"/><path d="M10 78H150" stroke="#ff2d2d55"/>';
+return '<svg viewBox="0 0 160 90" role="img" aria-label="رسم توضيحي">'+bg+s+'</svg>'}
+const g=document.getElementById('galGrid');if(!g)return;
+g.innerHTML=T.map((t,i)=>'<button type="button" class="gcard" data-i="'+i+'">'+art(i)+'<div class="gt"><b>'+t[0]+'</b><small>'+t[1]+'</small><span class="tag">'+t[2]+'</span></div></button>').join('');
+g.addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b)return;const i=b.dataset.i;const hb=document.querySelector('#heroForm [data-t="g3"]');if(hb)hb.click();const sel=document.getElementById('g3t');if(sel){sel.value=i;try{cfgChange()}catch(_){}}
+const w=document.getElementById('w');if(w&&!w.value.trim())w.value=T[i][0];const f=document.getElementById('heroForm');if(f&&f.requestSubmit)f.requestSubmit();else if(f)document.getElementById('heroGo').click()});
+})();
 </script>
 </body>
   </html>
