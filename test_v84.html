@@ -550,10 +550,10 @@ const g=eng.box({size:[60,1,60],color:0x2a2f3a,pos:[0,-.5,0],static:true});
 eng.rigid(g,{mass:0});
 const stats={glb:null,obj:null,glbTris:0,objTris:0,glbBody:false,err:null};
 // 1. GLB from URL (three.js example flamingo, free, CC0/CC-BY sample model)
-eng.loadModel('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/models/gltf/Flamingo.glb',{size:4,pos:[-4,0,0]}).then(m=>{
+eng.loadModel('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Flamingo.glb',{size:4,pos:[-4,0,0]}).then(m=>{
   if(m){stats.glb=true;stats.glbTris=m.userData.tris;
     // drop a dynamic clone test: same model with physics body
-    eng.loadModel('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/models/gltf/Parrot.glb',{size:2,pos:[3,6,0],body:true,mass:1}).then(m2=>{
+    eng.loadModel('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Parrot.glb',{size:2,pos:[3,6,0],body:true,mass:1}).then(m2=>{
       if(m2){stats.obj=false;stats.glbBody=true;window.__parrot=m2}
     });
   }else stats.glb=false;
@@ -562,7 +562,7 @@ eng.loadModel('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/models/gltf/F
 const objSrc='v -1 0 -1\nv 1 0 -1\nv 1 0 1\nv -1 0 1\nv 0 2 0\nf 1 2 3\nf 1 3 4\nf 1 2 5\nf 2 3 5\nf 3 4 5\nf 4 1 5\n';
 eng.loadModel(new Blob([objSrc],{type:'text/plain'}),{format:'obj',size:2,pos:[0,0,5]}).then(m=>{if(m){stats.obj=true;stats.objTris=m.userData.tris}});
 // 3. oversize guard: fake huge budget check by loading flamingo with maxTris 10
-eng.loadModel('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/models/gltf/Flamingo.glb',{size:4,pos:[6,0,5],maxTris:10}).then(m=>{stats.guardBlocked=(m===null)});
+eng.loadModel('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Flamingo.glb',{size:4,pos:[6,0,5],maxTris:10}).then(m=>{stats.guardBlocked=(m===null)});
 eng.hud('اختبار استيراد موديلات v8.4 — GLB من لينك + OBJ من ملف');
 eng.follow(g,[0,14,24]);
 eng.start();
