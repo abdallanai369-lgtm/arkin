@@ -153,7 +153,8 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 }
 .card.pad0{padding:0;overflow:hidden}
 .grid{display:grid;gap:14px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+#bottomNav{display:none}
+.g3{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .feat{display:grid;gap:8px;align-content:start}
@@ -295,6 +296,37 @@ details.acc .body{padding:0 15px 15px}
 code.inline{font-family:'Space Grotesk',monospace;font-size:12px;background:var(--bg2);padding:2px 6px;border-radius:6px;border:1px solid var(--line2)}
 footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10px}
 
+/* ===== mobile ===== */
+@media(max-width:820px){
+  .top{padding:8px 12px;gap:8px}
+  .brand small{display:none}
+  .brand b{font-size:17px}
+  .vtag{display:none}
+  .nav{display:none}
+  .chipstat{font-size:11px;padding:5px 9px}
+  body{padding-bottom:70px}
+  #bottomNav{
+    display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;gap:4px;
+    background:rgba(9,5,12,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom))
+  }
+  #bottomNav a{
+    flex:1;display:grid;place-items:center;gap:1px;font-size:11px;font-weight:800;color:var(--mu2);
+    text-decoration:none;padding:7px 0;border-radius:12px;border:1px solid transparent
+  }
+  #bottomNav a .ic{font-size:17px;line-height:1}
+  #bottomNav a.on{color:#fff;background:rgba(255,45,45,.15);border-color:var(--line)}
+  .wrap{padding:18px 14px 40px}
+  .heroform input{font-size:17px}
+  .studio{gap:12px}
+  .pvstage iframe{height:56vh}
+  .pvstage[data-dev="mobile"] iframe{width:100%;border-radius:0;box-shadow:none}
+  .pvstage[data-dev="tablet"] iframe{width:100%;border-radius:0;box-shadow:none}
+  h1{font-size:clamp(26px,7vw,34px);letter-spacing:-.5px}
+  .sheet{padding:16px;border-radius:16px}
+  .modal{padding:10px}
+}
+
 </style>
 </head>
 <body>
@@ -318,7 +350,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <section class="route on" id="route-home">
   <div class="wrap">
     <div class="hero">
-      <h1>اكتب <span class="grad">كلمة واحدة</span>،<br>واطلع بمشروع شغّال</h1>
+      <h1>اكتب <span class="grad">كلمة واحدة</span><br>واطلع بمشروع شغّال</h1>
       <p class="sub" style="max-width:640px;margin:14px auto 0">موقع، تطبيق، لعبة 2D أو 3D، أو موقع لنشاط مصري. أركين يبني ملف HTML واحد تعاينه، تعدّله بالكلام، وتنزّله أو تنشره.</p>
       <div class="badges">
         <span class="badge live">القوالب شغّالة بدون مفتاح</span>
@@ -679,6 +711,13 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="pallist" id="palList"></div>
   </div>
 </div>
+
+<nav id="bottomNav" aria-label="تنقل سريع">
+  <a href="#home" data-route="home"><span class="ic">🏠</span>الرئيسية</a>
+  <a href="#studio" data-route="studio"><span class="ic">🛠</span>الاستوديو</a>
+  <a href="#library" data-route="library"><span class="ic">🗂</span>مشاريعي</a>
+  <a href="#settings" data-route="settings"><span class="ic">⚙</span>الإعدادات</a>
+</nav>
 
 <div id="toasts" aria-live="polite"></div>
 
@@ -1294,13 +1333,13 @@ function getLang(){return ($('#sLang')&&$('#sLang').value)||'ar'}
 function go(r){
  if(!ROUTES.includes(r))r='home';
  ROUTES.forEach(x=>{const s=$('#route-'+x);if(s)s.classList.toggle('on',x===r)});
- $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.route===r));
+ $$('#nav a,#bottomNav a').forEach(a=>a.classList.toggle('on',a.dataset.route===r));
  if(location.hash!=='#'+r)history.replaceState(null,'','#'+r);
  window.scrollTo({top:0,behavior:'smooth'});
  if(r==='library')renderLib();
  if(r==='settings')fillSettings();
 }
-$$('#nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.route)}));
+$$('#nav a,#bottomNav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.route)}));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
 function syncType(t){
@@ -1783,4 +1822,4 @@ addEventListener('keydown',e=>{
 
 </script>
 </body>
-</html>
+  </html>
