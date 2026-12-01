@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v4.7</span>
+  <span class="vtag">v5.0</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -676,7 +676,9 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
-        <div class="row"><span>•</span><span><b>v4.3</b> — لعبة عربية بعجل وتعليق حقيقي (RaycastVehicle) مع منحدرات وعملات.</span></div>
+        <div class="row"><span>•</span><span><b>v5</b> — أداء الموبايل: دقة وظلال أخف تلقائيًا على الشاشات الصغيرة، وإطفاء الظلال لما الجهاز يتقل.</span></div>
+        <div class="row"><span>•</span><span><b>v4.7</b> — إصلاح المنحدر: شكل وتد صحيح، وقطع المنحدر في المحرر مابتقعش من الأرض.</span></div>
+        <div class="row"><span>•</span><span><b>v4.4</b> — لعبة عربية (قيادة أركيد بعجل بتلف) مع منحدرات وعملات وعداد وقت.</span></div>
         <div class="row"><span>•</span><span><b>v4.2</b> — منحدر (وتد) بتصادم حقيقي في المحرر، وزر لف القطعة.</span></div>
         <div class="row"><span>•</span><span><b>v4.1</b> — مجسمات GLB كأجسام فيزياء (الكورة وقطع المحرر بتاخد شكل المجسم اللي ترفعه)، ومعرض قوالب 3D في الصفحة الرئيسية.</span></div>
         <div class="row"><span>•</span><span><b>v4</b> — محرر المستويات: تراجع، 3 أشكال (مكعب/لوح/عمود)، تصدير واستيراد المستوى بكود، وحفظ تلقائي.</span></div>
@@ -752,20 +754,21 @@ class ArkinEngine{
     this.o=o;this.THREE=THREE;this.quality=o.quality||'auto';
     const c=this.canvas=document.createElement('canvas');document.body.appendChild(c);
     c.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0';
-    this.renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+    const _mob=this._mob=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<500;
+    this.renderer=new THREE.WebGLRenderer({canvas:c,antialias:!_mob,alpha:true,powerPreference:'high-performance'});
     this.renderer.shadowMap.enabled=true;
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(o.background??0x0a0a14);
     if(o.fog!==false)this.scene.fog=new THREE.Fog(this.scene.background,35,130);
     this.camera=new THREE.PerspectiveCamera(60,1,0.1,600);this.camera.position.set(0,9,14);
     this.scene.add(new THREE.HemisphereLight(0xbfd4ff,0x221018,0.9));
     const sun=this.sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(20,40,15);sun.castShadow=true;
-    sun.shadow.mapSize.set(2048,2048);const s=sun.shadow.camera;s.left=-40;s.right=40;s.top=40;s.bottom=-40;s.far=140;
+    sun.shadow.mapSize.set(this._mob?1024:2048,this._mob?1024:2048);const s=sun.shadow.camera;s.left=-40;s.right=40;s.top=40;s.bottom=-40;s.far=140;
     this.scene.add(sun);this.scene.add(sun.target);
     this.statics=[];this.bodies=[];this.updates=[];this.gravity=o.gravity??-30;this.t=0;this._follow=null;
     this.keys=new Set();this.stick={x:0,y:0};this._jump=false;
     addEventListener('keydown',e=>{this.keys.add(e.code);if(e.code==='Space'){if(!this._jumpHeld)this._jump=true;this._jumpHeld=true;e.preventDefault()}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyK')this._dash=true;if(e.code==='KeyR'&&this.onRestart)this.onRestart();if(e.code==='KeyH')this.helpToggle();if(e.code==='KeyM'&&this.onMenu)this.onMenu()});
     addEventListener('keyup',e=>{this.keys.delete(e.code);if(e.code==='Space')this._jumpHeld=false});
-    this.vol=.8;this._scale=1;this._mixers=[];this.gp={x:0,y:0};this.sens=1;this.reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.vol=.8;this._scale=this._mob?.85:1;this._mixers=[];this.gp={x:0,y:0};this.sens=1;this.reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
     try{const S=JSON.parse(localStorage.getItem('arkin_set')||'{}');if(S.vol!=null)this.vol=S.vol;if(S.sens!=null)this.sens=S.sens;if(S.reduce!=null)this.reduce=S.reduce;if(S.quality)this.quality=S.quality}catch(e){}
     let org=null,jid=null;
     c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
@@ -837,7 +840,7 @@ class ArkinEngine{
   hud(h){if(this.touch)h=h.replace(/<br><small>[\s\S]*?<\/small>/,'');this.hudEl.innerHTML=h}
   resize(){
     const W=innerWidth,H=innerHeight,a=W/H;let h;
-    if(this.quality==='4k')h=2160;else if(this.quality==='1440p')h=1440;else if(this.quality==='1080p')h=1080;else h=Math.round(H*Math.min(devicePixelRatio||1,2));
+    if(this.quality==='4k')h=2160;else if(this.quality==='1440p')h=1440;else if(this.quality==='1080p')h=1080;else h=Math.round(H*Math.min(devicePixelRatio||1,this._mob?1.5:2));
     h=Math.max(240,Math.round(h*(this._scale||1)));this.renderer.setPixelRatio(1);this.renderer.setSize(Math.round(h*a),h,false);
     this.camera.aspect=a;this.camera.updateProjectionMatrix();this.renderH=h;
   }
@@ -975,7 +978,7 @@ Object.assign(ArkinEngine.prototype,{
   shadows(on){this.renderer.shadowMap.enabled=!!on;this.sun.castShadow=!!on;this.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
   shake(a=.5){if(!this.reduce)this._sh=Math.max(this._sh||0,a)},
   vib(ms){if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(ms)}catch(e){}},
-  _autoq(fps){if(this.quality!=='auto'||this.paused)return;this._low=fps<24?(this._low||0)+1:0;if(this._low>=2&&this._scale>.5){this._scale=Math.max(.5,this._scale-.15);this._low=0;this.resize();this.toast('خفّضنا الدقة تلقائيًا عشان السلاسة')}},
+  _autoq(fps){if(this.quality!=='auto'||this.paused)return;this._low=fps<24?(this._low||0)+1:0;if(this._low>=2){if(this._scale>.5){this._scale=Math.max(.5,this._scale-.15);this._low=0;this.resize();this.toast('خفّضنا الدقة تلقائيًا عشان السلاسة')}else if(this.renderer.shadowMap.enabled){this.shadows(false);this._low=0;this.toast('قفلنا الظلال مؤقتًا عشان السلاسة')}}},
   _poll(){const g=(navigator.getGamepads?navigator.getGamepads():[])||[];let p=null;for(const x of g)if(x){p=x;break}
     if(!p){this.gp.x=this.gp.y=0;if(this._ga){this._ga=false;this._jumpHeld=false}return}
     const dz=v=>Math.abs(v)<.2?0:v;this.gp.x=dz(p.axes[0]||0);this.gp.y=dz(p.axes[1]||0);
