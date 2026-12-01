@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.1</span>
+  <span class="vtag">v9.2</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1197,7 +1197,7 @@ Object.assign(ArkinEngine.prototype,{
     const presets={ice:{friction:.02,bounce:.05},rubber:{friction:.9,bounce:.85},metal:{friction:.4,bounce:.2},wood:{friction:.6,bounce:.3},bouncy:{friction:.4,bounce:.95}};
     for(const k in presets)this.pmat(k,presets[k]);
     this.onUpdate(dt=>{
-      w.step(1/60,Math.min(dt,.05),4);
+      this._ccd(Math.min(dt,.05));w.step(1/60,Math.min(dt,.05),4);
       for(const m of this.rbs){const b=m.userData.rb,p=b.interpolatedPosition,q=b.interpolatedQuaternion;m.position.set(p.x,p.y,p.z);m.quaternion.set(q.x,q.y,q.z,q.w)}
       if(this._trigs.size)for(const[bt,t]of this._trigs){
         if(!t.cb)continue;bt.updateAABB();const a=bt.aabb;
@@ -1268,6 +1268,27 @@ Object.assign(ArkinEngine.prototype,{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=this._mesh(g,o);m.userData.wedge=[L,H,W];return m},
   launch(m,dir,speed){const b=m.userData.rb;b.wakeUp();b.velocity.set(dir.x*speed,dir.y*speed,dir.z*speed)},
   unrigid(m){const b=m.userData.rb;if(!b)return;(m.userData._ch||[]).forEach(p=>b.removeEventListener(p[0],p[1]));this._trigs.delete(b);this._b2m.delete(b);this.world.removeBody(b);const i=this.rbs.indexOf(m);if(i>=0)this.rbs.splice(i,1);m.userData.rb=null}
+});
+/* ===== Arkin CCD (v9.2): continuous collision for fast bodies - sweep ray before each step so bullets/balls cannot tunnel through thin walls ===== */
+Object.assign(ArkinEngine.prototype,{
+  _ccd(dt){const C=this.CANNON,w=this.world;if(!w||this.ccdOn===false)return;
+    this._ccdRes=this._ccdRes||new C.RaycastResult();this._ccdFrom=this._ccdFrom||new C.Vec3();this._ccdTo=this._ccdTo||new C.Vec3();
+    const res=this._ccdRes,from=this._ccdFrom,to=this._ccdTo;
+    for(const m of this.rbs){const b=m.userData.rb;if(!b||b.type!==C.Body.DYNAMIC||b.noCcd||b.collisionResponse===false||b.sleepState===C.Body.SLEEPING)continue;
+      const v=b.velocity,sp=Math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z),sh=b.shapes[0];if(!sh)continue;
+      const r=Math.max(.05,sh.boundingSphereRadius||.5),travel=sp*dt;
+      if(travel<r*.8)continue;
+      const dx=v.x/sp,dy=v.y/sp,dz=v.z/sp;
+      from.set(b.position.x,b.position.y,b.position.z);to.set(b.position.x+dx*(travel+r),b.position.y+dy*(travel+r),b.position.z+dz*(travel+r));
+      res.reset();const mk=b.collisionFilterMask;b.collisionFilterMask=0;
+      w.raycastClosest(from,to,{skipBackfaces:true},res);b.collisionFilterMask=mk;
+      if(!res.hasHit||!res.body||res.body===b||res.body.collisionResponse===false)continue;
+      const d=res.distance;if(d>travel+r)continue;
+      const stop=Math.max(0,d-r*.9),n=res.hitNormalWorld,vn=v.x*n.x+v.y*n.y+v.z*n.z,e=.15;
+      b.position.set(b.position.x+dx*stop,b.position.y+dy*stop,b.position.z+dz*stop);
+      if(b.interpolatedPosition)b.interpolatedPosition.copy(b.position);if(b.previousPosition)b.previousPosition.copy(b.position);
+      if(vn<0){v.x-=(1+e)*vn*n.x;v.y-=(1+e)*vn*n.y;v.z-=(1+e)*vn*n.z}
+      this.ccdHits=(this.ccdHits||0)+1}}
 });
 /* ===== Arkin Joints (v8.3): Unity-style constraints - hinge (+motor), ball/socket link, rope, weld ===== */
 Object.assign(ArkinEngine.prototype,{
