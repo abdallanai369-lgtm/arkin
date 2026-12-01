@@ -501,10 +501,14 @@ await eng.physInit({gravity:-22});
 eng.sky(0x1a2a4a,0x0a0a14);
 const g=eng.box({size:[60,1,60],color:0x2a2f3a,pos:[0,-.5,0],static:true});
 eng.rigid(g,{mass:0});
-// 1. pendulum: hinge from anchor to ball
-const pb=eng.sphere({r:.7,color:0xffd02d,pos:[3,4,0],body:false});
+// 1. pendulum: rod hinged at its top to an anchor, ball welded at its bottom
+const rod=eng.box({size:[.18,4,.18],color:0xaaaaaa,pos:[0,6,0]});
+eng.rigid(rod,{mass:.5});
+eng.hinge(rod,{x:0,y:8,z:0},{pivotA:{x:0,y:2,z:0},pivotB:{x:0,y:0,z:0},axisA:{x:0,y:0,z:1},axisB:{x:0,y:0,z:1}});
+const pb=eng.sphere({r:.7,color:0xffd02d,pos:[0,3.4,0],body:false});
 eng.rigid(pb,{material:'metal'});
-eng.hinge(pb,{x:0,y:8,z:0},{pivotA:{x:0,y:0,z:0},pivotB:{x:0,y:0,z:0},axisA:{x:0,y:0,z:1},axisB:{x:0,y:0,z:1}});
+eng.lock(pb,rod);
+eng.addImpulse(pb,{x:8,y:0,z:0});
 // 2. chain: anchor + 3 links
 const links=[];let prev={x:-6,y:8,z:0};
 for(let i=0;i<3;i++){const m=eng.box({size:[.5,.5,.5],color:0x7a5aff,pos:[-6,7-i,0]});eng.rigid(m,{mass:.5});eng.link(m,prev,{pivotA:{x:0,y:.3,z:0},pivotB:prev.userData?{x:0,y:-.3,z:0}:{x:0,y:0,z:0}});links.push(m);prev=m}
