@@ -1372,7 +1372,7 @@ for(const m of blocks)if(playing&&m.position.y<-8){const r=m.userData.rb;r.posit
 eng.hud('<b>'+WORD+'</b> · 🧱 '+blocks.length+' · '+(playing?'▶ وضع التجربة':mode==='del'?'🗑 مسح':'🧱 بناء · '+SHN[ti])+help2)});
 eng.start();
 `;
-const T10=`await eng.physInit({gravity:-20});const C=eng.CANNON;
+const T10=`await eng.physInit({gravity:-20,friction:.05});const C=eng.CANNON;
 eng.camera.position.set(0,6,-12);eng.sky(col(.5,.1).getHex(),col(.6,.4).getHex());
 const gr=eng.box({size:[140,1,140],color:col(.3,.1),pos:[0,-.5,0],static:true});eng.rigid(gr,{mass:0,friction:.9});
 const grid=new THREE.GridHelper(140,70,0xff2d2d,0x441818);grid.position.y=.02;eng.scene.add(grid);
@@ -1381,8 +1381,8 @@ ramp(0,18,Math.PI/2*0+Math.PI/2*0,[10,3,7]);ramp(-22,34,Math.PI,[10,3,7]);ramp(2
 for(let i=0;i<14;i++){const b=eng.box({size:[1.4,1.4,1.4],color:col(.7,.5),pos:[(rnd()-.5)*40,.7+((i%3)*1.4),55+(rnd()-.5)*10],static:false});eng.rigid(b,{mass:.8})}
 for(let i=0;i<10;i++){const a=eng.box({size:[2,1,2],color:col(.85,.3),pos:[(rnd()-.5)*90,.5,(rnd()-.5)*90],static:true});eng.rigid(a,{mass:0})}
 const chassis=eng.box({size:[1.8,.6,3.6],color:col(.95,.55),pos:[0,2,0],static:false});const cab=eng.box({size:[1.4,.5,1.6],color:0x222233,pos:[0,.5,-.2],static:false});chassis.add(cab);cab.position.set(0,.5,-.2);
-const cb=eng.rigid(chassis,{mass:150,damp:.02,adamp:.6});cb.allowSleep=false;cb.collisionFilterGroup=2;
-const wm=[],WP=[[-.95,-.15,1.2],[.95,-.15,1.2],[-.95,-.15,-1.2],[.95,-.15,-1.2]];
+const cb=eng.rigid(chassis,{mass:150,damp:.02,adamp:.6});cb.allowSleep=false;cb.collisionFilterGroup=2;cb.shapes[0].collisionResponse=true;cb.shapeOffsets[0].set(0,-.35,0);
+const wm=[],WP=[[-.95,-.2,1.2],[.95,-.2,1.2],[-.95,-.2,-1.2],[.95,-.2,-1.2]];
 for(const p of WP){const g=new THREE.CylinderGeometry(.45,.45,.4,20);g.rotateZ(Math.PI/2);const m=eng._mesh(g,{color:0x111111,rough:.9});eng.scene.remove(m);chassis.add(m);m.position.set(...p);m.rotation.order='YXZ';wm.push(m)}
 const rayRes=new C.RaycastResult();let spin=0;
 const coins=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=22+(i%2)*14;const c=eng.pickup('coin',[Math.sin(a)*r,1.4,Math.cos(a)*r+ (i%2?10:0)]);coins.push(c)}
