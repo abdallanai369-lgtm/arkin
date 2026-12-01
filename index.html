@@ -333,7 +333,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v2</span>
+  <span class="vtag">v2.5</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -495,6 +495,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
                 <option value="3">برج متحرك</option>
                 <option value="4">مستويات</option>
                 <option value="5">نفق لانهائي</option>
+                <option value="6">⚙ فيزياء حقيقية: اضرب البرج</option>
               </select>
             </div>
             <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -659,6 +660,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v2.5</b> — فيزياء حقيقية (cannon-es): أجسام صلبة بكتلة واحتكاك وتصادم، ولعبة جديدة "اضرب البرج" في قوالب الـ3D. المحرك مفتوح للذكاء الاصطناعي عبر eng.physInit / eng.rigid.</span></div>
         <div class="row"><span>•</span><span><b>v2</b> — ملف واحد، استوديو بمعاينة مباشرة، مكتبة مشاريع، إصلاح تلقائي، اختصار أوامر، ونشر من مكان واحد.</span></div>
         <div class="row"><span>•</span><span>محرك 3D مبني فوق three.js r160 من CDN. محتاج إنترنت للمحرك بس، والباقي بيشتغل محليًا.</span></div>
         <div class="row"><span>•</span><span>الخطوط من Google Fonts. لو النت قطع، الخط بيقع على خط النظام.</span></div>
@@ -1011,6 +1013,31 @@ Object.assign(ArkinEngine.prototype,{
     if(window.ASSETS&&ASSETS[role])return this.skin(mesh,role,sz);return false}
 });
 const Arkin={Engine:ArkinEngine,THREE};
+
+/* ===== Arkin Physics (phase 1): real rigid-body physics via cannon-es (CDN) ===== */
+Object.assign(ArkinEngine.prototype,{
+  async physInit(o={}){
+    if(this.world)return this.world;
+    const C=this.CANNON=await import('https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js');
+    const w=this.world=new C.World({gravity:new C.Vec3(0,o.gravity??-20,0)});
+    w.broadphase=new C.SAPBroadphase(w);w.allowSleep=true;
+    w.defaultContactMaterial.friction=o.friction??.5;w.defaultContactMaterial.restitution=o.bounce??.12;
+    this.rbs=[];
+    this.onUpdate(dt=>{w.step(1/60,Math.min(dt,.05),4);for(const m of this.rbs){const b=m.userData.rb;m.position.set(b.position.x,b.position.y,b.position.z);m.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w)}});
+    return w;
+  },
+  rigid(m,o={}){
+    const C=this.CANNON;if(!C)throw new Error('call await eng.physInit() first');
+    const sz=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+    const t=o.shape||(m.geometry&&m.geometry.type==='SphereGeometry'?'sphere':'box');
+    const s=t==='sphere'?new C.Sphere(o.r||sz.x/2):new C.Box(new C.Vec3(sz.x/2,sz.y/2,sz.z/2));
+    const b=new C.Body({mass:o.mass??1,shape:s,linearDamping:o.damp??.01,angularDamping:o.adamp??.05,sleepSpeedLimit:.15,sleepTimeLimit:.6});
+    b.position.set(m.position.x,m.position.y,m.position.z);b.quaternion.set(m.quaternion.x,m.quaternion.y,m.quaternion.z,m.quaternion.w);
+    this.world.addBody(b);m.userData.rb=b;if(b.mass>0)this.rbs.push(m);return b;
+  },
+  launch(m,dir,speed){const b=m.userData.rb;b.wakeUp();b.velocity.set(dir.x*speed,dir.y*speed,dir.z*speed)},
+  unrigid(m){const b=m.userData.rb;if(!b)return;this.world.removeBody(b);const i=this.rbs.indexOf(m);if(i>=0)this.rbs.splice(i,1);m.userData.rb=null}
+});
 </script>
 <script>
 
@@ -1055,7 +1082,7 @@ function genEgy(w,k){
 /* ===== 3D templates (target: Arkin Engine) ===== */
 function wrap3d(js,title){const E=document.getElementById('engsrc').textContent;
 return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}<\/script></head><body><script type="module">import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";\n'+assetsJs()+cfgJs()+E+'\n'+js.replace(/<\/script/gi,'<\\/script')+'\n'+S}
-function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=(GCFG.tpl!==''&&GCFG.tpl!=null&&!isNaN(+GCFG.tpl))?Math.max(0,Math.min(5,+GCFG.tpl)):k%6;
+function genG3(w,k){const H=(hash(w)+k*67)%360,SD=hash(w)%9973+1,v=(GCFG.tpl!==''&&GCFG.tpl!=null&&!isNaN(+GCFG.tpl))?Math.max(0,Math.min(6,+GCFG.tpl)):k%6;
 const head=`const WORD=${JSON.stringify(w)},H=${H};const col=(s,l)=>new THREE.Color().setHSL(H/360,s,l);let sd=${SD};const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const eng=new Arkin.Engine({background:col(.5,.06)});const help='<br><small>WASD / أسهم: حركة · مسافة: قفز · لمس: اسحب يسار وانقر يمين</small>';
 `;
 const A=`eng.box({size:[70,1,70],color:col(.5,.18),pos:[0,-.5,0],static:true});
@@ -1210,7 +1237,25 @@ eng.onUpdate((dt,t)=>{
  eng.hud('<b>'+WORD+'</b> · مستوى '+lv+'/'+NL+' · ⭐ '+coinsGot+'/'+coinsTot+' · '+'❤'.repeat(Math.max(0,hearts))+(inv>0?' 🛡':'')+' · ⏱ '+tl.toFixed(0)+help);
 });eng.start();
 `;
-return wrap3d(head+[A,B,C,D,E,F][v],w)}
+const G=`await eng.physInit({gravity:-22});
+eng.camera.position.set(0,5.5,13);eng.camera.lookAt(0,3,-12);eng.sky(col(.6,.2).getHex(),col(.7,.55).getHex());
+const gr=eng.box({size:[80,1,80],color:col(.3,.08),pos:[0,-.5,0],static:true});eng.rigid(gr,{mass:0});
+const blocks=[];const Z0=-12,S=1.2,LV=Math.min(9,4+Math.floor(CFG.levels/2));
+let lv=1;const bestK='knock_'+WORD;
+function build(n){const cols=4+Math.min(4,n),rows=4+n;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(r>rows-3&&(c===0||c===cols-1))continue;const m=eng.box({size:[S,S,S],color:new THREE.Color().setHSL(((H+170)%360)/360,.85,.45+.12*((r+c)%2)),pos:[(c-(cols-1)/2)*S*1.02,S/2+r*S,Z0],static:false});m.userData.p0=m.position.clone();eng.rigid(m,{mass:1,friction:.6});blocks.push(m)}}
+build(1);
+const rc=new THREE.Raycaster(),pt=new THREE.Vector2();let balls=7,sc=0,over=false,tEnd=0;const live=[];
+function toppled(){let n=0;for(const m of blocks)if(m.position.distanceTo(m.userData.p0)>1.3)n++;return n}
+eng.canvas.addEventListener('pointerdown',e=>{if(over||balls<=0||eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);const d=rc.ray.direction.clone().normalize();d.y+=.12;d.normalize();
+const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[eng.camera.position.x+d.x*2,eng.camera.position.y-1+d.y*2,eng.camera.position.z+d.z*2]});eng.rigid(b,{mass:4,shape:'sphere',r:.55});eng.launch(b,d,36);live.push(b);balls--;eng.sfx('jump');eng.shake(.15);tEnd=eng.t+7});
+eng.onUpdate((dt,t)=>{if(over)return;const n=toppled(),pct=n/blocks.length;
+for(const b of live)if(b.position.y<-8||b.position.z<-40){eng.unrigid(b);eng.scene.remove(b);live.splice(live.indexOf(b),1)}
+if(pct>=.7){over=true;eng.sfx('win');const b=eng.best(bestK,lv*100+n);eng.banner('🏆 مستوى '+lv+' خلص!','قلبت '+n+' من '+blocks.length+' · أفضل نتيجة '+b)}
+else if(balls<=0&&t>tEnd){over=true;eng.sfx('lose');eng.banner('💥 خلصت الكور','قلبت '+n+' من '+blocks.length+' ('+Math.round(pct*100)+'%) · محتاج 70%')}
+eng.hud('<b>'+WORD+'</b> · 🎯 '+n+'/'+blocks.length+' · ⚪ كور: '+balls+help2)});
+eng.start();
+`;
+return wrap3d(head+(v===6?'const help2=\'<br><small>اضغط/المس مكان الهدف لإطلاق كورة</small>\';\n':'')+[A,B,C,D,E,F,G][v],w)}
 /* ===== providers / failover ===== */
 const PROV={
  openrouter:{n:'OpenRouter (مفتاح موحّد)',base:'https://openrouter.ai/api/v1',kind:'oai'},
@@ -1294,7 +1339,7 @@ async function runChain(sys,user,onLog){
  const err=new Error('كل النماذج فشلت');err.log=log;throw err;
 }
 const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
-const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Real rigid-body physics (cannon-es) is optional: `await eng.physInit({gravity:-22})` once at the top (module top-level await is allowed), then eng.rigid(mesh,{mass,shape:\'box\'|\'sphere\',r}) gives a mesh real physics (mass 0 = fixed ground), eng.launch(mesh,dirVector3,speed) sets velocity, eng.unrigid(mesh) removes it; physics meshes are moved by the solver, do not set their position each frame. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
 const SYS_EDIT='You are EDITING existing code. Return the FULL updated code (not a diff), keep everything that already works, and change only what the user asks for.';
 function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
 
@@ -1824,4 +1869,4 @@ addEventListener('keydown',e=>{
 
 </script>
 </body>
-                         </html>
+  </html>
