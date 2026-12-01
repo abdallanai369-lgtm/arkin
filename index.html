@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.0</span>
+  <span class="vtag">v9.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -682,6 +682,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
         <div class="row"><span>•</span><span><b>v8.8</b> — كاميرا أذكى: بتتجنب الحيطان والمباني لوحدها، نظرة استباقية مع حركة اللاعب، تتبع ناعم للقفز، واندفاع بيوسّع زاوية الرؤية. هزة عند الهبوط القوي.</span></div>
         <div class="row"><span>•</span><span><b>v8.9</b> — خوارزميات استعلام للألعاب: eng.ray للتصويب والرصاص، hasLine لخط الرؤية، pickAt وonTap للمس والتفاعل، nearest وinRange لأقرب هدف والمدى.</span></div>
         <div class="row"><span>•</span><span><b>v9.0</b> — أداء أسرع للموبايل: جزيئات الانفجارات بتتعاد تدويرها بدل إنشاء جديد كل مرة، خامات المباني واللمبات مشتركة بدل نسخة لكل مبنى، وخامات أخف على الموبايل. ذاكرة أقل وتقطيع أقل.</span></div>
+        <div class="row"><span>•</span><span><b>v9.1</b> — ذكاء اصطناعي للأعداء: eng.ai يطارد اللاعب لما يشوفه بعينه (خط رؤية حقيقي)، يمشي في نقاط دورية، يهرب، يرجع لمكانه، ويهاجم في مدى قريب.</span></div>
         <div class="row"><span>•</span><span><b>v8.5</b> — منطق ألعاب كامل: نقاط ومحاولات، عدّاد وقت، أحداث، نظام مراحل بيمسح اللي فات تلقائي، فوز وخسارة بشاشة نهاية، حفظ تقدم على الجهاز، وتصدير اللعبة ملف HTML واحد شغال.</span></div>
         <div class="row"><span>•</span><span><b>v8.4</b> — استيراد موديلات 3D بصيغ مجانية (GLB/glTF/OBJ) من لينك أو من مكتبة الموبايل مباشرة: ضبط حجم ونقطة ارتكاز تلقائي، تصادم من حدود الموديل، وحماية أداء بترفض الموديلات التقيلة على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.3</b> — مفصلات فيزيائية: hinge بموتور (عجلات، أبواب، بندول)، وصلة كروية للسلاسل والدمى، حبل بمسافة ثابتة، ولحام lock يخلي جسمين جسم واحد.</span></div>
@@ -1144,6 +1145,34 @@ Object.assign(ArkinEngine.prototype,{
   env(on=true){if(on&&this._gfx==='high'){if(!this._envTex){const cv=document.createElement('canvas');cv.width=4;cv.height=128;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#33507a');g.addColorStop(.55,'#141b2a');g.addColorStop(1,'#05060a');x.fillStyle=g;x.fillRect(0,0,4,128);const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const p=new THREE.PMREMGenerator(this.renderer);this._envTex=p.fromEquirectangular(t).texture;t.dispose();p.dispose()}this.scene.environment=this._envTex}else this.scene.environment=null;return this._envTex},
   look(o={}){if(o.exposure!=null)this.renderer.toneMappingExposure=o.exposure;if(o.fog){const f=this.scene.fog||(this.scene.fog=new THREE.Fog(o.fog.color??0x0a0a14,o.fog.near??40,o.fog.far??140));if(o.fog.color!=null)f.color.set(o.fog.color);if(o.fog.near!=null)f.near=o.fog.near;if(o.fog.far!=null)f.far=o.fog.far}if(o.rim)this.rim(o.rim.color,o.rim.intensity);if(o.env!=null)this.env(o.env);if(o.vignette!=null)this._vignette(o.vignette);return this},
   _vignette(on){const id='arkvig';let d=document.getElementById(id);if(on&&!d){d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,10,.45) 100%)';(this.renderer.domElement.parentElement||document.body).appendChild(d)}else if(d)d.style.display=on?'block':'none'}
+});
+/* ===== Arkin AI (v9.1): enemy brain - chase with line-of-sight, patrol waypoints, flee, guard-return ===== */
+Object.assign(ArkinEngine.prototype,{
+  ai(m,o={}){const a={m,o,wp:0,seen:false,loseT:0,atkCd:0,state:o.mode||(o.waypoints?'patrol':'chase'),home:m.position.clone()};
+    (this._ais=this._ais||[]).push(a);
+    if(!this._aiOn){this._aiOn=true;this.onUpdate(dt=>{if(!this.paused)for(const x of this._ais)this._aiTick(x,dt)})}
+    return a},
+  aiStop(a){const i=(this._ais||[]).indexOf(a);if(i>=0)this._ais.splice(i,1)},
+  _aiTick(a,dt){const m=a.m,o=a.o;const tgt=(typeof o.target==='function'?o.target():o.target)||(this._follow&&this._follow.m);
+    const head=m.position.clone();head.y+=1.2;let see=false,dist=1e9;
+    if(tgt){const th=tgt.position.clone();th.y+=1.2;dist=head.distanceTo(th);
+      const sense=o.sense||25;see=dist<=sense&&this.hasLine(head,th,{exclude:m});
+      if(see){a.loseT=0;if(!a.seen&&o.onSee)o.onSee(m,tgt);a.seen=true}else{a.loseT+=dt;if(a.seen&&a.loseT>(o.loseAfter||2)){a.seen=false;if(o.onLose)o.onLose(m,tgt)}}}
+    let dest=null,sp=o.speed||6;
+    const chase=see||(a.loseT<=(o.loseAfter||2)&&dist<1e8&&a.seen!==false&&o.mode!=='patrol');
+    if(o.mode==='flee'){if(see&&tgt){dest=m.position.clone().sub(tgt.position).setY(0).normalize().multiplyScalar(8).add(m.position)}}
+    else if(see&&tgt){dest=tgt.position;
+      const ar=o.attackRange||0;
+      if(ar&&dist<=ar){dest=null;a.atkCd-=dt;if(a.atkCd<=0){a.atkCd=o.attackEvery||1;if(o.onAttack)o.onAttack(m,tgt)}}}
+    else if(o.waypoints&&o.waypoints.length){const w=o.waypoints[a.wp%o.waypoints.length];dest=w.isVector3?w:new THREE.Vector3(...w);
+      if(m.position.distanceTo(dest)<1.5)a.wp++}
+    else if(o.home!==false&&m.position.distanceTo(a.home)>2){dest=a.home}
+    if(dest){const d=dest.clone().sub(m.position);d.y=0;const l=d.length();
+      if(l>.4){d.divideScalar(l);
+        if(m.vel){m.vel.x+=(d.x*sp-m.vel.x)*Math.min(1,dt*8);m.vel.z+=(d.z*sp-m.vel.z)*Math.min(1,dt*8)}
+        else{m.position.addScaledVector(d,Math.min(l,sp*dt))}
+        if(o.face!==false)m.rotation.y=Math.atan2(d.x,d.z)}}
+    return a.state=see?'engage':(dest?'move':'idle')}
 });
 /* ===== Arkin Query (v8.9): raycast + spatial queries for game code (shooting, line-of-sight, interaction) ===== */
 Object.assign(ArkinEngine.prototype,{
