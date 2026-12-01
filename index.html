@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v8.6</span>
+  <span class="vtag">v8.7</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -678,6 +678,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
         <div class="row"><span>•</span><span><b>v8.6</b> — قواعد المحرر والتصدير: فحص صياغة حقيقي قبل المعاينة، إصلاح تلقائي حتى 3 محاولات، زرار ⬇ بيحمّل اللعبة ملف HTML واحد من شريط المعاينة، وطبقة خطأ ظاهرة جوه اللعبة نفسها بدل شاشة سودا.</span></div>
+        <div class="row"><span>•</span><span><b>v8.7</b> — شكل أفخم: إضاءة حافة سينمائية، انعكاسات بيئة على المعادن والزجاج، مادة زجاج جديدة، نيون بنبض حي، ودرجات ألوان وفينيت بـ eng.look.</span></div>
         <div class="row"><span>•</span><span><b>v8.5</b> — منطق ألعاب كامل: نقاط ومحاولات، عدّاد وقت، أحداث، نظام مراحل بيمسح اللي فات تلقائي، فوز وخسارة بشاشة نهاية، حفظ تقدم على الجهاز، وتصدير اللعبة ملف HTML واحد شغال.</span></div>
         <div class="row"><span>•</span><span><b>v8.4</b> — استيراد موديلات 3D بصيغ مجانية (GLB/glTF/OBJ) من لينك أو من مكتبة الموبايل مباشرة: ضبط حجم ونقطة ارتكاز تلقائي، تصادم من حدود الموديل، وحماية أداء بترفض الموديلات التقيلة على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.3</b> — مفصلات فيزيائية: hinge بموتور (عجلات، أبواب، بندول)، وصلة كروية للسلاسل والدمى، حبل بمسافة ثابتة، ولحام lock يخلي جسمين جسم واحد.</span></div>
@@ -773,7 +774,7 @@ class ArkinEngine{
     if(o.fog!==false)this.scene.fog=new THREE.Fog(this.scene.background,35,130);
     this.camera=new THREE.PerspectiveCamera(60,1,0.1,600);this.camera.position.set(0,9,14);
     this.scene.add(new THREE.HemisphereLight(0xbfd4ff,0x221018,0.9));
-    const sun=this.sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(20,40,15);sun.castShadow=true;
+    const sun=this.sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(20,40,15);sun.castShadow=true;sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;
     sun.shadow.mapSize.set(this._mob?1024:2048,this._mob?1024:2048);const s=sun.shadow.camera;s.left=-40;s.right=40;s.top=40;s.bottom=-40;s.far=140;
     this.scene.add(sun);this.scene.add(sun.target);
     this.statics=[];this.bodies=[];this.updates=[];this.gravity=o.gravity??-30;this.t=0;this._follow=null;
@@ -994,9 +995,9 @@ Object.assign(ArkinEngine.prototype,{
   music(on){this._musOn=!!on;clearInterval(this._mi);const m=document.getElementById('ark-mus');if(m)m.checked=!!on;if(!on)return;const ac=this._audio();if(!ac)return;let i=0;const sc=[0,3,5,7,10,12,10,7];
     this._mi=setInterval(()=>{if(this.muted||this.paused||!this._musOn)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=220*Math.pow(2,sc[i%8]/12);i++;g.gain.setValueAtTime(.04*this.vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)},320)},
   shadows(on,sys){if(!sys)this._shOn=!!on;this.renderer.shadowMap.enabled=!!on;this.sun.castShadow=!!on;this.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
-  _mat(o){const P={color:o.color??0xffffff,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1};const m=this._gfx==='high'?new THREE.MeshStandardMaterial(Object.assign({roughness:o.rough??0.55,metalness:o.metal??0.15},P)):new THREE.MeshLambertMaterial(P);m.userData.o=Object.assign({},o);return m},
+  _mat(o){if(o.glass){o=Object.assign({rough:.07,metal:.85,opacity:.32},o);o.transparent=true;delete o.glass}const P={color:o.color??0xffffff,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1};if(o.transparent){P.transparent=true;P.opacity=o.opacity??.5}const m=this._gfx==='high'?new THREE.MeshStandardMaterial(Object.assign({roughness:o.rough??0.55,metalness:o.metal??0.15},P)):new THREE.MeshLambertMaterial(P);if(m.isMeshStandardMaterial)m.envMapIntensity=o.envInt??.7;m.userData.o=Object.assign({},o);return m},
   _swapMats(){const toStd=this._gfx==='high';this.scene.traverse(obj=>{const isArr=Array.isArray(obj.material);const arr=isArr?obj.material:(obj.material?[obj.material]:null);if(!arr)return;const out=arr.map(mm=>{if(!mm||(!mm.isMeshStandardMaterial&&!mm.isMeshLambertMaterial))return mm;if(toStd===!!mm.isMeshStandardMaterial)return mm;const o=mm.userData&&mm.userData.o?mm.userData.o:{};const n=this._mat(o);if(mm.map){n.map=mm.map;n.color.set(0xffffff)}if(mm.emissiveMap){n.emissiveMap=mm.emissiveMap;n.emissive.set(mm.emissive?mm.emissive.getHex():0xffffff);n.emissiveIntensity=mm.emissiveIntensity??1}n.visible=mm.visible;n.opacity=mm.opacity;n.transparent=mm.transparent;n.side=mm.side;mm.dispose();return n});obj.material=isArr?out:out[0]})},
-  _applyGfx(force){let g=force||this.gfxMode||'auto';if(g==='auto')g=this._mob?'med':'high';this._gfx=g;this.renderer.toneMapping=g==='low'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;this.sun.shadow.mapSize.set(g==='high'?2048:1024,g==='high'?2048:1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}this.shadows(g!=='low'&&this._shOn,true);this._swapMats();try{this.renderer.compile(this.scene,this.camera)}catch(e){}},
+  _applyGfx(force){let g=force||this.gfxMode||'auto';if(g==='auto')g=this._mob?'med':'high';this._gfx=g;this.renderer.shadowMap.type=g==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;this.renderer.toneMapping=g==='low'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;this.sun.shadow.mapSize.set(g==='high'?2048:1024,g==='high'?2048:1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}this.shadows(g!=='low'&&this._shOn,true);this._swapMats();try{this.renderer.compile(this.scene,this.camera)}catch(e){}this.env(this._gfx==='high'&&this._envOn!==false)},
   shake(a=.5){if(!this.reduce)this._sh=Math.max(this._sh||0,a)},
   vib(ms){if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(ms)}catch(e){}},
   _autoq(fps){if(this.quality!=='auto'||this.paused)return;this._low=fps<45?(this._low||0)+1:0;if(this._low<2)return;this._low=0;const auto=this.gfxMode==='auto';
@@ -1095,7 +1096,7 @@ Object.assign(ArkinEngine.prototype,{
     g.position.set(x,0,z);this.scene.add(g);if(this._rec)this._rec.push(g);return g},
   _glowTex(){if(this._glt)return this._glt;const t=this._ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});return this._glt=t},
   neonSign(o={}){const txt=o.text||'أركين',col=o.color||'#ff2d78';const t=this._ctex(256,96,(x)=>{x.fillStyle='#07070c';x.fillRect(0,0,256,96);x.strokeStyle=col;x.lineWidth=5;x.strokeRect(5,5,246,86);x.fillStyle=col;x.font='700 44px system-ui,Tahoma';x.textAlign='center';x.textBaseline='middle';x.shadowColor=col;x.shadowBlur=18;x.fillText(txt,128,50)});
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1.5),new THREE.MeshBasicMaterial({map:t}));m.material.userData={o:{color:0xffffff}};const p=o.pos||[0,4,0];m.position.set(...p);if(o.rotY)m.rotation.y=o.rotY;this.scene.add(m);if(this._rec)this._rec.push(m);return m},
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1.5),new THREE.MeshBasicMaterial({map:t}));m.material.userData={o:{color:0xffffff}};const p=o.pos||[0,4,0];m.position.set(...p);if(o.rotY)m.rotation.y=o.rotY;this.scene.add(m);if(this._rec)this._rec.push(m);if(o.pulse!==false){const ph=Math.random()*7;this.onUpdate((dt,t)=>{const s=.78+.22*Math.abs(Math.sin(t*3.1+ph)*Math.sin(t*.7+ph*2));m.material.color.setScalar(Math.max(.55,s))})}return m},
   city(o={}){const n=o.blocks||3,bs=o.block||24,rw=o.roadW||9,lit=o.lit??.45;
     const span=n*bs+(n+1)*rw;const gt=this._ctex(1024,1024,(x)=>{x.fillStyle='#101218';x.fillRect(0,0,1024,1024);const u=1024/span;
       x.fillStyle='#17181d';for(let i=0;i<=n;i++){x.fillRect(0,i*(bs+rw)*u,1024,rw*u);x.fillRect(i*(bs+rw)*u,0,rw*u,1024)}
@@ -1112,9 +1113,16 @@ Object.assign(ArkinEngine.prototype,{
     if(o.lamps!==false)for(let i=0;i<=n;i++)for(let j=0;j<n;j++){const lx=-span/2+i*(bs+rw)+rw-0.9,lz=-span/2+rw/2+j*(bs+rw)+.8;if((j%2)===0)this.lamp(lx,lz)}
     return{buildings:out,span,ground:gr}},
   atmosphere(name){const H=this.scene.getObjectByProperty('isHemisphereLight',true);
-    if(name==='night'){this.sky(0x05060f,0x0d1026);this.sun.intensity=.55;this.sun.color.set(0x8899ff);if(H){H.intensity=.35;H.color.set(0x334466);H.groundColor.set(0x0a0a12)}if(this.scene.fog){this.scene.fog.color.set(0x070912);this.scene.fog.near=30;this.scene.fog.far=120}}
+    if(name==='night'){this.sky(0x05060f,0x0d1026);this.sun.intensity=.55;this.sun.color.set(0x8899ff);if(H){H.intensity=.35;H.color.set(0x334466);H.groundColor.set(0x0a0a12)}if(this.scene.fog){this.scene.fog.color.set(0x070912);this.scene.fog.near=30;this.scene.fog.far=120}this.rim(0x4466ff,.6)}
     else if(name==='dusk'){this.sky(0x2a1a4a,0xff8a3d);this.sun.intensity=1.1;this.sun.color.set(0xffb070);if(H){H.intensity=.6;H.color.set(0x8866aa);H.groundColor.set(0x1a1018)}if(this.scene.fog){this.scene.fog.color.set(0x3a2038);this.scene.fog.near=40;this.scene.fog.far=150}}
     else{this.sky(0x4a7ac8,0xbfd8ee);this.sun.intensity=1.6;this.sun.color.set(0xffffff);if(H){H.intensity=.9;H.color.set(0xbfd4ff);H.groundColor.set(0x221018)}if(this.scene.fog){this.scene.fog.color.set(0xbfd8ee);this.scene.fog.near=45;this.scene.fog.far=160}}}
+});
+/* ===== Arkin Look (v8.7): rim light, procedural env reflections, glass, neon pulse, cinematic grade ===== */
+Object.assign(ArkinEngine.prototype,{
+  rim(color=0x88bbff,intensity=.8){if(!this._rimL){this._rimL=new THREE.DirectionalLight(color,intensity);this._rimL.position.set(-30,18,-40);this.scene.add(this._rimL)}else{this._rimL.color.set(color);this._rimL.intensity=intensity}return this._rimL},
+  env(on=true){if(on&&this._gfx==='high'){if(!this._envTex){const cv=document.createElement('canvas');cv.width=4;cv.height=128;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#33507a');g.addColorStop(.55,'#141b2a');g.addColorStop(1,'#05060a');x.fillStyle=g;x.fillRect(0,0,4,128);const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const p=new THREE.PMREMGenerator(this.renderer);this._envTex=p.fromEquirectangular(t).texture;t.dispose();p.dispose()}this.scene.environment=this._envTex}else this.scene.environment=null;return this._envTex},
+  look(o={}){if(o.exposure!=null)this.renderer.toneMappingExposure=o.exposure;if(o.fog){const f=this.scene.fog||(this.scene.fog=new THREE.Fog(o.fog.color??0x0a0a14,o.fog.near??40,o.fog.far??140));if(o.fog.color!=null)f.color.set(o.fog.color);if(o.fog.near!=null)f.near=o.fog.near;if(o.fog.far!=null)f.far=o.fog.far}if(o.rim)this.rim(o.rim.color,o.rim.intensity);if(o.env!=null)this.env(o.env);if(o.vignette!=null)this._vignette(o.vignette);return this},
+  _vignette(on){const id='arkvig';let d=document.getElementById(id);if(on&&!d){d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,10,.45) 100%)';(this.renderer.domElement.parentElement||document.body).appendChild(d)}else if(d)d.style.display=on?'block':'none'}
 });
 /* ===== Arkin Physics (v8.2): real rigid-body physics via cannon-es (CDN). Unity-style: named materials, collision events, trigger zones, layers, forces, kinematic bodies, interpolated sync ===== */
 Object.assign(ArkinEngine.prototype,{
