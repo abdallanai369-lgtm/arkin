@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v7.0</span>
+  <span class="vtag">v8.0</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -676,6 +676,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v8</b> — أداء الموبايل 2: إعداد جرافيكس (تلقائي/منخفض/متوسط/عالي)، خامات أخف على الموبايل، والهدف ٥٠ إطار في الثانية بدل ٢٤.</span></div>
         <div class="row"><span>•</span><span><b>v7</b> — مشاركة المستوى بلينك (🔗): الكود بيتخزن في اللينك نفسه، وأي حد يفتحه يشوف مستواك.</span></div>
         <div class="row"><span>•</span><span><b>v6</b> — المحرر: وضع نقل (🔀) لسحب القطع، وتحديد متعدد (☑) لتحريك مجموعة مع بعض، مع تراجع.</span></div>
         <div class="row"><span>•</span><span><b>v5</b> — أداء الموبايل: دقة وظلال أخف تلقائيًا على الشاشات الصغيرة، وإطفاء الظلال لما الجهاز يتقل.</span></div>
@@ -759,6 +760,8 @@ class ArkinEngine{
     const _mob=this._mob=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<500;
     this.renderer=new THREE.WebGLRenderer({canvas:c,antialias:!_mob,alpha:true,powerPreference:'high-performance'});
     this.renderer.shadowMap.enabled=true;
+    this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.15;
+    this.gfxMode='auto';this._gfx=_mob?'med':'high';this._shOn=true;
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(o.background??0x0a0a14);
     if(o.fog!==false)this.scene.fog=new THREE.Fog(this.scene.background,35,130);
     this.camera=new THREE.PerspectiveCamera(60,1,0.1,600);this.camera.position.set(0,9,14);
@@ -771,7 +774,7 @@ class ArkinEngine{
     addEventListener('keydown',e=>{this.keys.add(e.code);if(e.code==='Space'){if(!this._jumpHeld)this._jump=true;this._jumpHeld=true;e.preventDefault()}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyK')this._dash=true;if(e.code==='KeyR'&&this.onRestart)this.onRestart();if(e.code==='KeyH')this.helpToggle();if(e.code==='KeyM'&&this.onMenu)this.onMenu()});
     addEventListener('keyup',e=>{this.keys.delete(e.code);if(e.code==='Space')this._jumpHeld=false});
     this.vol=.8;this._scale=this._mob?.85:1;this._mixers=[];this.gp={x:0,y:0};this.sens=1;this.reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-    try{const S=JSON.parse(localStorage.getItem('arkin_set')||'{}');if(S.vol!=null)this.vol=S.vol;if(S.sens!=null)this.sens=S.sens;if(S.reduce!=null)this.reduce=S.reduce;if(S.quality)this.quality=S.quality}catch(e){}
+    try{const S=JSON.parse(localStorage.getItem('arkin_set')||'{}');if(S.vol!=null)this.vol=S.vol;if(S.sens!=null)this.sens=S.sens;if(S.reduce!=null)this.reduce=S.reduce;if(S.quality)this.quality=S.quality;if(S.gfxMode)this.gfxMode=S.gfxMode}catch(e){}if(this.gfxMode!=='auto')this._gfx=this.gfxMode;
     let org=null,jid=null;
     c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
       const db=this._dashBtn&&this._dashBtn.getBoundingClientRect();
@@ -807,6 +810,9 @@ class ArkinEngine{
     const sel=document.createElement('select');sel.id='ark-q';sel.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;padding:2px';
     [['auto','Auto'],['1080p','1080p'],['1440p','1440p'],['4k','4K']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)});
     sel.value=this.quality;sel.onchange=()=>{this.quality=sel.value;this._scale=1;this.resize();this._save()};row('الدقة',sel);
+    const gx=document.createElement('select');gx.id='ark-gx';gx.style.cssText=sel.style.cssText;
+    [['auto','تلقائي'],['low','منخفض'],['med','متوسط'],['high','عالي']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;gx.appendChild(o)});
+    gx.value=this.gfxMode;gx.onchange=()=>{this.gfxMode=gx.value;this._applyGfx();this._save()};row('الجرافيكس',gx);
     const vol=document.createElement('input');vol.type='range';vol.min=0;vol.max=1;vol.step=.05;vol.value=this.vol;vol.id='ark-vol';vol.oninput=()=>{this.vol=+vol.value;this._save()};row('الصوت',vol);
     const mus=document.createElement('input');mus.type='checkbox';mus.id='ark-mus';mus.onchange=()=>this.music(mus.checked);row('موسيقى',mus);
     const sh=document.createElement('input');sh.type='checkbox';sh.checked=true;sh.id='ark-shadow';sh.onchange=()=>this.shadows(sh.checked);row('ظلال',sh);
@@ -819,11 +825,11 @@ class ArkinEngine{
     PB('❓ مساعدة',()=>this.helpToggle(),'ark-help');
     PB('↻ إعادة',()=>{if(this.onRestart)this.onRestart();else location.reload()},'ark-restart');
     document.body.appendChild(P);
-    this._optEls={sel,vol,mus,sh,rm,se};
+    this._optEls={sel,vol,mus,sh,rm,se,gx};
     document.body.style.cssText+=';margin:0;overflow:hidden;background:#000;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none';
     if(!document.querySelector('meta[name=viewport][content*=user-scalable]')){const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover')}
   }
-  _save(){try{localStorage.setItem('arkin_set',JSON.stringify({vol:this.vol,sens:this.sens,reduce:this.reduce,quality:this.quality}))}catch(e){}}
+  _save(){try{localStorage.setItem('arkin_set',JSON.stringify({vol:this.vol,sens:this.sens,reduce:this.reduce,quality:this.quality,gfxMode:this.gfxMode}))}catch(e){}}
   _touchUI(c){
     if(!(('ontouchstart' in window)||navigator.maxTouchPoints>0))return;
     const mk=(css,cls)=>{const e=document.createElement('div');e.className='ark-t';e.id=cls||'';e.style.cssText='position:fixed;border-radius:50%;pointer-events:none;z-index:7;'+css;document.body.appendChild(e);return e};
@@ -847,7 +853,7 @@ class ArkinEngine{
     this.camera.aspect=a;this.camera.updateProjectionMatrix();this.renderH=h;
   }
   _mesh(geo,o){
-    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:o.color??0xffffff,roughness:o.rough??0.55,metalness:o.metal??0.15,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1}));
+    const m=new THREE.Mesh(geo,this._mat(o));
     m.castShadow=true;m.receiveShadow=true;if(o.pos)m.position.set(...o.pos);this.scene.add(m);if(this._rec)this._rec.push(m);return m;
   }
   box(o){const[w,h,d]=o.size||[1,1,1];const m=this._mesh(new THREE.BoxGeometry(w,h,d),o);const half=new THREE.Vector3(w/2,h/2,d/2);
@@ -875,6 +881,7 @@ class ArkinEngine{
   }
   _mixers_(){}
   start(){
+    this._applyGfx();
     if(window.CFG&&CFG.music){const go=()=>{if(!this._musOn)this.music(true)};addEventListener('pointerdown',go,{once:true});addEventListener('keydown',go,{once:true})}
     if(window.MODELS&&MODELS.hero&&this.bodies[0])this.skinAny(this.bodies[0],'hero');
     else if(window.ASSETS&&ASSETS.hero&&this.bodies[0])this.skin(this.bodies[0],'hero');
@@ -940,7 +947,7 @@ Object.assign(ArkinEngine.prototype,{
 });
 Object.assign(ArkinEngine.prototype,{
   /* v0.4: visual building blocks. All procedural (no image files needed). */
-  _m(o){return new THREE.MeshStandardMaterial({color:o.color??0xffffff,roughness:o.rough??0.5,metalness:o.metal??0.2,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1})},
+  _m(o){return this._mat(Object.assign({rough:.5,metal:.2},o))},
   _part(g,geo,o,x,y,z){const m=new THREE.Mesh(geo,this._m(o));m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m},
   shape(o){const T=o.type||'box',r=o.r||1,[w,h,d]=o.size||[1,1,1];
     const G={box:()=>new THREE.BoxGeometry(w,h,d),sphere:()=>new THREE.SphereGeometry(r,32,24),cylinder:()=>new THREE.CylinderGeometry(r,r,h,24),cone:()=>new THREE.ConeGeometry(r,h,24),torus:()=>new THREE.TorusGeometry(r,r*.35,16,32),gem:()=>new THREE.OctahedronGeometry(r),crystal:()=>new THREE.IcosahedronGeometry(r,0),capsule:()=>new THREE.CapsuleGeometry(r,h,8,16),ring:()=>new THREE.TorusKnotGeometry(r*.7,r*.22,64,8)};
@@ -977,10 +984,18 @@ Object.assign(ArkinEngine.prototype,{
   _audio(){try{const a=this._ac||(this._ac=new(window.AudioContext||window.webkitAudioContext)());if(a.state==='suspended')a.resume();return a}catch(e){return null}},
   music(on){this._musOn=!!on;clearInterval(this._mi);const m=document.getElementById('ark-mus');if(m)m.checked=!!on;if(!on)return;const ac=this._audio();if(!ac)return;let i=0;const sc=[0,3,5,7,10,12,10,7];
     this._mi=setInterval(()=>{if(this.muted||this.paused||!this._musOn)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=220*Math.pow(2,sc[i%8]/12);i++;g.gain.setValueAtTime(.04*this.vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)},320)},
-  shadows(on){this.renderer.shadowMap.enabled=!!on;this.sun.castShadow=!!on;this.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
+  shadows(on,sys){if(!sys)this._shOn=!!on;this.renderer.shadowMap.enabled=!!on;this.sun.castShadow=!!on;this.scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
+  _mat(o){const P={color:o.color??0xffffff,emissive:o.emissive??0x000000,emissiveIntensity:o.glow??1};const m=this._gfx==='high'?new THREE.MeshStandardMaterial(Object.assign({roughness:o.rough??0.55,metalness:o.metal??0.15},P)):new THREE.MeshLambertMaterial(P);m.userData.o=Object.assign({},o);return m},
+  _swapMats(){const toStd=this._gfx==='high';this.scene.traverse(obj=>{const isArr=Array.isArray(obj.material);const arr=isArr?obj.material:(obj.material?[obj.material]:null);if(!arr)return;const out=arr.map(mm=>{if(!mm||(!mm.isMeshStandardMaterial&&!mm.isMeshLambertMaterial))return mm;if(toStd===!!mm.isMeshStandardMaterial)return mm;const o=mm.userData&&mm.userData.o?mm.userData.o:{};const n=this._mat(o);if(mm.map){n.map=mm.map;n.color.set(0xffffff)}n.visible=mm.visible;n.opacity=mm.opacity;n.transparent=mm.transparent;n.side=mm.side;mm.dispose();return n});obj.material=isArr?out:out[0]})},
+  _applyGfx(force){let g=force||this.gfxMode||'auto';if(g==='auto')g=this._mob?'med':'high';this._gfx=g;this.renderer.toneMapping=g==='low'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;this.sun.shadow.mapSize.set(g==='high'?2048:1024,g==='high'?2048:1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}this.shadows(g!=='low'&&this._shOn,true);this._swapMats();try{this.renderer.compile(this.scene,this.camera)}catch(e){}},
   shake(a=.5){if(!this.reduce)this._sh=Math.max(this._sh||0,a)},
   vib(ms){if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(ms)}catch(e){}},
-  _autoq(fps){if(this.quality!=='auto'||this.paused)return;this._low=fps<24?(this._low||0)+1:0;if(this._low>=2){if(this._scale>.5){this._scale=Math.max(.5,this._scale-.15);this._low=0;this.resize();this.toast('خفّضنا الدقة تلقائيًا عشان السلاسة')}else if(this.renderer.shadowMap.enabled){this.shadows(false);this._low=0;this.toast('قفلنا الظلال مؤقتًا عشان السلاسة')}}},
+  _autoq(fps){if(this.quality!=='auto'||this.paused)return;this._low=fps<45?(this._low||0)+1:0;if(this._low<2)return;this._low=0;const auto=this.gfxMode==='auto';
+    if(this._scale>.7){this._scale=Math.max(.7,+(this._scale-.15).toFixed(2));this.resize();this.toast('خفّضنا الدقة تلقائيًا عشان السلاسة')}
+    else if(auto&&this._gfx==='high'){this._applyGfx('med');this.toast('خفّضنا الجرافيكس تلقائيًا عشان السلاسة')}
+    else if(this.renderer.shadowMap.enabled){this.shadows(false,true);this.toast('قفلنا الظلال مؤقتًا عشان السلاسة')}
+    else if(this._scale>.4){this._scale=Math.max(.4,+(this._scale-.15).toFixed(2));this.resize()}
+    else if(auto&&this._gfx!=='low'){this._applyGfx('low');this.toast('اشتغل وضع الجرافيكس المنخفض تلقائيًا')}},
   _poll(){const g=(navigator.getGamepads?navigator.getGamepads():[])||[];let p=null;for(const x of g)if(x){p=x;break}
     if(!p){this.gp.x=this.gp.y=0;if(this._ga){this._ga=false;this._jumpHeld=false}return}
     const dz=v=>Math.abs(v)<.2?0:v;this.gp.x=dz(p.axes[0]||0);this.gp.y=dz(p.axes[1]||0);
