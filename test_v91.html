@@ -395,8 +395,7 @@ Object.assign(ArkinEngine.prototype,{
     const head=m.position.clone();head.y+=1.2;let see=false,dist=1e9;
     if(tgt){const th=tgt.position.clone();th.y+=1.2;dist=head.distanceTo(th);
       const sense=o.sense||25;see=dist<=sense&&this.hasLine(head,th,{exclude:m});
-      if(see){a.loseT=0;if(!a.seen&&o.onSee)o.onSee(m,tgt)}else{a.loseT+=dt;if(a.seen&&a.loseT>(o.loseAfter||2)&&o.onLose)o.onLose(m,tgt)}
-      a.seen=see}
+      if(see){a.loseT=0;if(!a.seen&&o.onSee)o.onSee(m,tgt);a.seen=true}else{a.loseT+=dt;if(a.seen&&a.loseT>(o.loseAfter||2)){a.seen=false;if(o.onLose)o.onLose(m,tgt)}}}
     let dest=null,sp=o.speed||6;
     const chase=see||(a.loseT<=(o.loseAfter||2)&&dist<1e8&&a.seen!==false&&o.mode!=='patrol');
     if(o.mode==='flee'){if(see&&tgt){dest=m.position.clone().sub(tgt.position).setY(0).normalize().multiplyScalar(8).add(m.position)}}
