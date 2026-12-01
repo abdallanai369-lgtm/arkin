@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v4.3</span>
+  <span class="vtag">v4.4</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1372,12 +1372,12 @@ for(const m of blocks)if(playing&&m.position.y<-8){const r=m.userData.rb;r.posit
 eng.hud('<b>'+WORD+'</b> · 🧱 '+blocks.length+' · '+(playing?'▶ وضع التجربة':mode==='del'?'🗑 مسح':'🧱 بناء · '+SHN[ti])+help2)});
 eng.start();
 `;
-const T10=`await eng.physInit({gravity:-20,friction:.05});const C=eng.CANNON;
+const T10=`await eng.physInit({gravity:-20,friction:0});const C=eng.CANNON;
 eng.camera.position.set(0,6,-12);eng.sky(col(.5,.1).getHex(),col(.6,.4).getHex());
 const gr=eng.box({size:[140,1,140],color:col(.3,.1),pos:[0,-.5,0],static:true});eng.rigid(gr,{mass:0,friction:.9});
 const grid=new THREE.GridHelper(140,70,0xff2d2d,0x441818);grid.position.y=.02;eng.scene.add(grid);
 function ramp(x,z,ry,sz){const w=eng.wedge({size:sz||[10,3,7],color:col(.8,.4),pos:[x,(sz?sz[1]:3)/2,z]});w.rotation.y=ry;eng.rigid(w,{mass:0,friction:.8});return w}
-ramp(0,18,Math.PI/2*0+Math.PI/2*0,[10,3,7]);ramp(-22,34,Math.PI,[10,3,7]);ramp(22,40,0,[10,3,7]);ramp(0,-30,Math.PI,[12,4,8]);
+ramp(0,18,Math.PI,[10,3,7]);ramp(-22,34,Math.PI,[10,3,7]);ramp(22,40,0,[10,3,7]);ramp(0,-30,Math.PI,[12,4,8]);
 for(let i=0;i<14;i++){const b=eng.box({size:[1.4,1.4,1.4],color:col(.7,.5),pos:[(rnd()-.5)*40,.7+((i%3)*1.4),55+(rnd()-.5)*10],static:false});eng.rigid(b,{mass:.8})}
 for(let i=0;i<10;i++){const a=eng.box({size:[2,1,2],color:col(.85,.3),pos:[(rnd()-.5)*90,.5,(rnd()-.5)*90],static:true});eng.rigid(a,{mass:0})}
 const chassis=eng.box({size:[1.8,.6,3.6],color:col(.95,.55),pos:[0,2,0],static:false});const cab=eng.box({size:[1.4,.5,1.6],color:0x222233,pos:[0,.5,-.2],static:false});chassis.add(cab);cab.position.set(0,.5,-.2);
@@ -1398,6 +1398,7 @@ const v=cb.velocity,fv=v.x*f.x+v.y*f.y+v.z*f.z,rv=v.x*rt.x+v.y*rt.y+v.z*rt.z;
 if(grounded){const thr=-a.y,MAX=(CFG.difficulty==='easy'?30:26);if(thr>0&&fv<MAX)v.vadd(new C.Vec3(f.x*thr*26*dt,0,f.z*thr*26*dt),v);else if(thr<0&&fv>-12)v.vadd(new C.Vec3(f.x*thr*20*dt,0,f.z*thr*20*dt),v);
  const k=Math.min(1,9*dt);v.x-=rt.x*rv*k;v.z-=rt.z*rv*k;v.y-=rt.y*rv*k;const drag=1-.35*dt;v.x*=drag;v.z*=drag;
  if(eng.jump()){const b=1-Math.min(1,4*dt);v.x*=b;v.z*=b}
+ if(thr===0){const cb2=1-Math.min(1,2.2*dt);v.x*=cb2;v.z*=cb2}
  cb.angularVelocity.y=-a.x*1.9*Math.max(-1,Math.min(1,fv/5))}
 spin+=fv*dt/.45;for(let i=0;i<4;i++){wm[i].rotation.x=spin;wm[i].rotation.y=i<2?-a.x*.45:0}
 const up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
@@ -2046,4 +2047,4 @@ const w=document.getElementById('w');if(w&&!w.value.trim())w.value=T[i][0];const
 })();
 </script>
 </body>
-</html>
+  </html>
