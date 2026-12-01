@@ -374,8 +374,8 @@ Object.assign(ArkinEngine.prototype,{
       w.step(1/60,Math.min(dt,.05),4);
       for(const m of this.rbs){const b=m.userData.rb,p=b.interpolatedPosition,q=b.interpolatedQuaternion;m.position.set(p.x,p.y,p.z);m.quaternion.set(q.x,q.y,q.z,q.w)}
       if(this._trigs.size)for(const[bt,t]of this._trigs){
-        if(!t.cb)continue;bt.computeAABB();const a=bt.aabb;
-        for(const m of this.rbs){const b2=m.userData.rb;if(b2===bt)continue;b2.computeAABB();const c=b2.aabb;
+        if(!t.cb)continue;bt.updateAABB();const a=bt.aabb;
+        for(const m of this.rbs){const b2=m.userData.rb;if(b2===bt)continue;b2.updateAABB();const c=b2.aabb;
           const ov=a.lowerBound.x<c.upperBound.x&&a.upperBound.x>c.lowerBound.x&&a.lowerBound.y<c.upperBound.y&&a.upperBound.y>c.lowerBound.y&&a.lowerBound.z<c.upperBound.z&&a.upperBound.z>c.lowerBound.z;
           const had=t.inside.has(b2);
           if(ov&&!had){t.inside.add(b2);t.cb(m,true)}else if(!ov&&had){t.inside.delete(b2);t.cb(m,false)}
