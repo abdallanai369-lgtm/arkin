@@ -101,7 +101,7 @@ iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <div class="glass" style="max-width:760px;margin:auto">
 <div class="types" id="types"><button data-t="site" class="on">🌐 موقع</button><button data-t="app">📱 تطبيق</button><button data-t="game">🎮 لعبة 2D</button><button data-t="g3">🧊 لعبة 3D (محرك أركين)</button><button data-t="egy">🇪🇬 قوالب مصرية</button></div><div class="types" id="modes"><button data-m="tpl" class="on">⚙ قوالب (بدون ذكاء اصطناعي)</button><button data-m="ai">✨ ذكاء اصطناعي (بمفتاحك)</button></div>
 <div class="row"><input class="t" id="w" placeholder="مثال: قهوة، عيادة، فضاء، ثعبان…" maxlength="30"><button class="btn" id="go">ابنِ ✦</button></div>
-<div id="ephrow" style="display:none;margin-top:10px"><input class="t" id="eph" dir="ltr" placeholder="رقم واتساب النشاط (اختياري) مثال: 01012345678" maxlength="16"><div class="sub" style="margin:6px 0 0;font-size:13px;text-align:right">قوالب بالعامية المصرية: عيادة، مطعم، ورشة، محل. اكتب اسم نشاطك (مثال: عيادة النور) أو اختار واحد. الأسعار والبيانات أمثلة تعدّلها. «نسخة تانية» بتبدّل بين الفاتح والداكن.</div></div><div id="assetbox" class="glass" style="display:none;margin-top:12px;padding:12px;text-align:right"><b>🖼 صور للعبة 3D (اختياري)</b><div class="sub" style="margin:4px 0 8px;font-size:13px;text-align:right">ضيف «خلفية» أو صورة «اللاعب» من رابط على النت أو من جهازك. <b style="color:#ffb3b3">⚠ الترخيص:</b> استخدم صور مجانية الترخيص (Unsplash، Pexels، Pixabay، CC0) أو بتاعتك. صور جوجل وفيسبوك والمواقع التانية غالبًا عليها حقوق، واللعبة اللي تنشرها هتبقى على مسؤوليتك.</div><div class="row"><input class="t" id="asurl" dir="ltr" placeholder="https://… رابط مباشر لصورة"><select id="asrole" style="background:#111;color:#fff;border:1px solid #ff2d2d66;border-radius:10px;padding:0 8px"><option value="bg">خلفية</option><option value="hero">اللاعب</option></select><button class="btn" id="asadd">أضف</button></div><div class="row" style="margin-top:8px"><input type="file" id="asfile" accept="image/*" style="color:#aaa"></div><div id="aslist" style="font-size:13px;margin-top:8px"></div><div id="asmsg" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div></div><div class="chips" id="chips"></div><div id="aibox" style="display:none;margin-top:12px"><textarea id="extra" rows="2" placeholder="تفاصيل إضافية (اختياري): ألوان، مزايا، أسلوب…"></textarea><div class="sub" style="margin:8px 0 0;font-size:13px;text-align:right">بيستخدم سلسلة النماذج في الإعدادات بالترتيب، ولو نموذج وصل للحد أو فشل بينتقل للي بعده. التكلفة والحدود على حسابك عند المزوّد.</div></div><pre id="stat" style="height:auto;min-height:0;max-height:160px;margin-top:12px;white-space:pre-wrap;background:transparent;border:0;color:#ffb3ad;padding:0;direction:rtl;text-align:right;font-family:inherit"></pre></div>
+<div id="ephrow" style="display:none;margin-top:10px"><input class="t" id="eph" dir="ltr" placeholder="رقم واتساب النشاط (اختياري) مثال: 01012345678" maxlength="16"><div class="sub" style="margin:6px 0 0;font-size:13px;text-align:right">قوالب بالعامية المصرية: عيادة، مطعم، ورشة، محل. اكتب اسم نشاطك (مثال: عيادة النور) أو اختار واحد. الأسعار والبيانات أمثلة تعدّلها. «نسخة تانية» بتبدّل بين الفاتح والداكن.</div></div><div id="assetbox" class="glass" style="display:none;margin-top:12px;padding:12px;text-align:right"><b>🖼 صور للعبة 3D (اختياري)</b><div class="sub" style="margin:4px 0 8px;font-size:13px;text-align:right">ضيف «خلفية» أو صورة «اللاعب» من رابط على النت أو من جهازك. <b style="color:#ffb3b3">⚠ الترخيص:</b> استخدم صور مجانية الترخيص (Unsplash، Pexels، Pixabay، CC0) أو بتاعتك. صور جوجل وفيسبوك والمواقع التانية غالبًا عليها حقوق، واللعبة اللي تنشرها هتبقى على مسؤوليتك.</div><div class="row"><input class="t" id="asurl" dir="ltr" placeholder="https://… رابط مباشر لصورة"><select id="asrole" style="background:#111;color:#fff;border:1px solid #ff2d2d66;border-radius:10px;padding:0 8px"><option value="bg">خلفية</option><option value="hero">اللاعب</option><option value="foe">العدو</option><option value="item">العملة/النجمة</option></select><button class="btn" id="asadd">أضف</button></div><div class="row" style="margin-top:8px"><input type="file" id="asfile" accept="image/*" style="color:#aaa"></div><div id="aslist" style="font-size:13px;margin-top:8px"></div><div id="asmsg" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div></div><div class="chips" id="chips"></div><div id="aibox" style="display:none;margin-top:12px"><textarea id="extra" rows="2" placeholder="تفاصيل إضافية (اختياري): ألوان، مزايا، أسلوب…"></textarea><div class="sub" style="margin:8px 0 0;font-size:13px;text-align:right">بيستخدم سلسلة النماذج في الإعدادات بالترتيب، ولو نموذج وصل للحد أو فشل بينتقل للي بعده. التكلفة والحدود على حسابك عند المزوّد.</div></div><pre id="stat" style="height:auto;min-height:0;max-height:160px;margin-top:12px;white-space:pre-wrap;background:transparent;border:0;color:#ffb3ad;padding:0;direction:rtl;text-align:right;font-family:inherit"></pre></div>
 <div id="out"><div class="bar"><b id="ttl"></b><div class="acts"><button id="re">🎲 نسخة تانية</button><button id="cp">نسخ الكود</button><button id="pub">🚀 انشر على رابط</button><button class="p" id="dl">⬇ تنزيل</button></div></div>
 <div class="tabs"><button class="on" data-v="pv">معاينة</button><button data-v="cd">الكود</button></div>
 <div class="frame" id="pv"><iframe id="fr" sandbox="allow-scripts"></iframe></div><pre id="cd" style="display:none"></pre>
@@ -151,7 +151,7 @@ iframe{width:100%;height:680px}</style></head><body><div class="wrap">
 <div class="acts" style="margin-top:12px"><button class="p" id="msave">حفظ</button><button id="msuggest">اقتراح سلسلة مجانية (OpenRouter)</button><button id="mtest">اختبار مفتاح OpenRouter</button><button id="mclose">إغلاق</button></div>
 <div id="setmsg" class="sub" style="margin:10px 0 0;text-align:right"></div></div></div><footer><span class="brand">أركين</span> · منتج من TITAN Digital · نموذج تجريبي</footer>
 </div>
-<script type="text/plain" id="engsrc">/* Arkin Engine v0.4 - small web 3D engine on top of three.js (WebGL). Not Unity. */
+<script type="text/plain" id="engsrc">/* Arkin Engine v0.5 - small web 3D engine on top of three.js (WebGL). Not Unity. */
 class ArkinEngine{
   constructor(o={}){
     this.o=o;this.THREE=THREE;this.quality=o.quality||'auto';
@@ -276,8 +276,9 @@ Object.assign(ArkinEngine.prototype,{
       const im2=await tryLoad(false);
       return{ok:false,reason:im2?'cors':'unreachable',displayable:!!im2,url}});
   },
-  async skin(mesh,src){const r=await this.loadImage(src);
-    if(r.ok&&mesh.isGroup){mesh.children.forEach(c=>c.visible=false);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:r.texture}));const k=r.w/r.h;sp.scale.set(2.6*k,2.6,1);sp.position.y=.5;mesh.add(sp);return true}
+  async skin(mesh,src,sz){sz=sz||2.6;const r=await this.loadImage(src);
+    if(r.ok&&mesh.isGroup){mesh.children.forEach(c=>c.visible=false);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:r.texture}));const k=r.w/r.h;sp.scale.set(sz*k,sz,1);sp.position.y=.5;mesh.add(sp);return true}
+    if(r.ok&&arguments[2]){mesh.material=mesh.material.clone();mesh.material.visible=false;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:r.texture}));const k=r.w/r.h;sp.scale.set(sz*k,sz,1);mesh.add(sp);return true}
     if(r.ok){mesh.material.map=r.texture;mesh.material.color.set(0xffffff);mesh.material.emissive&&mesh.material.emissive.set(0x000000);mesh.material.needsUpdate=true;return true}
     this.toast(r.reason==='cors'?'الصورة بتمنع التحميل من المتصفح (CORS)، استخدمنا لون بديل. نزّلها وارفعها من جهازك.':'تعذر تحميل الصورة، استخدمنا لون بديل.');return false},
   sprite(o){const s=new THREE.Sprite(new THREE.SpriteMaterial({color:o.color??0xffffff}));const[w,h]=o.size||[2,2];s.scale.set(w,h,1);if(o.pos)s.position.set(...o.pos);this.scene.add(s);
@@ -374,7 +375,7 @@ for(let i=0;i<10;i++){const s=2+rnd()*3,h=1+rnd()*3;eng.box({size:[s,h,s],color:
 const STY=['robot','car','rocket','cat','ghost','ball'][H%6];eng.sky(col(.6,.25).getHex(),col(.7,.6).getHex());
 for(let i=0;i<9;i++)eng.scenery(['tree','house','pillar','rock'][i%4],(rnd()-.5)*56,(rnd()-.5)*56,.9+rnd()*.5);for(let i=0;i<5;i++)eng.scenery('cloud',(rnd()-.5)*90,(rnd()-.5)*90);
 const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
-const KD=['gem','crystal','coin'][H%3];const stars=[];for(let i=0;i<14;i++)stars.push(eng.pickup(KD,[(rnd()-.5)*52,1.6,(rnd()-.5)*52]));
+const KD=['gem','crystal','coin'][H%3];const stars=[];for(let i=0;i<14;i++){const it=eng.pickup(KD,[(rnd()-.5)*52,1.6,(rnd()-.5)*52]);if(window.ASSETS&&ASSETS.item)eng.skin(it,'item',1.4);stars.push(it)}
 let score=0,time=60,over=false;eng.follow(p,[0,10,13]);
 eng.onUpdate((dt,t)=>{
  if(!over){const a=eng.axis();p.vel.x=a.x*10;p.vel.z=a.y*10;if(eng.jump()&&p.grounded)p.vel.y=13;time-=dt;if(time<=0)over=true}
@@ -398,7 +399,7 @@ eng.onUpdate((dt,t)=>{
 const C=`eng.box({size:[70,1,70],color:col(.5,.16),pos:[0,-.5,0],static:true});
 for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color:col(.6,.3),pos:[(rnd()-.5)*46,h/2,(rnd()-.5)*46],static:true})}
 const p=eng.sphere({r:.8,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,3,0],body:true});
-const en=eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[20,3,20]});
+const en=eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[20,3,20]});if(window.ASSETS&&ASSETS.foe)eng.skin(en,'foe');
 const coins=[];for(let i=0;i<10;i++)coins.push(eng.box({size:[.8,.8,.8],color:0xffd24d,emissive:0xff9a00,glow:1.2,pos:[(rnd()-.5)*46,1.6,(rnd()-.5)*46]}));
 let score=0,over=false,tt=0;eng.follow(p,[0,10,13]);
 eng.onUpdate((dt,t)=>{
@@ -429,8 +430,8 @@ for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color
 const STY=['robot','car','rocket','cat','ghost','ball'][(H+2)%6];eng.sky(col(.5,.2).getHex(),col(.6,.55).getHex());for(let i=0;i<6;i++)eng.scenery(['tree','pillar','rock'][i%3],(rnd()-.5)*52,(rnd()-.5)*52,1+rnd()*.4);for(let i=0;i<4;i++)eng.scenery('cloud',(rnd()-.5)*90,(rnd()-.5)*90);
 const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
 const foes=[];const stars=[];let level=0,score=0,lives=3,inv=0,over=false,total=0;
-function addFoe(){foes.push(eng.avatar(['robot','ghost','cat'][foes.length%3],{color:0xff2d2d,accent:0xff0000,pos:[(rnd()<.5?-1:1)*22,3,(rnd()<.5?-1:1)*22]}))}
-function nextLevel(){level++;stars.forEach(s=>eng.scene.remove(s));stars.length=0;const n=5+level*2;for(let i=0;i<n;i++)stars.push(eng.pickup(['gem','coin','crystal'][i%3],[(rnd()-.5)*50,1.6,(rnd()-.5)*50]));if(level<=4||level%2===0)addFoe();foes.forEach((f,i)=>{f.position.set((i%2?-1:1)*22,3,(i<2?1:-1)*22);f.vel.set(0,0,0)});p.position.set(0,3,0);p.vel.set(0,0,0);if(level>1){eng.sfx('win');eng.toast('المستوى '+level)}}
+function addFoe(){const f=eng.avatar(['robot','ghost','cat'][foes.length%3],{color:0xff2d2d,accent:0xff0000,pos:[(rnd()<.5?-1:1)*22,3,(rnd()<.5?-1:1)*22]});if(window.ASSETS&&ASSETS.foe)eng.skin(f,'foe');foes.push(f)}
+function nextLevel(){level++;stars.forEach(s=>eng.scene.remove(s));stars.length=0;const n=5+level*2;for(let i=0;i<n;i++){const it=eng.pickup(['gem','coin','crystal'][i%3],[(rnd()-.5)*50,1.6,(rnd()-.5)*50]);if(window.ASSETS&&ASSETS.item)eng.skin(it,'item',1.4);stars.push(it)}if(level<=4||level%2===0)addFoe();foes.forEach((f,i)=>{f.position.set((i%2?-1:1)*22,3,(i<2?1:-1)*22);f.vel.set(0,0,0)});p.position.set(0,3,0);p.vel.set(0,0,0);if(level>1){eng.sfx('win');eng.toast('المستوى '+level)}}
 nextLevel();eng.follow(p,[0,10,13]);
 eng.onUpdate((dt,t)=>{
  if(over)return;total+=dt;inv=Math.max(0,inv-dt);
@@ -585,7 +586,7 @@ function assetsJs(){const m={};for(const k in ASSETUI)m[k]=ASSETUI[k].src;return
 function licNote(u){let h='';try{h=new URL(u).hostname}catch(e){}if(FREE_HOSTS.some(x=>h===x||h.endsWith('.'+x)))return'المصدر ('+h+') معروف بصور مجانية الترخيص، بس راجع شروط الصورة نفسها.';if(/wikimedia|wikipedia/.test(h))return'ويكيميديا: الترخيص بيختلف من صورة للتانية (بعضها بيطلب نسب للمصور). راجع صفحة الصورة.';return'⚠ المصدر ('+(h||'؟')+') مش مضمون الترخيص. استخدم الصورة بس لو ليك حق فيها.'}
 function resizeImg(src,max,png){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.85))};im.onerror=()=>rej(new Error('مش صورة صالحة'));im.src=src})}
 function blobToUrl(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('تعذر قراءة الملف'));r.readAsDataURL(b)})}
-function renderAssets(){$('#aslist').innerHTML=Object.keys(ASSETUI).map(k=>'<div>• '+(k==='bg'?'خلفية':'اللاعب')+': '+ASSETUI[k].label.replace(/</g,'&lt;')+' <button data-rm="'+k+'" style="background:none;border:0;color:#ff8a80;cursor:pointer">حذف</button></div>').join('');$$('#aslist [data-rm]').forEach(b=>b.onclick=()=>{delete ASSETUI[b.dataset.rm];renderAssets();applyAssets()})}
+function renderAssets(){$('#aslist').innerHTML=Object.keys(ASSETUI).map(k=>'<div>• '+({bg:'خلفية',hero:'اللاعب',foe:'العدو',item:'العملة/النجمة'}[k]||k)+': '+ASSETUI[k].label.replace(/</g,'&lt;')+' <button data-rm="'+k+'" style="background:none;border:0;color:#ff8a80;cursor:pointer">حذف</button></div>').join('');$$('#aslist [data-rm]').forEach(b=>b.onclick=()=>{delete ASSETUI[b.dataset.rm];renderAssets();applyAssets()})}
 function applyAssets(){if(!cur||type!=='g3')return;if(cur.kind==='js'){show(cur.w,wrap3d(cur.src,cur.w),{src:cur.src,kind:'js',hist:cur.hist,ai:cur.ai,fixTries:cur.fixTries})}else if(!cur.ai){show(cur.w,genG3(cur.w,seed),{})}}
 function asMsg(t){$('#asmsg').textContent=t}
 async function setAsset(role,dataUrl,label,extra){ASSETUI[role]={src:dataUrl,label};renderAssets();applyAssets();asMsg(extra||'')}
@@ -593,7 +594,7 @@ async function addAssetFile(f){
  if(!f)return;const role=$('#asrole').value;
  if(!/^image\//.test(f.type)){asMsg('الملف ده مش صورة.');return}
  if(f.size>8*1024*1024){asMsg('الصورة كبيرة (أكتر من 8MB). صغّرها الأول.');return}
- try{const d=await blobToUrl(f);const o=await resizeImg(d,role==='bg'?1600:512,role==='hero');await setAsset(role,o,f.name,'✓ اترفعت وبقت جوه اللعبة (بتتصغّر تلقائيًا). متأكد إن ليك حق استخدامها.')}catch(e){asMsg('✗ '+e.message)}
+ try{const d=await blobToUrl(f);const o=await resizeImg(d,role==='bg'?1600:512,role!=='bg');await setAsset(role,o,f.name,'✓ اترفعت وبقت جوه اللعبة (بتتصغّر تلقائيًا). متأكد إن ليك حق استخدامها.')}catch(e){asMsg('✗ '+e.message)}
 }
 async function addAssetUrl(){
  const u=$('#asurl').value.trim(),role=$('#asrole').value;
@@ -602,7 +603,7 @@ async function addAssetUrl(){
  try{
   const r=await fetch(u,{mode:'cors'});if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.blob();if(!/^image\//.test(b.type))throw new Error('الرابط مش صورة مباشرة');
   if(b.size>8*1024*1024)throw new Error('الصورة كبيرة (أكتر من 8MB)');
-  const o=await resizeImg(await blobToUrl(b),role==='bg'?1600:512,role==='hero');
+  const o=await resizeImg(await blobToUrl(b),role==='bg'?1600:512,role!=='bg');
   await setAsset(role,o,u,'✓ اتحمّلت واتضمّنت جوه اللعبة.\n'+lic);return
  }catch(e){
   const ok=await new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=u});
