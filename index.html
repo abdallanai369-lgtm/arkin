@@ -1278,19 +1278,19 @@ eng.hud('<b>'+WORD+'</b> · 🁢 '+n+'/'+dom.length+' · ⚪ ضربات: '+balls
 eng.start();
 `;
 const T8=`await eng.physInit({gravity:-24});
-eng.camera.position.set(0,3,13.5);eng.camera.lookAt(0,.6,-12);eng.sky(col(.5,.1).getHex(),col(.6,.35).getHex());
+eng.camera.position.set(0,4,10);eng.camera.lookAt(0,.8,-14);eng.sky(col(.5,.1).getHex(),col(.6,.35).getHex());
 const lane=eng.box({size:[6,1,60],color:col(.35,.22),pos:[0,-.5,-8],static:true});eng.rigid(lane,{mass:0,friction:.15});
 for(const x of [-3.6,3.6]){const w=eng.box({size:[1.2,.6,60],color:col(.8,.3),pos:[x,.3,-8],static:true});eng.rigid(w,{mass:0})}
 const pins=[];const PZ=-18;
-for(let r=0;r<4;r++)for(let c=0;c<=r;c++){const m=eng.box({size:[.55,1.5,.55],color:0xffffff,emissive:0x331111,glow:.5,pos:[(c-r/2)*1.1,.75,PZ-r*1]});m.userData.p0=m.position.clone();eng.rigid(m,{mass:.7,friction:.3});pins.push(m)}
+for(let r=0;r<4;r++)for(let c=0;c<=r;c++){const m=eng.box({size:[.6,1.8,.6],color:0xffffff,emissive:0x331111,glow:.5,pos:[(c-r/2)*1.3,.9,PZ-r*1.2]});m.userData.p0=m.position.clone();eng.rigid(m,{mass:.35,friction:.25});pins.push(m)}
 const rc=new THREE.Raycaster(),pt=new THREE.Vector2(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-.55);
 let frame=1,shot=1,total=0,over=false,busy=false,tWait=0;const live=[];const FR=3;
 function down(m){const up=new THREE.Vector3(0,1,0).applyQuaternion(m.quaternion);return up.y<.7||m.position.y<.2||m.position.distanceTo(m.userData.p0)>2.5}
 function resetPins(onlyStanding){for(const m of pins){const b=m.userData.rb;if(onlyStanding&&down(m)){b.position.set(0,-50,0);b.velocity.set(0,0,0);b.mass=0;b.updateMassProperties();m.userData.gone=true;m.visible=false;continue}b.position.set(m.userData.p0.x,m.userData.p0.y,m.userData.p0.z);b.quaternion.set(0,0,0,1);b.velocity.set(0,0,0);b.angularVelocity.set(0,0,0);b.wakeUp()}}
-function revive(){for(const m of pins){if(m.userData.gone){const b=m.userData.rb;b.mass=.7;b.updateMassProperties();m.userData.gone=false;m.visible=true}}}
+function revive(){for(const m of pins){if(m.userData.gone){const b=m.userData.rb;b.mass=.35;b.updateMassProperties();m.userData.gone=false;m.visible=true}}}
 eng.canvas.addEventListener('pointerdown',e=>{if(over||busy||eng.paused)return;const r=eng.canvas.getBoundingClientRect();pt.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(pt,eng.camera);const hit=new THREE.Vector3();if(!rc.ray.intersectPlane(pl,hit))return;
 const o=new THREE.Vector3(Math.max(-2,Math.min(2,hit.x*.15)),.6,11),d=hit.clone().sub(o);d.y=0;d.normalize();
-const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[o.x,o.y,o.z]});eng.rigid(b,{mass:6,shape:'sphere',r:.55,adamp:.01});eng.launch(b,d,26);live.push(b);busy=true;tWait=eng.t+5;eng.sfx('jump')});
+const b=eng.sphere({r:.55,color:0xff2d2d,emissive:0xaa0000,glow:.7,pos:[o.x,o.y,o.z]});eng.rigid(b,{mass:8,shape:'sphere',r:.55,adamp:.01,damp:0});eng.launch(b,d,30);live.push(b);busy=true;tWait=eng.t+5;eng.sfx('jump')});
 eng.onUpdate((dt,t)=>{if(over)return;
 for(const b of live)if(b.position.y<-5||b.position.z<-36){eng.unrigid(b);eng.scene.remove(b);live.splice(live.indexOf(b),1)}
 let n=0;for(const m of pins)if(!m.userData.gone&&down(m))n++;
