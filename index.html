@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v8.9</span>
+  <span class="vtag">v9.0</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -681,6 +681,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
         <div class="row"><span>•</span><span><b>v8.7</b> — شكل أفخم: إضاءة حافة سينمائية، انعكاسات بيئة على المعادن والزجاج، مادة زجاج جديدة، نيون بنبض حي، ودرجات ألوان وفينيت بـ eng.look.</span></div>
         <div class="row"><span>•</span><span><b>v8.8</b> — كاميرا أذكى: بتتجنب الحيطان والمباني لوحدها، نظرة استباقية مع حركة اللاعب، تتبع ناعم للقفز، واندفاع بيوسّع زاوية الرؤية. هزة عند الهبوط القوي.</span></div>
         <div class="row"><span>•</span><span><b>v8.9</b> — خوارزميات استعلام للألعاب: eng.ray للتصويب والرصاص، hasLine لخط الرؤية، pickAt وonTap للمس والتفاعل، nearest وinRange لأقرب هدف والمدى.</span></div>
+        <div class="row"><span>•</span><span><b>v9.0</b> — أداء أسرع للموبايل: جزيئات الانفجارات بتتعاد تدويرها بدل إنشاء جديد كل مرة، خامات المباني واللمبات مشتركة بدل نسخة لكل مبنى، وخامات أخف على الموبايل. ذاكرة أقل وتقطيع أقل.</span></div>
         <div class="row"><span>•</span><span><b>v8.5</b> — منطق ألعاب كامل: نقاط ومحاولات، عدّاد وقت، أحداث، نظام مراحل بيمسح اللي فات تلقائي، فوز وخسارة بشاشة نهاية، حفظ تقدم على الجهاز، وتصدير اللعبة ملف HTML واحد شغال.</span></div>
         <div class="row"><span>•</span><span><b>v8.4</b> — استيراد موديلات 3D بصيغ مجانية (GLB/glTF/OBJ) من لينك أو من مكتبة الموبايل مباشرة: ضبط حجم ونقطة ارتكاز تلقائي، تصادم من حدود الموديل، وحماية أداء بترفض الموديلات التقيلة على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.3</b> — مفصلات فيزيائية: hinge بموتور (عجلات، أبواب، بندول)، وصلة كروية للسلاسل والدمى، حبل بمسافة ثابتة، ولحام lock يخلي جسمين جسم واحد.</span></div>
@@ -930,8 +931,14 @@ Object.assign(ArkinEngine.prototype,{
   pause(){this.paused=!this.paused;if(this._pa)this._pa.textContent=this.paused?'▶':'⏸'},
   sfx(n){if(this.muted)return;try{const a=this._ac||(this._ac=new(window.AudioContext||window.webkitAudioContext)());const P={coin:[880,1320,.12,'square'],jump:[300,600,.12,'sine'],hit:[200,60,.3,'sawtooth'],win:[520,1040,.5,'triangle'],lose:[300,80,.6,'sawtooth']}[n]||[440,440,.1,'sine'];const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=P[3];o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);g.gain.setValueAtTime(Math.max(.0002,.1*(this.vol??.8)/.8),t);g.gain.exponentialRampToValueAtTime(.0001,t+P[2]);o.connect(g);g.connect(a.destination);o.start();o.stop(t+P[2]+.02)}catch(e){}},
   burst(pos,color=0xffd24d,n=14){
-    if(!this._pt){this._pt=[];this.onUpdate(dt=>{for(let i=this._pt.length-1;i>=0;i--){const p=this._pt[i];p.life-=dt;p.vel.y-=20*dt;p.mesh.position.addScaledVector(p.vel,dt);p.mesh.scale.setScalar(Math.max(.01,p.life*2));if(p.life<=0){this.scene.remove(p.mesh);this._pt.splice(i,1)}}})}
-    if(this.reduce)n=Math.ceil(n/3);for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshBasicMaterial({color}));m.position.copy(pos);this.scene.add(m);this._pt.push({mesh:m,life:.5,vel:new THREE.Vector3((Math.random()-.5)*8,Math.random()*7,(Math.random()-.5)*8)})}},
+    if(!this._pt){this._pt=[];this._ptPool=[];this._ptGeo=new THREE.BoxGeometry(.25,.25,.25);this._ptMats={};
+      this.onUpdate(dt=>{for(let i=this._pt.length-1;i>=0;i--){const p=this._pt[i];p.life-=dt;p.vel.y-=20*dt;p.mesh.position.addScaledVector(p.vel,dt);p.mesh.scale.setScalar(Math.max(.01,p.life*2));if(p.life<=0){p.mesh.visible=false;this._ptPool.push(p.mesh);this._pt.splice(i,1)}}})}
+    if(this.reduce)n=Math.ceil(n/3);
+    const mat=this._ptMats[color]||(this._ptMats[color]=new THREE.MeshBasicMaterial({color}));
+    for(let i=0;i<n;i++){let m=this._ptPool.pop();
+      if(!m){if(this._pt.length>=96){const old=this._pt.shift();m=old.mesh}else{m=new THREE.Mesh(this._ptGeo,mat);this.scene.add(m)}}
+      m.material=mat;m.visible=true;m.position.copy(pos);m.scale.setScalar(1);
+      this._pt.push({mesh:m,life:.5,vel:new THREE.Vector3((Math.random()-.5)*8,Math.random()*7,(Math.random()-.5)*8)})}},
   banner(t,sub){let b=this._bn;if(!b){b=this._bn=document.createElement('div');b.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000a;color:#fff;font:700 32px system-ui,Tahoma;direction:rtl;text-align:center;z-index:9';document.body.appendChild(b)}
     b.innerHTML='<div>'+t+'</div><div style="font-size:18px;font-weight:500">'+(sub||'')+'</div><button style="font:inherit;font-size:18px;background:#ff2d2d;color:#fff;border:0;border-radius:10px;padding:8px 22px;cursor:pointer" onclick="location.reload()">العب تاني</button>'},
   best(key,score){const k='arkin_best_'+key;let b=0;try{b=+localStorage.getItem(k)||0;if(score>b){b=score;localStorage.setItem(k,String(b))}}catch(e){b=Math.max(b,score)}return b},
@@ -1088,8 +1095,9 @@ Object.assign(ArkinEngine.prototype,{
       for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const px=8+c*((ww-16)/cols),py=14+r*((hh-24)/rows),w2=(ww-16)/cols-6,h2=(hh-24)/rows-7;if(r2()<litPct){x.fillStyle=r2()<.5?'#ffbf5e':'#ffd98a';x.fillRect(px,py,w2,h2)}}});
     return this._fc[k]={map,emi}},
   building(o={}){const w=o.w||8,h=o.h||14,d=o.d||8,base=o.color||'#3a4256',lit=o.lit??.4,seed=o.seed||((Math.random()*1e6)|0);
-    const f=this._facade(base,lit,seed);const side=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.emi,emissive:0xffffff,emissiveIntensity:o.glow??.9,roughness:.85,metalness:.05});
-    side.userData.o={color:0xffffff};const roof=new THREE.MeshStandardMaterial({color:0x15171d,roughness:.95});roof.userData.o={color:0x15171d,rough:.95,metal:0};
+    const f=this._facade(base,lit,seed);const mk=base+'_'+lit+'_'+seed+'_'+(o.glow??.9);this._bm=this._bm||{};
+    const side=this._bm[mk]||(this._bm[mk]=(()=>{const s=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.emi,emissive:0xffffff,emissiveIntensity:o.glow??.9,roughness:.85,metalness:.05});s.userData.o={color:0xffffff};return s})());
+    const roof=this._roofM||(this._roofM=(()=>{const r=new THREE.MeshStandardMaterial({color:0x15171d,roughness:.95});r.userData.o={color:0x15171d,rough:.95,metal:0};return r})());
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,roof,roof,side,side]);m.castShadow=true;m.receiveShadow=true;
     if(o.pos)m.position.set(o.pos[0],(o.pos[1]||0)+h/2,o.pos[2]!==undefined?o.pos[2]:o.pos[1]||0);if(o.pos&&o.pos.length===3)m.position.set(o.pos[0],o.pos[1]+h/2,o.pos[2]);
     this.scene.add(m);if(this._rec)this._rec.push(m);
@@ -1099,18 +1107,22 @@ Object.assign(ArkinEngine.prototype,{
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,.3,len),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));m.material.userData.o={color:0xffffff,rough:.95,metal:0};
     m.receiveShadow=true;const p=o.pos||[0,0,0];m.position.set(p[0],(p[1]||0)-.15+0.001,p[2]||0);if(o.rot)m.rotation.y=o.rot;this.scene.add(m);if(this._rec)this._rec.push(m);
     if(o.static!==false)this.statics.push({mesh:m,half:new THREE.Vector3(w/2,.15,len/2)});return m},
-  lamp(x,z,o={}){const g=new THREE.Group();const P=(geo,col,px,py,pz,em)=>this._part(g,geo,{color:col,rough:.7,metal:.3,emissive:em||0,glow:em?1.6:1},px,py,pz);
-    P(new THREE.CylinderGeometry(.09,.12,5,8),0x2a2d36,0,2.5,0);P(new THREE.BoxGeometry(.5,.18,.22),0x2a2d36,0,4.95,.25);P(new THREE.BoxGeometry(.34,.08,.16),0xffe2a8,0,4.88,.3,0xffd27a);
-    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:this._glowTex(),color:0xffca7a,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.set(7,2.2,1);gl.position.set(0,.4,0);g.add(gl);
+  lamp(x,z,o={}){const g=new THREE.Group();
+    if(!this._lampCache){const gm=(geo,col,em)=>{const m=this._gfx==='high'?new THREE.MeshStandardMaterial({color:col,roughness:.7,metalness:.3,emissive:em||0,emissiveIntensity:em?1.6:1}):new THREE.MeshLambertMaterial({color:col,emissive:em||0});m.userData.o={color:col,rough:.7,metal:.3,emissive:em||0,glow:em?1.6:1};return m};
+      this._lampCache={pole:new THREE.CylinderGeometry(.09,.12,5,8),arm:new THREE.BoxGeometry(.5,.18,.22),head:new THREE.BoxGeometry(.34,.08,.16),dark:gm(null,0x2a2d36),light:gm(null,0xffe2a8,0xffd27a),
+      spr:new THREE.SpriteMaterial({map:this._glowTex(),color:0xffca7a,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})}}
+    const C=this._lampCache,add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);g.add(m)};
+    add(C.pole,C.dark,0,2.5,0);add(C.arm,C.dark,0,4.95,.25);add(C.head,C.light,0,4.88,.3);
+    if(!this._mob){const gl=new THREE.Sprite(C.spr);gl.scale.set(7,2.2,1);gl.position.set(0,.4,0);g.add(gl)}
     g.position.set(x,0,z);this.scene.add(g);if(this._rec)this._rec.push(g);return g},
   _glowTex(){if(this._glt)return this._glt;const t=this._ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});return this._glt=t},
   neonSign(o={}){const txt=o.text||'أركين',col=o.color||'#ff2d78';const t=this._ctex(256,96,(x)=>{x.fillStyle='#07070c';x.fillRect(0,0,256,96);x.strokeStyle=col;x.lineWidth=5;x.strokeRect(5,5,246,86);x.fillStyle=col;x.font='700 44px system-ui,Tahoma';x.textAlign='center';x.textBaseline='middle';x.shadowColor=col;x.shadowBlur=18;x.fillText(txt,128,50)});
     const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1.5),new THREE.MeshBasicMaterial({map:t}));m.material.userData={o:{color:0xffffff}};const p=o.pos||[0,4,0];m.position.set(...p);if(o.rotY)m.rotation.y=o.rotY;this.scene.add(m);if(this._rec)this._rec.push(m);if(o.pulse!==false){const ph=Math.random()*7;this.onUpdate((dt,t)=>{const s=.78+.22*Math.abs(Math.sin(t*3.1+ph)*Math.sin(t*.7+ph*2));m.material.color.setScalar(Math.max(.55,s))})}return m},
   city(o={}){const n=o.blocks||3,bs=o.block||24,rw=o.roadW||9,lit=o.lit??.45;
-    const span=n*bs+(n+1)*rw;const gt=this._ctex(1024,1024,(x)=>{x.fillStyle='#101218';x.fillRect(0,0,1024,1024);const u=1024/span;
-      x.fillStyle='#17181d';for(let i=0;i<=n;i++){x.fillRect(0,i*(bs+rw)*u,1024,rw*u);x.fillRect(i*(bs+rw)*u,0,rw*u,1024)}
+    const span=n*bs+(n+1)*rw;const gs=this._mob?512:1024;const gt=this._ctex(gs,gs,(x)=>{x.fillStyle='#101218';x.fillRect(0,0,gs,gs);const u=gs/span;
+      x.fillStyle='#17181d';for(let i=0;i<=n;i++){x.fillRect(0,i*(bs+rw)*u,gs,rw*u);x.fillRect(i*(bs+rw)*u,0,rw*u,gs)}
       x.strokeStyle='#c8b04a';x.lineWidth=Math.max(2,rw*u*.06);x.setLineDash([rw*u*.35,rw*u*.3]);
-      for(let i=0;i<=n;i++){const c=(i*(bs+rw)+rw/2)*u;x.beginPath();x.moveTo(0,c);x.lineTo(1024,c);x.stroke();x.beginPath();x.moveTo(c,0);x.lineTo(c,1024);x.stroke()}x.setLineDash([])});
+      for(let i=0;i<=n;i++){const c=(i*(bs+rw)+rw/2)*u;x.beginPath();x.moveTo(0,c);x.lineTo(gs,c);x.stroke();x.beginPath();x.moveTo(c,0);x.lineTo(c,gs);x.stroke()}x.setLineDash([])});
     const gr=new THREE.Mesh(new THREE.BoxGeometry(span,1,span),new THREE.MeshStandardMaterial({map:gt,roughness:.95,metalness:0}));gr.material.userData.o={color:0xffffff,rough:.95,metal:0};
     gr.position.set(0,-.5,0);gr.receiveShadow=true;this.scene.add(gr);if(this._rec)this._rec.push(gr);this.statics.push({mesh:gr,half:new THREE.Vector3(span/2,.5,span/2)});
     const out=[];let sd=o.seed||7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -1118,7 +1130,7 @@ Object.assign(ArkinEngine.prototype,{
     for(let bx=0;bx<n;bx++)for(let bz=0;bz<n;bz++){const x0=-span/2+rw+bx*(bs+rw),z0=-span/2+rw+bz*(bs+rw);
       const cnt=1+((rnd()*2)|0);for(let k=0;k<cnt;k++){const w=6+rnd()*8,d=6+rnd()*8,h=(o.tall?18:9)+rnd()*(o.tall?26:12);
         const px=x0+bs/2+(rnd()-.5)*(bs-w-2)*.7,pz=z0+bs/2+(rnd()-.5)*(bs-d-2)*.7;
-        out.push(this.building({w,h,d,color:cols[(rnd()*cols.length)|0],lit,seed:(rnd()*1e6)|0,pos:[px,0,pz],glow:o.glow??.9}))}}
+        out.push(this.building({w,h,d,color:cols[(rnd()*cols.length)|0],lit,seed:1+((rnd()*3)|0),pos:[px,0,pz],glow:o.glow??.9}))}}
     if(o.lamps!==false)for(let i=0;i<=n;i++)for(let j=0;j<n;j++){const lx=-span/2+i*(bs+rw)+rw-0.9,lz=-span/2+rw/2+j*(bs+rw)+.8;if((j%2)===0)this.lamp(lx,lz)}
     return{buildings:out,span,ground:gr}},
   atmosphere(name){const H=this.scene.getObjectByProperty('isHemisphereLight',true);
