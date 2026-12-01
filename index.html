@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v4.6</span>
+  <span class="vtag">v4.7</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1051,7 +1051,7 @@ Object.assign(ArkinEngine.prototype,{
     const C=this.CANNON;if(!C)throw new Error('call await eng.physInit() first');
     const wd=m.userData.wedge,gp=m.geometry&&m.geometry.parameters,sz=(gp&&gp.width!==undefined)?new THREE.Vector3(gp.width*m.scale.x,gp.height*m.scale.y,gp.depth*m.scale.z):new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
     const t=o.shape||(m.geometry&&m.geometry.type==='SphereGeometry'?'sphere':'box');
-    let s;if(wd){const[L,H,W]=wd,V=[[-L/2,-H/2,-W/2],[L/2,-H/2,-W/2],[L/2,-H/2,W/2],[-L/2,-H/2,W/2],[-L/2,H/2,-W/2],[L/2,H/2,-W/2]].map(v=>new C.Vec3(...v));s=new C.ConvexPolyhedron({vertices:V,faces:[[0,3,2,1],[0,4,5,1],[0,4,3],[1,5,2],[4,3,2,5]]})}else s=t==='sphere'?new C.Sphere(o.r||sz.x/2):new C.Box(new C.Vec3(sz.x/2,sz.y/2,sz.z/2));
+    let s;if(wd){const[L,H,W]=wd,V=[[-L/2,-H/2,-W/2],[L/2,-H/2,-W/2],[L/2,-H/2,W/2],[-L/2,-H/2,W/2],[-L/2,H/2,-W/2],[L/2,H/2,-W/2]].map(v=>new C.Vec3(...v));s=new C.ConvexPolyhedron({vertices:V,faces:[[0,1,2,3],[0,4,5,1],[0,3,4],[1,5,2],[4,3,2,5]]})}else s=t==='sphere'?new C.Sphere(o.r||sz.x/2):new C.Box(new C.Vec3(sz.x/2,sz.y/2,sz.z/2));
     const b=new C.Body({mass:o.mass??1,shape:s,linearDamping:o.damp??.01,angularDamping:o.adamp??.05,sleepSpeedLimit:.15,sleepTimeLimit:.6});
     b.position.set(m.position.x,m.position.y,m.position.z);b.quaternion.set(m.quaternion.x,m.quaternion.y,m.quaternion.z,m.quaternion.w);
     this.world.addBody(b);m.userData.rb=b;if(b.mass>0)this.rbs.push(m);return b;
@@ -1059,7 +1059,7 @@ Object.assign(ArkinEngine.prototype,{
   ballSkin(m){if(window.MODELS&&MODELS.item&&m.geometry&&m.geometry.parameters&&m.geometry.parameters.radius){const r=m.geometry.parameters.radius;this.skinModel(m,MODELS.item,r*2,-r)}},
   modelBody(role,o={}){const sz=o.size||[1.2,1.2,1.2];const m=this.box({size:sz,color:o.color??0xffffff,pos:o.pos||[0,2,0],static:false});if(window.MODELS&&MODELS[role])this.skinModel(m,MODELS[role],sz[1],-sz[1]/2);this.rigid(m,{mass:o.mass??1});return m},
   wedge(o){const[L,H,W]=o.size||[2,1,1];const a=[-L/2,-H/2,-W/2],b=[L/2,-H/2,-W/2],c=[L/2,-H/2,W/2],d=[-L/2,-H/2,W/2],e=[-L/2,H/2,-W/2],f=[L/2,H/2,-W/2];
-    const tri=(x,y,z)=>[...x,...y,...z];const pos=[...tri(a,d,c),...tri(a,c,b),...tri(a,e,f),...tri(a,f,b),...tri(a,e,d),...tri(b,f,c),...tri(e,d,c),...tri(e,c,f)];
+    const tri=(x,y,z)=>[...x,...y,...z];const pos=[...tri(a,b,c),...tri(a,c,d),...tri(a,e,f),...tri(a,f,b),...tri(a,d,e),...tri(b,f,c),...tri(e,d,c),...tri(e,c,f)];
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=this._mesh(g,o);m.userData.wedge=[L,H,W];return m},
   launch(m,dir,speed){const b=m.userData.rb;b.wakeUp();b.velocity.set(dir.x*speed,dir.y*speed,dir.z*speed)},
   unrigid(m){const b=m.userData.rb;if(!b)return;this.world.removeBody(b);const i=this.rbs.indexOf(m);if(i>=0)this.rbs.splice(i,1);m.userData.rb=null}
