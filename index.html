@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v8.3</span>
+  <span class="vtag">v8.4</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -676,6 +676,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v8.4</b> — استيراد موديلات 3D بصيغ مجانية (GLB/glTF/OBJ) من لينك أو من مكتبة الموبايل مباشرة: ضبط حجم ونقطة ارتكاز تلقائي، تصادم من حدود الموديل، وحماية أداء بترفض الموديلات التقيلة على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.3</b> — مفصلات فيزيائية: hinge بموتور (عجلات، أبواب، بندول)، وصلة كروية للسلاسل والدمى، حبل بمسافة ثابتة، ولحام lock يخلي جسمين جسم واحد.</span></div>
         <div class="row"><span>•</span><span><b>v8.2</b> — فيزياء أقوى بأسلوب يونيتي: خامات فيزيائية (تلج، كاوتش، معدن، خشب، نطاط)، أحداث تصادم، مناطق استشعار trigger، طبقات تصادم، قوى ودفعات، أجسام kinematic، وحركة أنعم على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.1</b> — حزمة المدينة: مباني بشبابيك مضيئة، شوارع، أعمدة نور، لافتات نيون، أجواء (نهار/غروب/ليل)، وعربية وشخصية بتفاصيل أكتر. كلها متولدة بالكود، بلا أي ملفات خارجية.</span></div>
@@ -1248,6 +1249,53 @@ Object.assign(ArkinEngine.prototype,{
   motor(id,speed,maxForce){const j=this._joints&&this._joints.get(id);if(!j||!j.c.enableMotor)return;j.c.enableMotor();j.c.setMotorSpeed(speed);if(maxForce)j.c.setMotorMaxForce(maxForce)}
 });
 
+/* ===== Arkin Model Import (v8.4): free formats only - GLB/glTF and OBJ, from URL or the phone file picker ===== */
+Object.assign(ArkinEngine.prototype,{
+  async loadModel(src,o={}){
+    const name=typeof src==='string'?src:(src&&src.name)||'model.glb';
+    const ext=(o.format||name.split('?')[0].split('.').pop()||'').toLowerCase();
+    const url=typeof src==='string'?src:URL.createObjectURL(src);
+    try{
+      let root;
+      if(ext==='obj'){const{OBJLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js');root=await new OBJLoader().loadAsync(url)}
+      else if(ext==='glb'||ext==='gltf'){const{GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');root=(await new GLTFLoader().loadAsync(url)).scene}
+      else{this.toast('صيغة مش مدعومة ('+ext+') — المسموح: GLB أو glTF أو OBJ بس.');return null}
+      return this._prepModel(root,o);
+    }catch(e){
+      this.toast('تعذر تحميل الموديل: '+(e&&e.message?e.message.slice(0,90):'خطأ'));
+      return null;
+    }finally{if(typeof src!=='string')setTimeout(()=>URL.revokeObjectURL(url),8000)}
+  },
+  _prepModel(root,o){
+    let tris=0,meshes=0;
+    root.traverse(n=>{if(n.isMesh&&n.geometry){meshes++;const g=n.geometry;tris+=(g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0))/3;if(n.material&&n.material.isMeshStandardMaterial===false){/* leave as-is */}}});
+    tris=Math.round(tris);
+    const budget=o.maxTris||(this._mob?60000:150000);
+    if(tris>budget){this.toast('الموديل تقيل على الموبايل ('+tris+' مثلث، الحد '+budget+') — جرب موديل أخف.');return null}
+    const b1=new THREE.Box3().setFromObject(root);const s1=b1.getSize(new THREE.Vector3());
+    const maxDim=Math.max(s1.x,s1.y,s1.z)||1;
+    const sc=o.scale||(o.size?o.size/maxDim:1);
+    const wrap=new THREE.Group();wrap.add(root);root.scale.setScalar(sc);
+    const b2=new THREE.Box3().setFromObject(root);const c=b2.getCenter(new THREE.Vector3());
+    root.position.sub(new THREE.Vector3(c.x,(o.pivot==='center'?c.y:b2.min.y),c.z));
+    if(o.pos)wrap.position.set(o.pos[0],o.pos[1],o.pos[2]);
+    if(o.rotY)wrap.rotation.y=o.rotY;
+    this.scene.add(wrap);
+    wrap.userData.modelRoot=root;wrap.userData.tris=tris;wrap.userData.meshes=meshes;
+    if(o.body||o.mass){this.rigid(wrap,{mass:o.mass??1,material:o.material,freezeRot:o.freezeRot})}
+    if(o.static)this.rigid(wrap,{mass:0});
+    return wrap;
+  },
+  pickModel(o={}){ // opens the phone/desktop file picker, resolves with the loaded model group (or null)
+    return new Promise(res=>{
+      const inp=document.createElement('input');inp.type='file';inp.accept='.glb,.gltf,.obj';
+      inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return res(null);res(await this.loadModel(f,o))};
+      inp.oncancel=()=>res(null);
+      inp.click();
+    });
+  }
+});
+
 </script>
 <script>
 
@@ -1697,7 +1745,7 @@ async function runChain(sys,user,onLog){
  const err=new Error('كل النماذج فشلت');err.log=log;throw err;
 }
 const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
-const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Real rigid-body physics (cannon-es) is optional: `await eng.physInit({gravity:-22})` once at the top (module top-level await is allowed), then eng.rigid(mesh,{mass,shape:\'box\'|\'sphere\',r}) gives a mesh real physics (mass 0 = fixed ground), eng.launch(mesh,dirVector3,speed) sets velocity, eng.unrigid(mesh) removes it; physics meshes are moved by the solver, do not set their position each frame. Physics extras: rigid(m,{material:"ice"|"rubber"|"metal"|"wood"|"bouncy" or {friction,bounce}, trigger:true for sensor volumes, kinematic:true for velocity-driven movers, freezeRot:true, group and mask numbers for collision layers}); eng.onCollide(m,e=>{}) fires on contact (e.other mesh, e.impact speed); eng.onTrigger(m,(mesh,enter)=>{}) fires when a body enters or leaves a trigger mesh; eng.addImpulse(m,v), eng.addForce(m,v), eng.setVel(m,v), eng.getVel(m), eng.setSpin(m,v). Joints (each returns an id, eng.unjoint(id) removes): eng.hinge(mA,mB,{pivotA,pivotB,axisA,axisB,motor:{speed,maxForce},limits:{min,max}}) for wheels/doors/pendulums (mB may be an anchor point {x,y,z} instead of a mesh), eng.link(mA,mB,{pivotA,pivotB}) ball/socket for chains and ragdolls, eng.rope(mA,mB,distance), eng.lock(mA,mB) welds two bodies, eng.motor(id,speed,maxForce) drives a hinge. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Real rigid-body physics (cannon-es) is optional: `await eng.physInit({gravity:-22})` once at the top (module top-level await is allowed), then eng.rigid(mesh,{mass,shape:\'box\'|\'sphere\',r}) gives a mesh real physics (mass 0 = fixed ground), eng.launch(mesh,dirVector3,speed) sets velocity, eng.unrigid(mesh) removes it; physics meshes are moved by the solver, do not set their position each frame. Physics extras: rigid(m,{material:"ice"|"rubber"|"metal"|"wood"|"bouncy" or {friction,bounce}, trigger:true for sensor volumes, kinematic:true for velocity-driven movers, freezeRot:true, group and mask numbers for collision layers}); eng.onCollide(m,e=>{}) fires on contact (e.other mesh, e.impact speed); eng.onTrigger(m,(mesh,enter)=>{}) fires when a body enters or leaves a trigger mesh; eng.addImpulse(m,v), eng.addForce(m,v), eng.setVel(m,v), eng.getVel(m), eng.setSpin(m,v). Joints (each returns an id, eng.unjoint(id) removes): eng.hinge(mA,mB,{pivotA,pivotB,axisA,axisB,motor:{speed,maxForce},limits:{min,max}}) for wheels/doors/pendulums (mB may be an anchor point {x,y,z} instead of a mesh), eng.link(mA,mB,{pivotA,pivotB}) ball/socket for chains and ragdolls, eng.rope(mA,mB,distance), eng.lock(mA,mB) welds two bodies, eng.motor(id,speed,maxForce) drives a hinge. 3D models (free formats GLB/glTF/OBJ only): const m=await eng.loadModel(urlOrFile,{size,pos:[x,y,z],scale,pivot:"bottom"|"center",body:true,mass,material,static:true}) normalizes scale and pivot, adds a box collision body from the model bounds when body/static, and auto-rejects models heavier than the phone triangle budget with an on-screen note; const m=await eng.pickModel({...}) opens the device file picker and loads the chosen model. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
 const SYS_EDIT='You are EDITING existing code. Return the FULL updated code (not a diff), keep everything that already works, and change only what the user asks for.';
 function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
 
