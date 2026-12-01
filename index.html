@@ -183,7 +183,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
 /* ===== studio ===== */
 .studio{display:grid;grid-template-columns:390px minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:1020px){.studio{grid-template-columns:1fr}}
+@media(max-width:1020px){.studio{grid-template-columns:1fr}.pv{order:-1}}
 .panel{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:16px;display:grid;gap:14px}
 .panel h3{display:flex;align-items:center;gap:8px}
 .panel h3 .num{
@@ -304,6 +304,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
   .vtag{display:none}
   .nav{display:none}
   .chipstat{font-size:11px;padding:5px 9px}
+  #palBtn{display:none}
   body{padding-bottom:70px}
   #bottomNav{
     display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;gap:4px;
@@ -1391,6 +1392,7 @@ function show(w,html,o){
  store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
  try{localStorage.setItem('arkin2_last',JSON.stringify({w,type,src:cur.src,kind:cur.kind,ai:cur.ai}))}catch(e){}
  if(location.hash!=='#studio')go('studio');
+ if(window.innerWidth<=1020){const pv=document.querySelector('.pv');if(pv)setTimeout(()=>pv.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 }
 
 /* ---------- generation ---------- */
@@ -1822,4 +1824,4 @@ addEventListener('keydown',e=>{
 
 </script>
 </body>
-  </html>
+                         </html>
