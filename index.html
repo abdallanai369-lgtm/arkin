@@ -1381,25 +1381,28 @@ ramp(0,18,Math.PI/2*0+Math.PI/2*0,[10,3,7]);ramp(-22,34,Math.PI,[10,3,7]);ramp(2
 for(let i=0;i<14;i++){const b=eng.box({size:[1.4,1.4,1.4],color:col(.7,.5),pos:[(rnd()-.5)*40,.7+((i%3)*1.4),55+(rnd()-.5)*10],static:false});eng.rigid(b,{mass:.8})}
 for(let i=0;i<10;i++){const a=eng.box({size:[2,1,2],color:col(.85,.3),pos:[(rnd()-.5)*90,.5,(rnd()-.5)*90],static:true});eng.rigid(a,{mass:0})}
 const chassis=eng.box({size:[1.8,.6,3.6],color:col(.95,.55),pos:[0,2,0],static:false});const cab=eng.box({size:[1.4,.5,1.6],color:0x222233,pos:[0,.5,-.2],static:false});chassis.add(cab);cab.position.set(0,.5,-.2);
-const cb=eng.rigid(chassis,{mass:150,damp:.05,adamp:.3});
-const veh=new C.RaycastVehicle({chassisBody:cb});
-const wo={radius:.45,directionLocal:new C.Vec3(0,-1,0),suspensionStiffness:35,suspensionRestLength:.45,frictionSlip:6,dampingRelaxation:2.4,dampingCompression:4.4,maxSuspensionForce:1e5,rollInfluence:.02,axleLocal:new C.Vec3(-1,0,0),chassisConnectionPointLocal:new C.Vec3(1,0,1),maxSuspensionTravel:.35,customSlidingRotationalSpeed:-30,useCustomSlidingRotationalSpeed:true};
-[[-.95,-.1,1.2],[.95,-.1,1.2],[-.95,-.1,-1.2],[.95,-.1,-1.2]].forEach(p=>{wo.chassisConnectionPointLocal=new C.Vec3(...p);veh.addWheel(wo)});
-veh.addToWorld(eng.world);
-const wm=[0,1,2,3].map(()=>{const g=new THREE.CylinderGeometry(.45,.45,.4,20);g.rotateZ(Math.PI/2);const m=eng._mesh(g,{color:0x111111,rough:.9});return m});
+const cb=eng.rigid(chassis,{mass:150,damp:.02,adamp:.6});cb.allowSleep=false;cb.collisionFilterGroup=2;
+const wm=[],WP=[[-.95,-.15,1.2],[.95,-.15,1.2],[-.95,-.15,-1.2],[.95,-.15,-1.2]];
+for(const p of WP){const g=new THREE.CylinderGeometry(.45,.45,.4,20);g.rotateZ(Math.PI/2);const m=eng._mesh(g,{color:0x111111,rough:.9});eng.scene.remove(m);chassis.add(m);m.position.set(...p);m.rotation.order='YXZ';wm.push(m)}
+const rayRes=new C.RaycastResult();let spin=0;
 const coins=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=22+(i%2)*14;const c=eng.pickup('coin',[Math.sin(a)*r,1.4,Math.cos(a)*r+ (i%2?10:0)]);coins.push(c)}
 let got=0,tl=70,over=false,flipT=0;
 const reset=()=>{cb.position.set(cb.position.x,2.5,cb.position.z);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)};
 addEventListener('keydown',e=>{if(e.code==='KeyR')reset()});
 const camP=new THREE.Vector3(0,6,-12);
-eng.onUpdate((dt,t)=>{if(over)return;const a=eng.axis();const sp=cb.velocity.length();
-const fwd=-a.y;veh.applyEngineForce(fwd*1400*(CFG.difficulty==='easy'?1.3:1),2);veh.applyEngineForce(fwd*1400*(CFG.difficulty==='easy'?1.3:1),3);
-const st=-a.x*(.55-Math.min(.3,sp*.012));veh.setSteeringValue(st,0);veh.setSteeringValue(st,1);
-const br=eng.jump()?60:0;for(let i=0;i<4;i++)veh.setBrake(br,i);
-for(let i=0;i<4;i++){veh.updateWheelTransform(i);const tr=veh.wheelInfos[i].worldTransform;wm[i].position.set(tr.position.x,tr.position.y,tr.position.z);wm[i].quaternion.set(tr.quaternion.x,tr.quaternion.y,tr.quaternion.z,tr.quaternion.w)}
-const q=chassis.quaternion,up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
+eng.onUpdate((dt,t)=>{if(over)return;const a=eng.axis();const sp=cb.velocity.length();const q=chassis.quaternion;
+const f=new THREE.Vector3(0,0,1).applyQuaternion(q),rt=new THREE.Vector3(1,0,0).applyQuaternion(q);
+const from=new C.Vec3(cb.position.x,cb.position.y,cb.position.z),to=new C.Vec3(cb.position.x,cb.position.y-1.25,cb.position.z);
+rayRes.reset();const grounded=eng.world.raycastClosest(from,to,{collisionFilterMask:1,skipBackfaces:true},rayRes);
+const v=cb.velocity,fv=v.x*f.x+v.y*f.y+v.z*f.z,rv=v.x*rt.x+v.y*rt.y+v.z*rt.z;
+if(grounded){const thr=-a.y,MAX=(CFG.difficulty==='easy'?30:26);if(thr>0&&fv<MAX)v.vadd(new C.Vec3(f.x*thr*26*dt,0,f.z*thr*26*dt),v);else if(thr<0&&fv>-12)v.vadd(new C.Vec3(f.x*thr*20*dt,0,f.z*thr*20*dt),v);
+ const k=Math.min(1,9*dt);v.x-=rt.x*rv*k;v.z-=rt.z*rv*k;v.y-=rt.y*rv*k;const drag=1-.35*dt;v.x*=drag;v.z*=drag;
+ if(eng.jump()){const b=1-Math.min(1,4*dt);v.x*=b;v.z*=b}
+ cb.angularVelocity.y=-a.x*1.9*Math.max(-1,Math.min(1,fv/5))}
+spin+=fv*dt/.45;for(let i=0;i<4;i++){wm[i].rotation.x=spin;wm[i].rotation.y=i<2?-a.x*.45:0}
+const up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
 if(cb.position.y<-10)reset();
-const f=new THREE.Vector3(0,0,1).applyQuaternion(q);f.y=0;f.normalize();const want=new THREE.Vector3(chassis.position.x-f.x*11,chassis.position.y+5.5,chassis.position.z-f.z*11);camP.lerp(want,1-Math.exp(-3*dt));eng.camera.position.copy(camP);eng.camera.lookAt(chassis.position.x,chassis.position.y+1,chassis.position.z);
+const ff=f.clone();ff.y=0;ff.normalize();const want=new THREE.Vector3(chassis.position.x-ff.x*11,chassis.position.y+5.5,chassis.position.z-ff.z*11);camP.lerp(want,1-Math.exp(-3*dt));eng.camera.position.copy(camP);eng.camera.lookAt(chassis.position.x,chassis.position.y+1,chassis.position.z);
 for(const c of coins){if(!c.visible)continue;c.rotation.z+=dt*3;if(c.position.distanceTo(chassis.position)<2.4){c.visible=false;got++;eng.sfx('coin');eng.burst(c.position,0xffd24d,10)}}
 tl-=dt;if(got>=coins.length){over=true;eng.sfx('win');eng.banner('🏁 جمعت كل العملات!','باقي '+Math.ceil(tl)+' ثانية · أفضل '+eng.best('car_'+WORD,Math.round(tl*10)))}
 else if(tl<=0){over=true;eng.sfx('lose');eng.banner('⏱ خلص الوقت','جمعت '+got+' من '+coins.length)}
@@ -2043,4 +2046,4 @@ const w=document.getElementById('w');if(w&&!w.value.trim())w.value=T[i][0];const
 })();
 </script>
 </body>
-  </html>
+</html>
