@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v8.8</span>
+  <span class="vtag">v8.9</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -680,6 +680,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
         <div class="row"><span>•</span><span><b>v8.6</b> — قواعد المحرر والتصدير: فحص صياغة حقيقي قبل المعاينة، إصلاح تلقائي حتى 3 محاولات، زرار ⬇ بيحمّل اللعبة ملف HTML واحد من شريط المعاينة، وطبقة خطأ ظاهرة جوه اللعبة نفسها بدل شاشة سودا.</span></div>
         <div class="row"><span>•</span><span><b>v8.7</b> — شكل أفخم: إضاءة حافة سينمائية، انعكاسات بيئة على المعادن والزجاج، مادة زجاج جديدة، نيون بنبض حي، ودرجات ألوان وفينيت بـ eng.look.</span></div>
         <div class="row"><span>•</span><span><b>v8.8</b> — كاميرا أذكى: بتتجنب الحيطان والمباني لوحدها، نظرة استباقية مع حركة اللاعب، تتبع ناعم للقفز، واندفاع بيوسّع زاوية الرؤية. هزة عند الهبوط القوي.</span></div>
+        <div class="row"><span>•</span><span><b>v8.9</b> — خوارزميات استعلام للألعاب: eng.ray للتصويب والرصاص، hasLine لخط الرؤية، pickAt وonTap للمس والتفاعل، nearest وinRange لأقرب هدف والمدى.</span></div>
         <div class="row"><span>•</span><span><b>v8.5</b> — منطق ألعاب كامل: نقاط ومحاولات، عدّاد وقت، أحداث، نظام مراحل بيمسح اللي فات تلقائي، فوز وخسارة بشاشة نهاية، حفظ تقدم على الجهاز، وتصدير اللعبة ملف HTML واحد شغال.</span></div>
         <div class="row"><span>•</span><span><b>v8.4</b> — استيراد موديلات 3D بصيغ مجانية (GLB/glTF/OBJ) من لينك أو من مكتبة الموبايل مباشرة: ضبط حجم ونقطة ارتكاز تلقائي، تصادم من حدود الموديل، وحماية أداء بترفض الموديلات التقيلة على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.3</b> — مفصلات فيزيائية: hinge بموتور (عجلات، أبواب، بندول)، وصلة كروية للسلاسل والدمى، حبل بمسافة ثابتة، ولحام lock يخلي جسمين جسم واحد.</span></div>
@@ -1131,6 +1132,16 @@ Object.assign(ArkinEngine.prototype,{
   env(on=true){if(on&&this._gfx==='high'){if(!this._envTex){const cv=document.createElement('canvas');cv.width=4;cv.height=128;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#33507a');g.addColorStop(.55,'#141b2a');g.addColorStop(1,'#05060a');x.fillStyle=g;x.fillRect(0,0,4,128);const t=new THREE.CanvasTexture(cv);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const p=new THREE.PMREMGenerator(this.renderer);this._envTex=p.fromEquirectangular(t).texture;t.dispose();p.dispose()}this.scene.environment=this._envTex}else this.scene.environment=null;return this._envTex},
   look(o={}){if(o.exposure!=null)this.renderer.toneMappingExposure=o.exposure;if(o.fog){const f=this.scene.fog||(this.scene.fog=new THREE.Fog(o.fog.color??0x0a0a14,o.fog.near??40,o.fog.far??140));if(o.fog.color!=null)f.color.set(o.fog.color);if(o.fog.near!=null)f.near=o.fog.near;if(o.fog.far!=null)f.far=o.fog.far}if(o.rim)this.rim(o.rim.color,o.rim.intensity);if(o.env!=null)this.env(o.env);if(o.vignette!=null)this._vignette(o.vignette);return this},
   _vignette(on){const id='arkvig';let d=document.getElementById(id);if(on&&!d){d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,10,.45) 100%)';(this.renderer.domElement.parentElement||document.body).appendChild(d)}else if(d)d.style.display=on?'block':'none'}
+});
+/* ===== Arkin Query (v8.9): raycast + spatial queries for game code (shooting, line-of-sight, interaction) ===== */
+Object.assign(ArkinEngine.prototype,{
+  _rayTargets(exclude){const ms=[];for(const s of this.statics){if(s.mesh&&s.mesh.isMesh&&s.mesh!==exclude)ms.push(s.mesh)}for(const b of this.bodies){if(b&&b.isMesh&&b!==exclude)ms.push(b)}return ms},
+  ray(from,dir,o={}){const rc=this._qRc||(this._qRc=new THREE.Raycaster());const f=from.isVector3?from:new THREE.Vector3(...from);const d=(dir.isVector3?dir.clone():new THREE.Vector3(...dir)).normalize();rc.set(f,d);rc.far=o.far||200;const hits=rc.intersectObjects(this._rayTargets(o.exclude),false);if(!hits.length)return null;const h=hits[0];return{mesh:h.object,point:h.point,distance:h.distance,normal:h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):null}},
+  hasLine(from,to,o={}){const f=from.isVector3?from.clone():new THREE.Vector3(...from);const t=to.isVector3?to.clone():new THREE.Vector3(...to);const d=t.clone().sub(f);const dist=d.length();if(dist<1e-4)return true;return !this.ray(f,d,{far:Math.max(.1,dist-.05),exclude:o.exclude})},
+  nearest(pos,list,o={}){const p=pos.isVector3?pos:new THREE.Vector3(...pos);let best=null,bd=o.maxDist!=null?o.maxDist:1e9;for(const m of (list||this.bodies)){if(!m||!m.position||m===o.exclude)continue;const d=m.position.distanceTo(p);if(d<bd){bd=d;best=m}}return best?{mesh:best,distance:bd}:null},
+  inRange(pos,radius,list){const p=pos.isVector3?pos:new THREE.Vector3(...pos);const out=[];for(const m of (list||this.bodies)){if(m&&m.position&&m.position.distanceTo(p)<=radius)out.push(m)}return out},
+  pickAt(cx,cy,o={}){const ndc=new THREE.Vector2((cx/innerWidth)*2-1,-(cy/innerHeight)*2+1);const rc=this._qRc2||(this._qRc2=new THREE.Raycaster());rc.setFromCamera(ndc,this.camera);rc.far=o.far||300;const hits=rc.intersectObjects(this._rayTargets(o.exclude),false);if(!hits.length)return null;const h=hits[0];return{mesh:h.object,point:h.point,distance:h.distance}},
+  onTap(cb){const h=e=>{const t=e.changedTouches?e.changedTouches[0]:e;cb(this.pickAt(t.clientX,t.clientY),{x:t.clientX,y:t.clientY})};this.renderer.domElement.addEventListener('pointerdown',h);return()=>this.renderer.domElement.removeEventListener('pointerdown',h)}
 });
 /* ===== Arkin Physics (v8.2): real rigid-body physics via cannon-es (CDN). Unity-style: named materials, collision events, trigger zones, layers, forces, kinematic bodies, interpolated sync ===== */
 Object.assign(ArkinEngine.prototype,{
