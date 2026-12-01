@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v8.4</span>
+  <span class="vtag">v8.5</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -676,6 +676,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="card">
       <h3 style="margin-bottom:8px">ℹ️ عن أركين</h3>
       <div class="honest">
+        <div class="row"><span>•</span><span><b>v8.5</b> — منطق ألعاب كامل: نقاط ومحاولات، عدّاد وقت، أحداث، نظام مراحل بيمسح اللي فات تلقائي، فوز وخسارة بشاشة نهاية، حفظ تقدم على الجهاز، وتصدير اللعبة ملف HTML واحد شغال.</span></div>
         <div class="row"><span>•</span><span><b>v8.4</b> — استيراد موديلات 3D بصيغ مجانية (GLB/glTF/OBJ) من لينك أو من مكتبة الموبايل مباشرة: ضبط حجم ونقطة ارتكاز تلقائي، تصادم من حدود الموديل، وحماية أداء بترفض الموديلات التقيلة على الموبايل.</span></div>
         <div class="row"><span>•</span><span><b>v8.3</b> — مفصلات فيزيائية: hinge بموتور (عجلات، أبواب، بندول)، وصلة كروية للسلاسل والدمى، حبل بمسافة ثابتة، ولحام lock يخلي جسمين جسم واحد.</span></div>
         <div class="row"><span>•</span><span><b>v8.2</b> — فيزياء أقوى بأسلوب يونيتي: خامات فيزيائية (تلج، كاوتش، معدن، خشب، نطاط)، أحداث تصادم، مناطق استشعار trigger، طبقات تصادم، قوى ودفعات، أجسام kinematic، وحركة أنعم على الموبايل.</span></div>
@@ -1296,6 +1297,71 @@ Object.assign(ArkinEngine.prototype,{
   }
 });
 
+/* ===== Arkin Game Logic (v8.5): events, score/lives/timer, levels, win/lose, save, export ===== */
+Object.assign(ArkinEngine.prototype,{
+  // event bus: eng.on('coin',cb) / eng.emit('coin',{at:pos})
+  on(name,cb){(this._ev=this._ev||{});(this._ev[name]=this._ev[name]||[]).push(cb);return this},
+  emit(name,data){((this._ev&&this._ev[name])||[]).slice().forEach(f=>{try{f(data)}catch(e){console.error('[arkin event '+name+']',e)}});return this},
+  // score & lives
+  score(n){this._score=(this._score||0)+(n===undefined?1:n);this.emit('score',this._score);return this._score},
+  lives(n){if(n!==undefined){this._lives=n;this.emit('lives',n)}return this._lives===undefined?3:this._lives},
+  hurt(n){const L=this.lives()-((n===undefined)?1:n);this.lives(L);if(L<=0)this.emit('dead');return L},
+  // run fn every sec seconds: const stop=eng.every(2,()=>spawn())
+  every(sec,fn){let acc=0,live=true;this.onUpdate(dt=>{if(!live)return;acc+=dt;if(acc>=sec){acc=0;fn()}});return()=>{live=false}},
+  // countdown timer with on-screen corner display: eng.countdown(60,{label:'الوقت',onDone:()=>eng.lose()})
+  countdown(sec,o={}){
+    let left=sec,live=true;
+    let el=this._cdEl;if(!el){el=this._cdEl=document.createElement('div');el.style.cssText='position:fixed;top:10px;left:10px;background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:6px 12px;font:700 14px system-ui,Tahoma;direction:rtl;z-index:8;pointer-events:none';document.body.appendChild(el)}
+    const draw=()=>{el.textContent=(o.label?o.label+': ':'')+Math.max(0,Math.ceil(left))};
+    draw();
+    this.onUpdate(dt=>{if(!live)return;left-=dt;if(left<=0){left=0;live=false;draw();el.style.display='none';o.onDone&&o.onDone()}else draw()});
+    return{cancel:()=>{live=false;el.style.display='none'},add:s=>{left+=s}};
+  },
+  // levels: eng.levels({1:e=>{...},2:e=>{...}}) after global setup, then eng.playLevel(1); eng.nextLevel()
+  levels(map){this._levels=map;return this},
+  _clearLevel(){
+    if(!this._snap)return;
+    for(const ch of [...this.scene.children]){
+      if(this._snap.has(ch))continue;
+      if(ch.userData&&ch.userData.rb&&this.world)this.unrigid(ch);
+      this.scene.remove(ch);
+    }
+    if(this._joints)for(const id of [...this._joints.keys()])this.unjoint(id);
+  },
+  playLevel(n){
+    if(!this._levels||!this._levels[n])return false;
+    if(!this._snap)this._snap=new Set(this.scene.children);
+    this._clearLevel();
+    this._levelN=n;
+    this._levels[n](this);
+    this.emit('level',n);
+    return true;
+  },
+  nextLevel(){const n=(this._levelN||0)+1;if(this._levels&&this._levels[n])return this.playLevel(n);this.win('خلصت كل المراحل! 🏆');return false},
+  restartLevel(){return this.playLevel(this._levelN||1)},
+  // win / lose with end screen + sound (banner has a replay button)
+  win(sub){this.sfx('win');this.banner('كسبت! 🏆',sub||'');this.emit('win');return this},
+  lose(sub){this.sfx('lose');this.banner('خسرت 😢',sub||'');this.emit('lose');return this},
+  // persistent save (per key, on device)
+  saveState(key,obj){try{localStorage.setItem('arkin_save_'+key,JSON.stringify(obj));return true}catch(e){return false}},
+  loadState(key){try{const s=localStorage.getItem('arkin_save_'+key);return s?JSON.parse(s):null}catch(e){return null}},
+  clearState(key){try{localStorage.removeItem('arkin_save_'+key)}catch(e){}},
+  // export the running game as one standalone HTML file (engine + game code, no canvases)
+  _exportHtml(){
+    const doc=document.documentElement.cloneNode(true);
+    doc.querySelectorAll('body > *:not(script)').forEach(n=>n.remove());
+    return '<!doctype html>'+doc.outerHTML;
+  },
+  exportGame(title){
+    const html=this._exportHtml();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+    a.download=((title||'arkin-game')+'').replace(/[\\/:*?"<>|]/g,'_')+'.html';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+});
+
 </script>
 <script>
 
@@ -1745,7 +1811,7 @@ async function runChain(sys,user,onLog){
  const err=new Error('كل النماذج فشلت');err.log=log;throw err;
 }
 const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
-const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Real rigid-body physics (cannon-es) is optional: `await eng.physInit({gravity:-22})` once at the top (module top-level await is allowed), then eng.rigid(mesh,{mass,shape:\'box\'|\'sphere\',r}) gives a mesh real physics (mass 0 = fixed ground), eng.launch(mesh,dirVector3,speed) sets velocity, eng.unrigid(mesh) removes it; physics meshes are moved by the solver, do not set their position each frame. Physics extras: rigid(m,{material:"ice"|"rubber"|"metal"|"wood"|"bouncy" or {friction,bounce}, trigger:true for sensor volumes, kinematic:true for velocity-driven movers, freezeRot:true, group and mask numbers for collision layers}); eng.onCollide(m,e=>{}) fires on contact (e.other mesh, e.impact speed); eng.onTrigger(m,(mesh,enter)=>{}) fires when a body enters or leaves a trigger mesh; eng.addImpulse(m,v), eng.addForce(m,v), eng.setVel(m,v), eng.getVel(m), eng.setSpin(m,v). Joints (each returns an id, eng.unjoint(id) removes): eng.hinge(mA,mB,{pivotA,pivotB,axisA,axisB,motor:{speed,maxForce},limits:{min,max}}) for wheels/doors/pendulums (mB may be an anchor point {x,y,z} instead of a mesh), eng.link(mA,mB,{pivotA,pivotB}) ball/socket for chains and ragdolls, eng.rope(mA,mB,distance), eng.lock(mA,mB) welds two bodies, eng.motor(id,speed,maxForce) drives a hinge. 3D models (free formats GLB/glTF/OBJ only): const m=await eng.loadModel(urlOrFile,{size,pos:[x,y,z],scale,pivot:"bottom"|"center",body:true,mass,material,static:true}) normalizes scale and pivot, adds a box collision body from the model bounds when body/static, and auto-rejects models heavier than the phone triangle budget with an on-screen note; const m=await eng.pickModel({...}) opens the device file picker and loads the chosen model. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Real rigid-body physics (cannon-es) is optional: `await eng.physInit({gravity:-22})` once at the top (module top-level await is allowed), then eng.rigid(mesh,{mass,shape:\'box\'|\'sphere\',r}) gives a mesh real physics (mass 0 = fixed ground), eng.launch(mesh,dirVector3,speed) sets velocity, eng.unrigid(mesh) removes it; physics meshes are moved by the solver, do not set their position each frame. Physics extras: rigid(m,{material:"ice"|"rubber"|"metal"|"wood"|"bouncy" or {friction,bounce}, trigger:true for sensor volumes, kinematic:true for velocity-driven movers, freezeRot:true, group and mask numbers for collision layers}); eng.onCollide(m,e=>{}) fires on contact (e.other mesh, e.impact speed); eng.onTrigger(m,(mesh,enter)=>{}) fires when a body enters or leaves a trigger mesh; eng.addImpulse(m,v), eng.addForce(m,v), eng.setVel(m,v), eng.getVel(m), eng.setSpin(m,v). Joints (each returns an id, eng.unjoint(id) removes): eng.hinge(mA,mB,{pivotA,pivotB,axisA,axisB,motor:{speed,maxForce},limits:{min,max}}) for wheels/doors/pendulums (mB may be an anchor point {x,y,z} instead of a mesh), eng.link(mA,mB,{pivotA,pivotB}) ball/socket for chains and ragdolls, eng.rope(mA,mB,distance), eng.lock(mA,mB) welds two bodies, eng.motor(id,speed,maxForce) drives a hinge. 3D models (free formats GLB/glTF/OBJ only): const m=await eng.loadModel(urlOrFile,{size,pos:[x,y,z],scale,pivot:"bottom"|"center",body:true,mass,material,static:true}) normalizes scale and pivot, adds a box collision body from the model bounds when body/static, and auto-rejects models heavier than the phone triangle budget with an on-screen note; const m=await eng.pickModel({...}) opens the device file picker and loads the chosen model. Game logic: eng.on(name,cb)/eng.emit(name,data) event bus; eng.score(n) adds to the score (returns it), eng.lives(n) sets/gets lives, eng.hurt() removes one and fires eng.on('dead') at zero; eng.every(sec,fn) repeats fn; eng.countdown(sec,{label,onDone}) shows a corner timer; levels: eng.levels({1:e=>{...build level 1...},2:e=>{...}}) then eng.playLevel(1) - playLevel clears the previous level's objects, joints and bodies automatically, eng.nextLevel() advances and wins the game after the last one, eng.restartLevel() rebuilds; eng.win(subtitle) and eng.lose(subtitle) show the end screen with replay; eng.saveState(key,obj)/eng.loadState(key) persist progress on the device; eng.exportGame(title) downloads the running game as one standalone HTML file. Use these to make every game complete: goal, score or win/lose, and at least 2 levels when it fits. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
 const SYS_EDIT='You are EDITING existing code. Return the FULL updated code (not a diff), keep everything that already works, and change only what the user asks for.';
 function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
 
