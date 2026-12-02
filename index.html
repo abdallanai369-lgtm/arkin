@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.12</span>
+  <span class="vtag">v9.13</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1074,6 +1074,10 @@ Object.assign(ArkinEngine.prototype,{
     if(p.grounded&&!s.wasG&&s.vy<-9){this.burst(p.position,0xcccccc,6);p.scale.set(1.25,.75,1.25);this.shake(Math.min(.45,-s.vy*.018))}
     s.wasG=p.grounded;s.vy=p.vel.y;
     const k2=1-Math.exp(-12*dt);p.scale.x+=(1-p.scale.x)*k2;p.scale.y+=(1-p.scale.y)*k2;p.scale.z+=(1-p.scale.z)*k2;
+    const spd=Math.hypot(p.vel.x,p.vel.z),fb=this._fov0||(this._fov0=this.camera.fov);
+    const ft=this.reduce?fb:fb+Math.min(6,spd*.18)+(s.dashT>0?7:0);
+    const nf=this.camera.fov+(ft-this.camera.fov)*Math.min(1,dt*8);
+    if(Math.abs(nf-this.camera.fov)>.01){this.camera.fov=nf;this.camera.updateProjectionMatrix()}
     return{jumped,dbl,dashing:s.dashT>0,coy:s.coy}},
   /* ===== GLB import ===== */
   async loadGLB(src,o={}){
