@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.15.1</span>
+  <span class="vtag">v9.15.2</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1882,7 +1882,7 @@ eng.hud('<b>'+WORD+'</b> · 🧱 '+blocks.length+' · '+(playing?'▶ وضع ا�
 eng.start();
 `;
 const T10=`await eng.physInit({gravity:-20,friction:0});const C=eng.CANNON;
-eng.camera.position.set(0,6,-12);if(!(window.CFG&&CFG.theme)&&eng.atmosphere)eng.atmosphere('night');else eng.sky(col(.5,.1).getHex(),col(.6,.4).getHex());
+eng.camera.position.set(0,6,-12);if(!(window.CFG&&CFG.theme)&&eng.atmosphere){eng.atmosphere('night');if(eng.scene.fog){eng.scene.fog.near=70;eng.scene.fog.far=260}}else eng.sky(col(.5,.1).getHex(),col(.6,.4).getHex());
 const CT=eng.city({blocks:4,block:26,roadW:11,hole:58,tall:true,lit:.6,glow:1.1,seed:H+3});
 for(const bd of CT.buildings){bd.castShadow=false;eng.rigid(bd,{mass:0,friction:.6})}
 const gr=eng.box({size:[CT.span,1,CT.span],color:0x14161c,pos:[0,-.5,0],static:true});gr.visible=false;eng.rigid(gr,{mass:0,friction:0});
