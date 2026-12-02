@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.20</span>
+  <span class="vtag">v9.20.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1925,7 +1925,7 @@ if(bad){for(const it of d.items)it.m.position.copy(it.from);eng.toast('المك�
 else{hist.push({k:'move',items:d.items.map(it=>({m:it.m,from:it.from}))});if(hist.length>100)hist.shift();save();eng.sfx('coin')}});
 const bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:8px;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:7;direction:rtl';document.body.appendChild(bar);
 function btn(t,f){const b=document.createElement('button');b.textContent=t;b.style.cssText='background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:8px 12px;font:600 14px system-ui,Tahoma;cursor:pointer';b.onclick=ev=>{ev.stopPropagation();f(b)};bar.appendChild(b);return b}
-const bBuild=btn('🧱 بناء',()=>{mode='build';ui()}),bDel=btn('🗑 مسح',()=>{mode='del';ui()}),bCol=btn('🎨 لون',()=>{ci=(ci+1)%5;mode='build';ui()}),bSh=btn('📦 '+SHN[0],()=>{ti=(ti+1)%(hasM?10:9);mode='build';ui()});
+const bBuild=btn('🧱 بناء',()=>{mode='build';ui()}),bDel=btn('🗑 مسح',()=>{mode='del';ui()}),bCol=btn('🎨 لون',()=>{ci=(ci+1)%5;mode='build';ui()}),bSh=btn('📦 '+SHN[0],()=>{ti=(ti+1)%10;if(ti===4&&!hasM)ti=5;mode='build';ui()});
 const bMove=btn('🔀 نقل',()=>{mode=mode==='move'?'build':'move';ui()});const bMulti=btn('☑ متعدد',()=>{multi=!multi;if(multi)mode='move';ui()});
 btn('↻ لف',()=>{ri=(ri+1)&3;eng.toast('اتجاه القطعة: '+ri*90+'°')});btn('↩ تراجع',undo);btn('⟲',()=>{camA-=.35;cam()});btn('⟳',()=>{camA+=.35;cam()});
 const bPlay=btn('▶ جرّب',toggle);
