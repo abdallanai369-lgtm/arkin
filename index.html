@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.21</span>
+  <span class="vtag">v9.21.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1961,17 +1961,17 @@ const chassis=eng.box({size:[1.8,.6,3.6],color:col(.95,.55),pos:[0,2,0],static:f
 const cb=eng.rigid(chassis,{mass:150,damp:.02,adamp:.6});cb.allowSleep=false;cb.collisionFilterGroup=2;cb.shapes[0].collisionResponse=true;cb.shapeOffsets[0].set(0,-.35,0);
 const wm=[],WP=[[-.95,-.2,1.2],[.95,-.2,1.2],[-.95,-.2,-1.2],[.95,-.2,-1.2]];
 for(const p of WP){const g=new THREE.CylinderGeometry(.45,.45,.4,20);g.rotateZ(Math.PI/2);const m=eng._mesh(g,{color:0x111111,rough:.9});eng.scene.remove(m);chassis.add(m);m.position.set(...p);m.rotation.order='YXZ';wm.push(m)}
-const tlM=new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff1a1a,emissiveIntensity:1.2});
+const tlM=new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff1a1a,emissiveIntensity:1.2});tlM.userData.o={color:0x550000,emissive:0xff1a1a,glow:1.2,rough:.4};const tls=[];
 const hlM=new THREE.MeshBasicMaterial({color:0xfff6da});
 const bmM=new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-for(const sx of[-.6,.6]){const hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.08),hlM);hb.position.set(sx,-.05,1.82);chassis.add(hb);const tb=new THREE.Mesh(new THREE.BoxGeometry(.4,.14,.07),tlM);tb.position.set(sx,-.05,-1.82);chassis.add(tb);const bg=new THREE.ConeGeometry(1.1,8,12,1,true);bg.rotateX(-Math.PI/2);const bm=new THREE.Mesh(bg,bmM);bm.position.set(sx,-.1,5.8);chassis.add(bm)}
+for(const sx of[-.6,.6]){const hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.08),hlM);hb.position.set(sx,-.05,1.82);chassis.add(hb);const tb=new THREE.Mesh(new THREE.BoxGeometry(.4,.14,.07),tlM);tb.position.set(sx,-.05,-1.82);chassis.add(tb);tls.push(tb);const bg=new THREE.ConeGeometry(1.1,8,12,1,true);bg.rotateX(-Math.PI/2);const bm=new THREE.Mesh(bg,bmM);bm.position.set(sx,-.1,5.8);chassis.add(bm)}
 const rayRes=new C.RaycastResult();let spin=0;
 const coins=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=22+(i%2)*14;const c=eng.pickup('coin',[Math.sin(a)*r,1.4,Math.cos(a)*r+ (i%2?10:0)]);coins.push(c)}
 let got=0,tl=70,over=false,flipT=0;eng.minimap({center:chassis,range:45});for(const c of coins)eng.mapTrack(c,'#ffd24d');
 const reset=()=>{cb.position.set(cb.position.x,2.5,cb.position.z);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)};
 addEventListener('keydown',e=>{if(e.code==='KeyR')reset()});
 const camP=new THREE.Vector3(0,6,-12);
-eng.onUpdate((dt,t)=>{if(over)return;const a=eng.axis();const sp=cb.velocity.length();const q=chassis.quaternion;tlM.emissiveIntensity=a.y>.1?3.4:1.2;
+eng.onUpdate((dt,t)=>{if(over)return;const a=eng.axis();const sp=cb.velocity.length();const q=chassis.quaternion;for(const tm of tls){const mt=tm.material;if(mt&&mt.emissive){mt.emissive.setHex(a.y>.1?0xff2020:0xd01515);mt.emissiveIntensity=a.y>.1?2.4:1}}
 const f=new THREE.Vector3(0,0,1).applyQuaternion(q),rt=new THREE.Vector3(1,0,0).applyQuaternion(q);
 const from=new C.Vec3(cb.position.x,cb.position.y,cb.position.z),to=new C.Vec3(cb.position.x,cb.position.y-1.25,cb.position.z);
 rayRes.reset();const grounded=eng.world.raycastClosest(from,to,{collisionFilterMask:1,skipBackfaces:true},rayRes);
