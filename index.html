@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.22</span>
+  <span class="vtag">v9.22.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1965,8 +1965,8 @@ const tlM=new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff1a1a,emiss
 const hlM=new THREE.MeshBasicMaterial({color:0xfff6da});
 const bmM=new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 for(const sx of[-.6,.6]){const hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.08),hlM);hb.position.set(sx,-.05,1.82);chassis.add(hb);const tb=new THREE.Mesh(new THREE.BoxGeometry(.4,.14,.07),tlM);tb.position.set(sx,-.05,-1.82);chassis.add(tb);tls.push(tb);const bg=new THREE.ConeGeometry(1.1,8,12,1,true);bg.rotateX(-Math.PI/2);const bm=new THREE.Mesh(bg,bmM);bm.position.set(sx,-.1,5.8);chassis.add(bm)}
-const skM=new THREE.MeshBasicMaterial({color:0x0a0a0d,transparent:true,opacity:.5,depthWrite:false});
-const skG=new THREE.PlaneGeometry(.34,.9);skG.rotateX(-Math.PI/2);
+const skM=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.72,depthWrite:false});
+const skG=new THREE.PlaneGeometry(.4,.95);skG.rotateX(-Math.PI/2);
 const sks=[];for(let i=0;i<120;i++){const q=new THREE.Mesh(skG,skM);q.visible=false;q.renderOrder=1;eng.scene.add(q);sks.push(q)}
 let ski=0,skD=0;
 const rayRes=new C.RaycastResult();let spin=0;
