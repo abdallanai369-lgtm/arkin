@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.2</span>
+  <span class="vtag">v9.3</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -901,7 +901,7 @@ class ArkinEngine{
     let last=performance.now(),n=0,fl=last;
     const loop=now=>{
       const dt=Math.min(0.05,(now-last)/1000);last=now;
-      this._tick(dt);
+      this._tick(dt*this._timeScale());
       n++;if(now-fl>500){const f=Math.round(n*1000/(now-fl));this.fpsEl.textContent=f+' FPS · '+this.renderH+'p';this.fps=f;this._autoq(f);n=0;fl=now}
       requestAnimationFrame(loop);
     };requestAnimationFrame(loop);
@@ -1289,6 +1289,17 @@ Object.assign(ArkinEngine.prototype,{
       if(b.interpolatedPosition)b.interpolatedPosition.copy(b.position);if(b.previousPosition)b.previousPosition.copy(b.position);
       if(vn<0){v.x-=(1+e)*vn*n.x;v.y-=(1+e)*vn*n.y;v.z-=(1+e)*vn*n.z}
       this.ccdHits=(this.ccdHits||0)+1}}
+});
+/* ===== Arkin Feel (v9.3): game-feel helpers - hit-stop / slow-motion and screen flash ===== */
+Object.assign(ArkinEngine.prototype,{
+  _timeScale(){const n=performance.now();if(this._hsUntil&&n<this._hsUntil)return this._hsScale;if(this._hsUntil){this._hsUntil=0}return this.timeScale!==undefined?this.timeScale:1},
+  hitStop(ms=80,scale=.04){if(this.reduce)return;this._hsUntil=performance.now()+ms;this._hsScale=Math.max(0,Math.min(1,scale));this.hitStops=(this.hitStops||0)+1},
+  slowmo(ms=900,scale=.3){this.hitStop(ms,scale)},
+  flash(color='#ffffff',ms=140,alpha=.45){if(this.reduce)return;let d=this._flashEl;
+    if(!d){d=this._flashEl=document.createElement('div');d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .05s linear';(this.renderer.domElement.parentNode||document.body).appendChild(d)}
+    const c=typeof color==='number'?'#'+color.toString(16).padStart(6,'0'):color;d.style.background=c;d.style.transition='opacity .03s linear';d.style.opacity=String(alpha);this.flashes=(this.flashes||0)+1;
+    clearTimeout(this._flT);this._flT=setTimeout(()=>{d.style.transition='opacity '+ms+'ms ease-out';d.style.opacity='0'},40)},
+  impact(o={}){this.hitStop(o.stop??70,o.scale??.05);this.flash(o.color??'#ffffff',o.ms??160,o.alpha??.35);this.shake(o.shake??.5)}
 });
 /* ===== Arkin Joints (v8.3): Unity-style constraints - hinge (+motor), ball/socket link, rope, weld ===== */
 Object.assign(ArkinEngine.prototype,{
