@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.6</span>
+  <span class="vtag">v9.7</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1578,7 +1578,7 @@ eng.onUpdate((dt,t)=>{
  if(over)return;tt+=dt;
  eng.control(p,dt,{speed:10,jump:13,doubleJump:!!(window.CFG&&CFG.doubleJump),dash:!!(window.CFG&&CFG.dash)});
  const d=eng.chase(en,p,3.5+Math.min(4,tt*.08));
- coins.forEach(s=>{if(!s.visible)return;s.rotation.y+=dt*2;if(s.position.distanceTo(p.position)<1.6){s.visible=false;score++;eng.sfx('coin');eng.burst(s.position)}});
+ coins.forEach(s=>{if(!s.visible)return;s.rotation.y+=dt*2;if(s.position.distanceTo(p.position)<1.6){s.visible=false;score++;eng.sfx('coin');eng.burst(s.position);eng.popText(s.position,'+1',0xffd24d)}});
  if(p.position.y<-12){p.position.set(0,4,0);p.vel.set(0,0,0)}
  if(d<1.7){over=true;eng.sfx('lose');eng.banner('😵 الأحمر مسكك','جمعت '+score+'/'+coins.length)}
  else if(score===coins.length){over=true;eng.sfx('win');const b=eng.best('chase',Math.round(1000/tt));eng.banner('🏆 كسبت!','الوقت '+tt.toFixed(1)+' ثانية · أفضل نتيجة '+b)}
@@ -1609,7 +1609,7 @@ eng.onUpdate((dt,t)=>{
  if(over)return;total+=dt;inv=Math.max(0,inv-dt);
  eng.control(p,dt,{speed:10,jump:13,doubleJump:!!(window.CFG&&CFG.doubleJump),dash:!!(window.CFG&&CFG.dash)});
  let hit=false;foes.forEach((f,i)=>{const d=eng.chase(f,p,2.6+level*.45+i*.1);if(d<1.7&&inv<=0)hit=true});
- stars.forEach(s=>{if(!s.visible)return;s.rotation.y+=dt*2;if(s.position.distanceTo(p.position)<1.6){s.visible=false;score++;eng.sfx('coin');eng.burst(s.position)}});
+ stars.forEach(s=>{if(!s.visible)return;s.rotation.y+=dt*2;if(s.position.distanceTo(p.position)<1.6){s.visible=false;score++;eng.sfx('coin');eng.burst(s.position);eng.popText(s.position,'+1',0xffd24d)}});
  if(p.position.y<-12){p.position.set(0,4,0);p.vel.set(0,0,0);hit=inv<=0}
  if(hit){lives--;inv=1.8;eng.sfx('hit');eng.flash(0xff2d2d,200,.35);eng.burst(p.position,0xff2d2d,18);p.position.set(0,4,0);p.vel.set(0,0,0)}
  if(lives<=0){over=true;eng.sfx('lose');const b=eng.best('levels',score);eng.banner('💥 انتهت المحاولات','وصلت المستوى '+level+' · نجوم '+score+' · أفضل نتيجة '+b)}
@@ -1677,12 +1677,12 @@ eng.onUpdate((dt,t)=>{
  if(over||done)return;tl+=dt;inv=Math.max(0,inv-dt);
  const c=eng.control(p,dt,{speed:10,jump:13,doubleJump:DBL,dash:DASH});
  if(c.jumped&&p.grounded===false){}
- coinsArr.forEach((s,i)=>{if(!s.visible)return;s.rotation.y+=dt*2;s.position.y+=Math.sin(t*3+i)*.01;if(s.position.distanceTo(p.position)<1.7){s.visible=false;coinsGot++;eng.sfx('coin');eng.burst(s.position);eng.vib(10)}});
+ coinsArr.forEach((s,i)=>{if(!s.visible)return;s.rotation.y+=dt*2;s.position.y+=Math.sin(t*3+i)*.01;if(s.position.distanceTo(p.position)<1.7){s.visible=false;coinsGot++;eng.sfx('coin');eng.burst(s.position);eng.popText(s.position,'+1',0xffd24d);eng.vib(10)}});
  for(const pd of pads){const d=Math.hypot(p.position.x-pd.position.x,p.position.z-pd.position.z);if(d<1&&Math.abs(p.position.y-pd.position.y-.9)<.6&&p.vel.y<=0.1){p.vel.y=21;if(eng._cs)eng._cs.cut=false;eng.sfx('win');eng.burst(pd.position,0x44ff88,8)}}
  for(const sp of spikes){if(Math.hypot(p.position.x-sp.position.x,p.position.z-sp.position.z)<.75&&p.position.y<sp.position.y+1.2&&p.position.y>sp.position.y-1.2)hurt()}
  for(const e of enemies){const u=e.userData;if(!u.alive)continue;e.position.x=u.ax+Math.sin(t*u.sp+u.ph)*1.6;e.position.z=u.az;
   const dx=p.position.x-e.position.x,dz=p.position.z-e.position.z,dy=p.position.y-e.position.y;
-  if(Math.hypot(dx,dz)<1.3&&Math.abs(dy)<1.7){if(dy>.6&&p.vel.y<0){u.alive=false;e.visible=false;p.vel.y=11;eng.sfx('coin');eng.burst(e.position,0xff2d2d,14);eng.shake(.3);eng.hitStop(60,.08)}else hurt()}}
+  if(Math.hypot(dx,dz)<1.3&&Math.abs(dy)<1.7){if(dy>.6&&p.vel.y<0){u.alive=false;e.visible=false;p.vel.y=11;eng.sfx('coin');eng.burst(e.position,0xff2d2d,14);eng.shake(.3);eng.hitStop(60,.08);eng.popText(e.position,'💥',0xff5555)}else hurt()}}
  for(const k of crumbs){const m=k.m,dx=Math.abs(p.position.x-m.position.x),dz=Math.abs(p.position.z-m.position.z),on=p.grounded&&dx<k.pl.s/2+.2&&dz<k.pl.s/2+.2&&p.position.y>m.position.y&&p.position.y<m.position.y+2;
   if(k.state===0){if(on){k.t+=dt;m.position.x+=(Math.random()-.5)*.04;if(k.t>1){k.state=1;k.fall=0;const i=eng.statics.findIndex(s=>s.mesh===m);if(i>=0)eng.statics.splice(i,1);eng.sfx('hit')}}else k.t=Math.max(0,k.t-dt)}
   else if(k.state===1){k.fall+=dt;m.position.y-=14*dt;if(k.fall>2.5){m.position.y=k.y0;k.state=0;k.t=0;eng.statics.push({mesh:m,half:new THREE.Vector3(k.pl.s/2,.5,k.pl.s/2)})}}}
@@ -1853,7 +1853,7 @@ spin+=fv*dt/.45;for(let i=0;i<4;i++){wm[i].rotation.x=spin;wm[i].rotation.y=i<2?
 const up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
 if(cb.position.y<-10){cb.position.set(0,2.5,0);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)}
 const ff=f.clone();ff.y=0;ff.normalize();const want=new THREE.Vector3(chassis.position.x-ff.x*11,chassis.position.y+5.5,chassis.position.z-ff.z*11);camP.lerp(want,1-Math.exp(-3*dt));eng.camera.position.copy(camP);eng.camera.lookAt(chassis.position.x,chassis.position.y+1,chassis.position.z);
-for(const c of coins){if(!c.visible)continue;c.rotation.z+=dt*3;if(c.position.distanceTo(chassis.position)<2.4){c.visible=false;got++;eng.sfx('coin');eng.burst(c.position,0xffd24d,10)}}
+for(const c of coins){if(!c.visible)continue;c.rotation.z+=dt*3;if(c.position.distanceTo(chassis.position)<2.4){c.visible=false;got++;eng.sfx('coin');eng.burst(c.position,0xffd24d,10);eng.popText(c.position,'+1',0xffd24d)}}
 tl-=dt;if(got>=coins.length){over=true;eng.sfx('win');eng.banner('🏁 جمعت كل العملات!','باقي '+Math.ceil(tl)+' ثانية · أفضل '+eng.best('car_'+WORD,Math.round(tl*10)))}
 else if(tl<=0){over=true;eng.sfx('lose');eng.banner('⏱ خلص الوقت','جمعت '+got+' من '+coins.length)}
 eng.hud('<b>'+WORD+'</b> · 🪙 '+got+'/'+coins.length+' · ⏱ '+Math.max(0,Math.ceil(tl))+' · 🚗 '+Math.round(sp*3.6)+' كم/س'+help2)});
