@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.13</span>
+  <span class="vtag">v9.14</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1060,12 +1060,13 @@ Object.assign(ArkinEngine.prototype,{
     this.statics=this.statics.filter(s=>!set.has(s.mesh));this.bodies=this.bodies.filter(b=>!set.has(b));if(this._mv)this._mv=this._mv.filter(o=>!set.has(o.m));r.m.length=0},
   /* control(p,dt,opts): smooth move + coyote time + jump buffer + variable jump + double jump + dash */
   control(p,dt,o={}){
-    const s=this._cs||(this._cs={coy:0,buf:0,jumps:0,dashT:0,dashCd:0,fx:0,fz:-1,wasG:false,vy:0,cut:false});
+    const s=this._cs||(this._cs={coy:0,buf:0,jumps:0,dashT:0,dashCd:0,fx:0,fz:-1,wasG:false,vy:0,cut:false});this._csP=p;
     const a=this.axis(),sp=o.speed||10,J=o.jump||13;
     if(Math.hypot(a.x,a.y)>.2){s.fx=a.x;s.fz=a.y}
     if(this._jump){this._jump=false;s.buf=.14}s.buf=Math.max(0,s.buf-dt);s.dashCd=Math.max(0,s.dashCd-dt);
     if(this._dash){this._dash=false;if(o.dash&&s.dashCd<=0&&s.dashT<=0){s.dashT=.16;s.dashCd=.8;const l=Math.hypot(s.fx,s.fz)||1;p.vel.x=s.fx/l*(sp*2.4);p.vel.z=s.fz/l*(sp*2.4);p.vel.y=Math.max(p.vel.y,2);this.sfx('hit');this.burst(p.position,0xffd24d,8);s.dashed=true}}
     if(s.dashT>0){s.dashT-=dt}else{const k=Math.min(1,dt*(p.grounded?14:8));p.vel.x+=(a.x*sp-p.vel.x)*k;p.vel.z+=(a.y*sp-p.vel.z)*k}
+    if(s.dashT>0&&!this.reduce){const T=this._trail||(this._trail=this._mkTrail());T.life=.32}
     if(p.grounded){s.coy=.12;s.jumps=0;s.cut=false}else s.coy=Math.max(0,s.coy-dt);
     let jumped=false,dbl=false;
     if(s.buf>0){if(s.coy>0){p.vel.y=J;s.coy=0;s.buf=0;s.jumps=1;s.cut=true;jumped=true;this.sfx('jump');p.scale.set(.8,1.25,.8)}
@@ -1359,6 +1360,23 @@ Object.assign(ArkinEngine.prototype,{
    const dx=(m.position.x-cx)/R*h,dz=(m.position.z-cz)/R*h;if(dx*dx+dz*dz>h*h)continue;
    g.fillStyle=d.color;g.beginPath();g.arc(h+dx,h+dz,d.r,0,7);g.fill()}
   g.fillStyle='#fff';g.strokeStyle='#ff2d2d';g.beginPath();g.arc(h,h,3.2,0,7);g.fill();g.stroke()}
+});
+/* ===== Arkin Trail (v9.14): neon dash trail, 28-point pooled line ===== */
+Object.assign(ArkinEngine.prototype,{
+ _mkTrail(){if(this._trail)return this._trail;const N=28,g=new THREE.BufferGeometry(),pos=new Float32Array(N*3);
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const m=new THREE.LineBasicMaterial({color:0xff2d2d,transparent:true,opacity:0,fog:false});
+  const line=new THREE.Line(g,m);line.frustumCulled=false;this.scene.add(line);
+  const T=this._trail={line,g,m,N,pts:[],life:0};
+  this.onUpdate(dt=>{T.life=Math.max(0,T.life-dt);const on=T.life>0;
+   if(on&&this._csP){const pp=this._csP.position;T.pts.unshift(pp.x,pp.y+.4,pp.z);if(T.pts.length>N*3)T.pts.length=N*3}
+   const a=g.getAttribute('position'),n=Math.max(1,T.pts.length/3);
+   for(let i=0;i<N;i++){const j=Math.min(i,n-1)*3;a.array[i*3]=T.pts[j]||0;a.array[i*3+1]=T.pts[j+1]||0;a.array[i*3+2]=T.pts[j+2]||0}
+   a.needsUpdate=true;
+   T.m.opacity=on?Math.min(.85,T.life*3):Math.max(0,T.m.opacity-dt*4);
+   T.line.visible=T.m.opacity>.01;
+   if(!on&&T.m.opacity<=0&&T.pts.length)T.pts.length=0});
+  return T}
 });
 /* ===== Arkin Joints (v8.3): Unity-style constraints - hinge (+motor), ball/socket link, rope, weld ===== */
 Object.assign(ArkinEngine.prototype,{
