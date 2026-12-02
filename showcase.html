@@ -817,28 +817,29 @@ const eng=new Arkin.Engine({background:0x05060c,quality:'1080p'});
 eng.atmosphere('night');if(eng.scene.fog){eng.scene.fog.near=70;eng.scene.fog.far=260}
 const CT=eng.city({blocks:4,block:26,roadW:11,hole:14,tall:true,lit:.65,glow:1.15,seed:13});
 for(const bd of CT.buildings)bd.castShadow=false;
-for(const sg of [['أركين','#ff2d78',-9,4],['قهوة','#22d3ee',9,-3],['مول','#ffb020',-8,18],['٢٤ ساعة','#7cff6b',9,24]]){
+for(const sg of [['أركين','#ff2d78',-8,14],['قهوة','#22d3ee',9,-3],['مول','#ffb020',-8,18],['٢٤ ساعة','#7cff6b',9,24]]){
   eng.box({size:[.3,9,.3],color:0x14161c,pos:[sg[2],4.5,sg[3]]});
   const ns=eng.neonSign({text:sg[0],color:sg[1],pos:[sg[2],9.6,sg[3]]});ns.rotation.y=Math.atan2(-sg[2],-sg[3])}
-const car=eng.avatar('gcar',{color:0xd21030,accent:0xff5522,pos:[0,0,0]});
-car.rotation.y=2.56;
-const fwd=new THREE.Vector3(Math.sin(2.56),0,Math.cos(2.56));
-const spot=new THREE.SpotLight(0xffe9b0,320,70,.46,.55,1.1);
-spot.position.copy(fwd.clone().multiplyScalar(2.2)).add(new THREE.Vector3(0,1.3,0));
-spot.target.position.copy(fwd.clone().multiplyScalar(34));eng.scene.add(spot,spot.target);
-const ug=new THREE.PointLight(0xff2233,26,11);ug.position.set(0,.45,0);eng.scene.add(ug);
+const car=eng.avatar('gcar',{color:0xd21030,accent:0xff5522,pos:[0.5,0,1]});car.rotation.y=2.1;
+car.traverse(m=>{if(m.isMesh&&m.material){if(m.material.color.getHex()===0xd21030&&m.material.emissive)m.material.emissive.setHex(0x2a0006);if(m.material.color.getHex()===0x0e1420){m.material=m.material.clone();m.material.emissive=new THREE.Color(0x0d1626)}}});
+const fwd=new THREE.Vector3(Math.sin(2.1),0,Math.cos(2.1));
+const spot=new THREE.SpotLight(0xffe9b0,180,70,.46,.55,1.1);
+spot.position.copy(fwd.clone().multiplyScalar(2.2)).add(car.position).add(new THREE.Vector3(0,1.3,0));
+spot.target.position.copy(fwd.clone().multiplyScalar(34)).add(car.position);eng.scene.add(spot,spot.target);
+const ug=new THREE.PointLight(0xff2233,26,11);ug.position.set(0.5,.45,1);eng.scene.add(ug);
 const rim=new THREE.PointLight(0xff2d78,90,48);rim.position.set(-8,6,-4);eng.scene.add(rim);
 const fill=new THREE.PointLight(0x2266ff,45,55);fill.position.set(9,7,8);eng.scene.add(fill);
-function pose(av,vx,vz){av.vel.set(vx,0,vz);return av}
-const robot=pose(eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[5,1,9]}),-1.2,-1.6);
-const person=pose(eng.avatar('person',{color:0x3a7bd5,pos:[-3.5,1,10]}),1.1,-.4);
-eng.avatar('cat',{color:0xffa040,pos:[6.8,1,3]});
-eng.avatar('ghost',{pos:[-6,1,16]});
-eng.pickup('coin',[-2.5,1.4,4]);eng.pickup('coin',[2,1.4,16]);eng.pickup('gem',[5.5,1.6,20]);
-eng.camera.position.set(5.4,1.75,-8.2);eng.camera.lookAt(0.2,2.4,10);
+const key=new THREE.PointLight(0xffd9b0,55,30);key.position.set(5,3,-5);eng.scene.add(key);
+const r1=eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[5,1,9]});r1.vel.set(-1.2,0,-1.6);
+const r2=eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[-4,1,8]});r2.vel.set(1.2,0,-.8);
+const person=eng.avatar('person',{color:0x3a7bd5,pos:[-3.5,1,10]});person.vel.set(1.1,0,-.4);
+eng.avatar('cat',{color:0xffa040,pos:[6.5,0,10]});
+eng.avatar('ghost',{pos:[-2,0,18]});
+eng.pickup('coin',[0,1.4,5]);eng.pickup('coin',[2,1.4,16]);eng.pickup('gem',[2,1.6,14]);
+eng.camera.position.set(4.6,1.9,-6.8);eng.camera.lookAt(-2.25,2.2,8);
 eng.start();
 eng.renderer.setSize(648,1152,false);eng.camera.aspect=9/16;eng.camera.updateProjectionMatrix();
 eng.canvas.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:100vh;width:auto;background:#000';
 document.body.style.background='#000';
-setTimeout(()=>{robot.vel.set(0,0,0);person.vel.set(0,0,0)},2600);
+setTimeout(()=>{r1.vel.set(0,0,0);r2.vel.set(0,0,0);person.vel.set(0,0,0)},2400);
 </script></body></html>
