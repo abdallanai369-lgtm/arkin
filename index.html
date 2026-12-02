@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.10</span>
+  <span class="vtag">v9.11</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -930,7 +930,12 @@ class ArkinEngine{
 }
 
 Object.assign(ArkinEngine.prototype,{
-  pause(){this.paused=!this.paused;if(this._pa)this._pa.textContent=this.paused?'▶':'⏸'},
+  pause(){this.paused=!this.paused;if(this._pa)this._pa.textContent=this.paused?'▶':'⏸';
+    let ov=this._pv;
+    if(this.paused){if(!ov){ov=this._pv=document.createElement('div');ov.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;font:700 30px system-ui,Tahoma;direction:rtl;z-index:8;cursor:pointer;text-shadow:0 0 18px #ff2d2d';
+      ov.innerHTML='<div style="font-size:52px;filter:drop-shadow(0 0 12px #ff2d2d)">⏸</div><div>إيقاف مؤقت</div><div style="font-size:15px;font-weight:500;opacity:.85">اضغط في أي مكان أو P للاستمرار</div>';
+      ov.onclick=()=>this.pause();document.body.appendChild(ov)}ov.style.display='flex'}
+    else if(ov)ov.style.display='none'},
   sfx(n){if(this.muted)return;try{const a=this._ac||(this._ac=new(window.AudioContext||window.webkitAudioContext)());const P={coin:[880,1320,.12,'square'],jump:[300,600,.12,'sine'],hit:[200,60,.3,'sawtooth'],win:[520,1040,.5,'triangle'],lose:[300,80,.6,'sawtooth']}[n]||[440,440,.1,'sine'];const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=P[3];o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);g.gain.setValueAtTime(Math.max(.0002,.1*(this.vol??.8)/.8),t);g.gain.exponentialRampToValueAtTime(.0001,t+P[2]);o.connect(g);g.connect(a.destination);o.start();o.stop(t+P[2]+.02)}catch(e){}},
   burst(pos,color=0xffd24d,n=14){
     if(!this._pt){this._pt=[];this._ptPool=[];this._ptGeo=new THREE.BoxGeometry(.25,.25,.25);this._ptMats={};
@@ -942,7 +947,8 @@ Object.assign(ArkinEngine.prototype,{
       m.material=mat;m.visible=true;m.position.copy(pos);m.scale.setScalar(1);
       this._pt.push({mesh:m,life:.5,vel:new THREE.Vector3((Math.random()-.5)*8,Math.random()*7,(Math.random()-.5)*8)})}},
   banner(t,sub){let b=this._bn;if(!b){b=this._bn=document.createElement('div');b.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000a;color:#fff;font:700 32px system-ui,Tahoma;direction:rtl;text-align:center;z-index:9';document.body.appendChild(b)}
-    b.innerHTML='<div>'+t+'</div><div style="font-size:18px;font-weight:500">'+(sub||'')+'</div><button style="font:inherit;font-size:18px;background:#ff2d2d;color:#fff;border:0;border-radius:10px;padding:8px 22px;cursor:pointer" onclick="location.reload()">العب تاني</button>'},
+    b.innerHTML='<div class="ark-bt">'+t+'</div><div style="font-size:18px;font-weight:500;opacity:.9">'+(sub||'')+'</div><button style="font:inherit;font-size:18px;background:#ff2d2d;color:#fff;border:0;border-radius:10px;padding:8px 22px;cursor:pointer;box-shadow:0 0 18px rgba(255,45,45,.5)" onclick="location.reload()">العب تاني</button>';
+    if(!this._bnSt){this._bnSt=true;const st=document.createElement('style');st.textContent='@keyframes arkBPop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}.ark-bt{text-shadow:0 0 22px #ff2d2d,0 0 44px rgba(255,45,45,.5);animation:arkBPop .35s ease-out}@media (prefers-reduced-motion:reduce){.ark-bt{animation:none}}';document.head.appendChild(st)}},
   best(key,score){const k='arkin_best_'+key;let b=0;try{b=+localStorage.getItem(k)||0;if(score>b){b=score;localStorage.setItem(k,String(b))}}catch(e){b=Math.max(b,score)}return b},
   chase(m,target,speed){const dx=target.position.x-m.position.x,dz=target.position.z-m.position.z,d=Math.hypot(dx,dz)||1;m.vel.x=dx/d*speed;m.vel.z=dz/d*speed;if(m.position.y<-12){m.position.set(target.position.x+15,4,target.position.z+15);m.vel.set(0,0,0)}return Math.hypot(dx,dz,target.position.y-m.position.y)},
   mover(m,axis,range,speed){const base=m.position[axis];if(!this._mv){this._mv=[];this.onUpdate((dt,t)=>{for(const o of this._mv){const nv=o.base+Math.sin(t*o.speed)*o.range,dl=nv-o.m.position[o.axis];o.m.position[o.axis]=nv;const h=o.m.userData.half||(o.m.userData.half=new THREE.Box3().setFromObject(o.m).getSize(new THREE.Vector3()).multiplyScalar(.5));for(const b of this.bodies){if(!b.grounded)continue;const q=b.position.clone().sub(o.m.position);if(Math.abs(q.x)<h.x+b.half.x&&Math.abs(q.z)<h.z+b.half.z&&Math.abs(q.y-(h.y+b.half.y))<.4)b.position[o.axis]+=dl}}})}this._mv.push({m,axis,range,speed,base})}
