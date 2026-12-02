@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.8</span>
+  <span class="vtag">v9.9</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1319,6 +1319,24 @@ Object.assign(ArkinEngine.prototype,{
     return p},
   popCountActive(){return(this._pops||[]).length}
 });
+/* ===== Arkin Minimap (v9.9): tiny top-down radar, 10Hz, north-up, capped dots ===== */
+Object.assign(ArkinEngine.prototype,{
+ minimap(o={}){if(this._mm)return this._mm;
+  const sz=o.size||110,touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+  const cv=document.createElement('canvas');cv.width=cv.height=sz;
+  cv.style.cssText='position:fixed;z-index:6;border-radius:12px;border:1px solid #ff2d2d66;background:rgba(0,0,0,.6);pointer-events:none;opacity:.92;'+(touch?'top:calc(56px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px))':'bottom:calc(10px + env(safe-area-inset-bottom,0px));left:calc(10px + env(safe-area-inset-left,0px))');
+  document.body.appendChild(cv);
+  const mm=this._mm={cv,ctx:cv.getContext('2d'),dots:[],range:o.range||35,size:sz,center:o.center||null};
+  this._mmT=0;this.onUpdate(dt=>{this._mmT-=dt;if(this._mmT>0)return;this._mmT=.1;this._mmDraw()});return mm},
+ mapTrack(m,color,r){if(this._mm){if(this._mm.dots.length>=96)this._mm.dots.shift();this._mm.dots.push({m,color:color||'#ffd24d',r:r||3})}return m},
+ _mmDraw(){const mm=this._mm;if(!mm)return;const g=mm.ctx,S=mm.size,h=S/2,R=mm.range;g.clearRect(0,0,S,S);
+  const cp=mm.center?mm.center.position:(this._follow?this._follow.m.position:null);const cx=cp?cp.x:0,cz=cp?cp.z:0;
+  g.strokeStyle='rgba(255,45,45,.35)';g.lineWidth=1;g.beginPath();g.arc(h,h,h-2,0,7);g.stroke();
+  for(const d of mm.dots){const m=d.m;if(!m||!m.parent||m.visible===false)continue;
+   const dx=(m.position.x-cx)/R*h,dz=(m.position.z-cz)/R*h;if(dx*dx+dz*dz>h*h)continue;
+   g.fillStyle=d.color;g.beginPath();g.arc(h+dx,h+dz,d.r,0,7);g.fill()}
+  g.fillStyle='#fff';g.strokeStyle='#ff2d2d';g.beginPath();g.arc(h,h,3.2,0,7);g.fill();g.stroke()}
+});
 /* ===== Arkin Joints (v8.3): Unity-style constraints - hinge (+motor), ball/socket link, rope, weld ===== */
 Object.assign(ArkinEngine.prototype,{
   _anchorAt(p){const C=this.CANNON;const b=new C.Body({mass:0,type:C.Body.STATIC});b.position.set(p.x,p.y,p.z);this.world.addBody(b);return b},
@@ -1548,7 +1566,7 @@ const STY=['robot','car','rocket','cat','ghost','ball'][H%6];eng.sky(col(.6,.25)
 for(let i=0;i<9;i++)eng.scenery(['tree','house','pillar','rock'][i%4],(rnd()-.5)*56,(rnd()-.5)*56,.9+rnd()*.5);for(let i=0;i<5;i++)eng.scenery('cloud',(rnd()-.5)*90,(rnd()-.5)*90);
 const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
 const KD=['gem','crystal','coin'][H%3];const stars=[];for(let i=0;i<14;i++){const it=eng.pickup(KD,[(rnd()-.5)*52,1.6,(rnd()-.5)*52]);eng.skinAny(it,'item',1.4);stars.push(it)}
-let score=0,time=60,over=false;eng.follow(p,[0,10,13]);
+let score=0,time=60,over=false;eng.follow(p,[0,10,13]);eng.minimap();for(const s of stars)eng.mapTrack(s,'#ffd24d');
 eng.onUpdate((dt,t)=>{
  if(!over){eng.control(p,dt,{speed:10,jump:13,doubleJump:!!(window.CFG&&CFG.doubleJump),dash:!!(window.CFG&&CFG.dash)});time-=dt;if(time<=0)over=true}
  stars.forEach((s,i)=>{if(!s.visible)return;s.rotation.y+=dt*2;s.position.y=1.6+Math.sin(t*3+i)*.3;if(!over&&s.position.distanceTo(p.position)<1.6){s.visible=false;score++}});
@@ -1573,7 +1591,7 @@ for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color
 const p=eng.sphere({r:.8,color:col(.9,.6),emissive:col(.9,.3),glow:.8,pos:[0,3,0],body:true});
 const en=eng.avatar('robot',{color:0xff2d2d,accent:0xff0000,pos:[20,3,20]});eng.skinAny(en,'foe');
 const coins=[];for(let i=0;i<10;i++)coins.push(eng.box({size:[.8,.8,.8],color:0xffd24d,emissive:0xff9a00,glow:1.2,pos:[(rnd()-.5)*46,1.6,(rnd()-.5)*46]}));
-let score=0,over=false,tt=0;eng.follow(p,[0,10,13]);
+let score=0,over=false,tt=0;eng.follow(p,[0,10,13]);eng.minimap();for(const s of coins)eng.mapTrack(s,'#ffd24d');eng.mapTrack(en,'#ff2d2d',4);
 eng.onUpdate((dt,t)=>{
  if(over)return;tt+=dt;
  eng.control(p,dt,{speed:10,jump:13,doubleJump:!!(window.CFG&&CFG.doubleJump),dash:!!(window.CFG&&CFG.dash)});
@@ -1602,9 +1620,9 @@ for(let i=0;i<8;i++){const s=2+rnd()*3,h=1.5+rnd()*2;eng.box({size:[s,h,s],color
 const STY=['robot','car','rocket','cat','ghost','ball'][(H+2)%6];eng.sky(col(.5,.2).getHex(),col(.6,.55).getHex());for(let i=0;i<6;i++)eng.scenery(['tree','pillar','rock'][i%3],(rnd()-.5)*52,(rnd()-.5)*52,1+rnd()*.4);for(let i=0;i<4;i++)eng.scenery('cloud',(rnd()-.5)*90,(rnd()-.5)*90);
 const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
 const foes=[];const stars=[];let level=0,score=0,lives=3,inv=0,over=false,total=0;
-function addFoe(){const f=eng.avatar(['robot','ghost','cat'][foes.length%3],{color:0xff2d2d,accent:0xff0000,pos:[(rnd()<.5?-1:1)*22,3,(rnd()<.5?-1:1)*22]});eng.skinAny(f,'foe');foes.push(f)}
-function nextLevel(){level++;stars.forEach(s=>eng.scene.remove(s));stars.length=0;const n=5+level*2;for(let i=0;i<n;i++){const it=eng.pickup(['gem','coin','crystal'][i%3],[(rnd()-.5)*50,1.6,(rnd()-.5)*50]);eng.skinAny(it,'item',1.4);stars.push(it)}if(level<=4||level%2===0)addFoe();foes.forEach((f,i)=>{f.position.set((i%2?-1:1)*22,3,(i<2?1:-1)*22);f.vel.set(0,0,0)});p.position.set(0,3,0);p.vel.set(0,0,0);if(level>1){eng.sfx('win');eng.toast('المستوى '+level)}}
-nextLevel();eng.follow(p,[0,10,13]);
+function addFoe(){const f=eng.avatar(['robot','ghost','cat'][foes.length%3],{color:0xff2d2d,accent:0xff0000,pos:[(rnd()<.5?-1:1)*22,3,(rnd()<.5?-1:1)*22]});eng.skinAny(f,'foe');foes.push(f);eng.mapTrack(f,'#ff2d2d',4)}
+function nextLevel(){level++;stars.forEach(s=>eng.scene.remove(s));stars.length=0;const n=5+level*2;for(let i=0;i<n;i++){const it=eng.pickup(['gem','coin','crystal'][i%3],[(rnd()-.5)*50,1.6,(rnd()-.5)*50]);eng.skinAny(it,'item',1.4);stars.push(it);eng.mapTrack(it,'#ffd24d')}if(level<=4||level%2===0)addFoe();foes.forEach((f,i)=>{f.position.set((i%2?-1:1)*22,3,(i<2?1:-1)*22);f.vel.set(0,0,0)});p.position.set(0,3,0);p.vel.set(0,0,0);if(level>1){eng.sfx('win');eng.toast('المستوى '+level)}}
+nextLevel();eng.follow(p,[0,10,13]);eng.minimap();
 eng.onUpdate((dt,t)=>{
  if(over)return;total+=dt;inv=Math.max(0,inv-dt);
  eng.control(p,dt,{speed:10,jump:13,doubleJump:!!(window.CFG&&CFG.doubleJump),dash:!!(window.CFG&&CFG.dash)});
@@ -1625,7 +1643,7 @@ eng.sky(col(.6,.25).getHex(),col(.7,.6).getHex());
 const STY=['robot','car','rocket','cat','ghost','ball'][H%6];
 const p=eng.avatar(STY,{color:col(.9,.55).getHex(),pos:[0,3,0]});
 if(DASH&&eng._dashBtn)eng._dashBtn.style.display='flex';
-eng.follow(p,[0,8,12]);
+eng.follow(p,[0,8,12]);eng.minimap({range:28});
 let lv=Math.min(Math.max(1,prog.lv),NL),hearts=3,inv=0,coinsGot=0,coinsTot=0,tl=0,over=false,done=false,cp=new THREE.Vector3(0,2,0),rec=null,zEnd=0,zStart=0;
 let plats=[],enemies=[],spikes=[],pads=[],crumbs=[],coinsArr=[],goal=null,flag=null,flagHit=false;
 const G={plats:()=>plats,level:()=>lv,hearts:()=>hearts,coins:()=>[coinsGot,coinsTot],goal:()=>goal,over:()=>over,done:()=>done,prog:()=>prog,NL};window.__game=G;
@@ -1650,11 +1668,11 @@ function buildLevel(L){
    else if(L>=2&&r2()<.28&&s>=4.4){const e=eng.sphere({r:.6,color:0xff2d2d,emissive:0x880000,glow:.8,pos:[x,y+.6,z]});e.userData={ax:x,az:z,y:y+.6,sp:1.4+L*.15,ph:r2()*6,alive:true};eng.skinAny(e,'foe',1.3);enemies.push(e)}
    else if(L>=3&&r2()<.25){const pd=eng.shape({type:'cylinder',r:.7,size:[1,.2,1],color:0x44ff88,emissive:0x00aa44,glow:1,pos:[x+s/2-1,y+.1,z]});pads.push(pd)}
   }
-  if(!last){const c=eng.pickup(['coin','gem','crystal'][i%3],[x,y+1.7,z+(i%2?.9:-.9)]);eng.skinAny(c,'item',1.4);coinsArr.push(c)}
+  if(!last){const c=eng.pickup(['coin','gem','crystal'][i%3],[x,y+1.7,z+(i%2?.9:-.9)]);eng.skinAny(c,'item',1.4);coinsArr.push(c);eng.mapTrack(c,'#ffd24d')}
   if(i===mid){flag=eng.shape({type:'cylinder',r:.12,size:[1,2.4,1],color:0x3aa0ff,emissive:0x1060cc,glow:.8,pos:[x+s/2-.6,y+1.2,z]})}
   prev=s;prevY=y;
  }
- const last=plats[plats.length-1];goal=eng.shape({type:'ring',r:.9,color:0xffd24d,emissive:0xff9a00,glow:1.4,pos:[last.x,last.y+2,last.z]});
+ const last=plats[plats.length-1];goal=eng.shape({type:'ring',r:.9,color:0xffd24d,emissive:0xff9a00,glow:1.4,pos:[last.x,last.y+2,last.z]});eng.mapTrack(goal,'#ffffff',4);
  coinsTot=coinsArr.length;coinsGot=0;zStart=0;zEnd=last.z;tl=0;
  rec=eng.end();cp.set(0,2,0);p.position.set(0,2,0);p.vel.set(0,0,0);hearts=Math.max(hearts,3);inv=1;done=false;over=false;eng.closeOverlay();eng.progress(0);
 }
@@ -1835,7 +1853,7 @@ const wm=[],WP=[[-.95,-.2,1.2],[.95,-.2,1.2],[-.95,-.2,-1.2],[.95,-.2,-1.2]];
 for(const p of WP){const g=new THREE.CylinderGeometry(.45,.45,.4,20);g.rotateZ(Math.PI/2);const m=eng._mesh(g,{color:0x111111,rough:.9});eng.scene.remove(m);chassis.add(m);m.position.set(...p);m.rotation.order='YXZ';wm.push(m)}
 const rayRes=new C.RaycastResult();let spin=0;
 const coins=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=22+(i%2)*14;const c=eng.pickup('coin',[Math.sin(a)*r,1.4,Math.cos(a)*r+ (i%2?10:0)]);coins.push(c)}
-let got=0,tl=70,over=false,flipT=0;
+let got=0,tl=70,over=false,flipT=0;eng.minimap({center:chassis,range:45});for(const c of coins)eng.mapTrack(c,'#ffd24d');
 const reset=()=>{cb.position.set(cb.position.x,2.5,cb.position.z);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)};
 addEventListener('keydown',e=>{if(e.code==='KeyR')reset()});
 const camP=new THREE.Vector3(0,6,-12);
