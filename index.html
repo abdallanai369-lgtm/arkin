@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.9</span>
+  <span class="vtag">v9.10</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -806,8 +806,8 @@ class ArkinEngine{
   _ui(){
     const nar=innerWidth<600;this._nar=nar;
     const d=document.createElement('div');d.id='ark-hud';d.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:flex-start;font:600 '+(nar?12:14)+'px system-ui,Tahoma;color:#fff;pointer-events:none;text-shadow:0 0 6px #000;direction:rtl;gap:8px;z-index:6';
-    this.hudEl=document.createElement('div');this.hudEl.style.cssText='background:#0008;padding:'+(nar?'5px 9px':'8px 14px')+';border-radius:12px;border:1px solid #ff2d2d66;max-width:'+(nar?'66%':'60%')+';line-height:1.5';
-    const r=document.createElement('div');r.style.cssText='pointer-events:auto;display:flex;gap:6px;align-items:center;background:#0008;padding:'+(nar?'4px 6px':'6px 10px')+';border-radius:12px;border:1px solid #ff2d2d66;font-size:12px';
+    this.hudEl=document.createElement('div');this.hudEl.style.cssText='background:#0008;padding:'+(nar?'5px 9px':'8px 14px')+';border-radius:12px;border:1px solid #ff2d2d66;max-width:'+(nar?'66%':'60%')+';line-height:1.5;box-shadow:0 0 14px rgba(255,45,45,.12);transition:transform .12s ease-out;transform-origin:top right';
+    const r=document.createElement('div');r.style.cssText='pointer-events:auto;display:flex;gap:6px;align-items:center;background:#0008;padding:'+(nar?'4px 6px':'6px 10px')+';border-radius:12px;border:1px solid #ff2d2d66;font-size:12px;box-shadow:0 0 14px rgba(255,45,45,.12)';
     this.fpsEl=document.createElement('span');this.fpsEl.id='ark-fps';this.fpsEl.style.display=nar?'none':'inline';
     const B=(t,f,id,ttl)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.id=id||'';if(ttl)b.title=ttl;b.setAttribute('aria-label',ttl||t);b.style.cssText='background:#111;color:#fff;border:1px solid #ff2d2d88;border-radius:6px;cursor:pointer;min-width:'+(nar?'34px':'28px')+';min-height:'+(nar?'34px':'26px');b.onclick=f;return b};
     this._B=B;
@@ -857,7 +857,8 @@ class ArkinEngine{
     this._tjump=v=>{jb.style.background=v?'#ff2d2d88':'#ff2d2d22'};
     this.touch=true;
   }
-  hud(h){if(this.touch)h=h.replace(/<br><small>[\s\S]*?<\/small>/,'');this.hudEl.innerHTML=h}
+  hud(h){if(this.touch)h=h.replace(/<br><small>[\s\S]*?<\/small>/,'');if(h===this._hudLast)return;this._hudLast=h;this.hudEl.innerHTML=h;this._hudN=(this._hudN||0)+1;
+    if(!this.reduce){const e=this.hudEl;e.style.transform='scale(1.045)';clearTimeout(this._hudT);this._hudT=setTimeout(()=>{e.style.transform=''},110)}}
   resize(){
     const W=innerWidth,H=innerHeight,a=W/H;let h;
     if(this.quality==='4k')h=2160;else if(this.quality==='1440p')h=1440;else if(this.quality==='1080p')h=1080;else h=Math.round(H*Math.min(devicePixelRatio||1,this._mob?1.5:2));
