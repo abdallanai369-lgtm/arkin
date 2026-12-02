@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.4</span>
+  <span class="vtag">v9.6</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1300,6 +1300,24 @@ Object.assign(ArkinEngine.prototype,{
     const c=typeof color==='number'?'#'+color.toString(16).padStart(6,'0'):color;d.style.background=c;d.style.transition='opacity .03s linear';d.style.opacity=String(alpha);this.flashes=(this.flashes||0)+1;
     clearTimeout(this._flT);this._flT=setTimeout(()=>{d.style.transition='opacity '+ms+'ms ease-out';d.style.opacity='0'},40)},
   impact(o={}){this.hitStop(o.stop??70,o.scale??.05);this.flash(o.color??'#ffffff',o.ms??160,o.alpha??.35);this.shake(o.shake??.5)}
+});
+/* ===== Arkin Pop (v9.6): floating world-space text (damage numbers, +score) ===== */
+Object.assign(ArkinEngine.prototype,{
+  popText(pos,text,color='#ffd24d',o={}){if(this.reduce&&!o.force)return null;
+    const P=this._pops||(this._pops=[]);if(P.length>=24){const old=P.shift();old.el.remove()}
+    const el=document.createElement('div');el.textContent=String(text);
+    el.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:39;font:800 '+(o.size||22)+'px system-ui,sans-serif;white-space:nowrap;text-shadow:0 2px 6px #000,0 0 10px '+color+';will-change:transform,opacity;opacity:0';
+    el.style.color=typeof color==='number'?'#'+color.toString(16).padStart(6,'0'):color;document.body.appendChild(el);
+    const p={el,pos:(pos.isVector3?pos:new THREE.Vector3(pos.x,pos.y,pos.z)).clone(),t:0,life:o.life||.9,rise:o.rise||1.4};P.push(p);this.popCount=(this.popCount||0)+1;
+    if(!this._popOn){this._popOn=true;const v=new THREE.Vector3();this.onUpdate(dt=>{const cv=this.renderer.domElement.getBoundingClientRect();
+      for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dt;if(q.t>=q.life){q.el.remove();P.splice(i,1);continue}
+        const k=q.t/q.life;v.copy(q.pos);v.y+=q.rise*k;v.project(this.camera);
+        if(v.z>1){q.el.style.opacity='0';continue}
+        const x=cv.left+(v.x*.5+.5)*cv.width,y=cv.top+(-v.y*.5+.5)*cv.height,sc=k<.15?.6+k*2.6:1;
+        q.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) scale('+sc.toFixed(2)+')';
+        q.el.style.opacity=String(k>.65?Math.max(0,1-(k-.65)/.35):1)}})}
+    return p},
+  popCountActive(){return(this._pops||[]).length}
 });
 /* ===== Arkin Joints (v8.3): Unity-style constraints - hinge (+motor), ball/socket link, rope, weld ===== */
 Object.assign(ArkinEngine.prototype,{
