@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.7</span>
+  <span class="vtag">v9.8</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -790,7 +790,7 @@ class ArkinEngine{
     let org=null,jid=null;
     c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
       const db=this._dashBtn&&this._dashBtn.getBoundingClientRect();
-      if(db&&db.width&&Math.hypot(t.clientX-(db.left+db.width/2),t.clientY-(db.top+db.height/2))<db.width){this._dash=true;continue}
+      if(db&&db.width&&Math.hypot(t.clientX-(db.left+db.width/2),t.clientY-(db.top+db.height/2))<db.width){this._dash=true;if(this._dashBtn){this._dashBtn.style.background='#ffd24d88';setTimeout(()=>{if(this._dashBtn)this._dashBtn.style.background='#ffd24d22'},140)}if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(10)}catch(x){}continue}
       if(t.clientX<innerWidth/2&&!org){org={x:t.clientX,y:t.clientY,id:t.identifier};if(this._tstart)this._tstart(org)}
       else if(jid===null){jid=t.identifier;this._jump=true;this._jumpHeld=true;if(this._tjump)this._tjump(1);if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(8)}catch(x){}}
       else this._dash=true}e.preventDefault()},{passive:false});
@@ -838,7 +838,7 @@ class ArkinEngine{
     PB('↻ إعادة',()=>{if(this.onRestart)this.onRestart();else location.reload()},'ark-restart');
     document.body.appendChild(P);
     this._optEls={sel,vol,mus,sh,rm,se,gx};
-    document.body.style.cssText+=';margin:0;overflow:hidden;background:#000;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none';
+    document.body.style.cssText+=';margin:0;overflow:hidden;background:#000;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none';
     if(!document.querySelector('meta[name=viewport][content*=user-scalable]')){const m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover')}
   }
   _save(){try{localStorage.setItem('arkin_set',JSON.stringify({vol:this.vol,sens:this.sens,reduce:this.reduce,quality:this.quality,gfxMode:this.gfxMode}))}catch(e){}}
@@ -850,9 +850,9 @@ class ArkinEngine{
     const knob=mk('width:46px;height:46px;left:56px;bottom:calc(60px + '+SA+');background:#ff2d2dcc;box-shadow:0 0 14px #ff2d2d;opacity:.4','ark-knob');
     const jb=this._jumpBtn=mk('width:84px;height:84px;right:26px;bottom:calc(34px + '+SA+');border:2px solid #ff2d2d88;background:#ff2d2d22;color:#fff;font:700 15px system-ui,Tahoma;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px #000','ark-jump');jb.textContent='قفز';
     const db=this._dashBtn=mk('width:56px;height:56px;right:40px;bottom:calc(132px + '+SA+');border:2px solid #ffd24d88;background:#ffd24d22;color:#fff;font:700 12px system-ui,Tahoma;display:none;align-items:center;justify-content:center','ark-dash');db.textContent='⚡';
-    const homeB=()=>{base.style.left='24px';base.style.top='';base.style.bottom='calc(28px + '+SA+')';knob.style.left='56px';knob.style.top='';knob.style.bottom='calc(60px + '+SA+')';base.style.opacity=knob.style.opacity='.4'};
+    const homeB=()=>{base.style.left='24px';base.style.top='';base.style.bottom='calc(28px + '+SA+')';knob.style.left='56px';knob.style.top='';knob.style.bottom='calc(60px + '+SA+')';base.style.opacity=knob.style.opacity='.4';knob.style.transform='';knob.style.boxShadow='0 0 14px #ff2d2d'};
     this._tstart=o=>{base.style.bottom='';base.style.left=(o.x-55)+'px';base.style.top=(o.y-55)+'px';knob.style.bottom='';knob.style.left=(o.x-23)+'px';knob.style.top=(o.y-23)+'px';base.style.opacity=knob.style.opacity='.85'};
-    this._tmove=()=>{const bl=parseFloat(base.style.left),bt=parseFloat(base.style.top);knob.style.left=(bl+32+this.stick.x*32)+'px';knob.style.top=(bt+32+this.stick.y*32)+'px'};
+    this._tmove=()=>{const bl=parseFloat(base.style.left),bt=parseFloat(base.style.top),m=Math.min(1,Math.hypot(this.stick.x,this.stick.y));knob.style.left=(bl+32+this.stick.x*32)+'px';knob.style.top=(bt+32+this.stick.y*32)+'px';knob.style.transform='scale('+(1+m*.25)+')';knob.style.opacity=(.55+m*.45).toFixed(2);knob.style.boxShadow='0 0 '+(10+m*16)+'px #ff2d2d'};
     this._tend=homeB;
     this._tjump=v=>{jb.style.background=v?'#ff2d2d88':'#ff2d2d22'};
     this.touch=true;
@@ -873,7 +873,7 @@ class ArkinEngine{
   sphere(o){const r=o.r||1;const m=this._mesh(new THREE.SphereGeometry(r,32,24),o);if(o.body)this._body(m,new THREE.Vector3(r,r,r));return m}
   _body(m,half){m.vel=new THREE.Vector3();m.half=half;m.grounded=false;this.bodies.push(m)}
   axis(){const k=this.keys;let x=(k.has('KeyD')||k.has('ArrowRight')?1:0)-(k.has('KeyA')||k.has('ArrowLeft')?1:0);let y=(k.has('KeyS')||k.has('ArrowDown')?1:0)-(k.has('KeyW')||k.has('ArrowUp')?1:0);
-    x+=this.stick.x+this.gp.x;y+=this.stick.y+this.gp.y;const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y}}
+    x+=this.stick.x+this.gp.x;y+=this.stick.y+this.gp.y;const l=Math.hypot(x,y);if(l<.15)return{x:0,y:0};return l>1?{x:x/l,y:y/l}:{x,y}}
   jump(){const j=this._jump;this._jump=false;return j}
   onUpdate(f){this.updates.push(f)}
   follow(m,off=[0,9,12],k=4,o={}){this._follow={m,off:new THREE.Vector3(...off),k,o}}
