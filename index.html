@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.26</span>
+  <span class="vtag">v9.26.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1951,7 +1951,7 @@ const T10=`await eng.physInit({gravity:-20,friction:0});const C=eng.CANNON;
 eng.camera.position.set(0,6,-12);if(!(window.CFG&&CFG.theme)&&eng.atmosphere){eng.atmosphere('night');if(eng.scene.fog){eng.scene.fog.near=70;eng.scene.fog.far=260}}else eng.sky(col(.5,.1).getHex(),col(.6,.4).getHex());
 const CT=eng.city({blocks:4,block:26,roadW:11,hole:58,tall:true,lit:.6,glow:1.1,seed:H+3});
 for(const bd of CT.buildings){bd.castShadow=false;eng.rigid(bd,{mass:0,friction:.6})}
-const BFL=[];{const seen=new Set();for(const bd of CT.buildings){const mt=bd.material[0];if(mt&&mt.emissive&&!seen.has(mt)){seen.add(mt);BFL.push({mt,g:mt.emissiveIntensity||1,sp:.6+((BFL.length*37)%10)/10*1.4,ph:BFL.length*1.7})}}}
+const BFL=CT.buildings.map(function(bd,i){return{bd:bd,g:(bd.material[0]&&bd.material[0].emissiveIntensity)||1.1,sp:.6+((i*37)%10)/10*1.4,ph:i*1.7}})
 const gr=eng.box({size:[CT.span,1,CT.span],color:0x14161c,pos:[0,-.5,0],static:true});gr.visible=false;eng.rigid(gr,{mass:0,friction:0});
 for(const sg of [['أركين','#ff2d78',44,44],['قهوة','#22d3ee',-44,44],['مول','#ffb020',-44,-44],['٢٤ ساعة','#7cff6b',44,-44]]){const pl=eng.box({size:[.3,9,.3],color:0x14161c,pos:[sg[2],4.5,sg[3]],static:false});eng.rigid(pl,{mass:0});const ns=eng.neonSign({text:sg[0],color:sg[1],pos:[sg[2],9.6,sg[3]]});ns.rotation.y=Math.atan2(-sg[2],-sg[3])}
 const TRF=[];const trM=new THREE.MeshStandardMaterial({color:0x1c2030,roughness:.5});trM.userData.o={color:0x1c2030,rough:.5};
@@ -2014,7 +2014,7 @@ for(const q of exs){if(q.life<=0)continue;q.life-=dt;if(q.life<=0){q.m.visible=f
 for(const tr of TRF){tr.p+=tr.dir*tr.sp*dt;if(tr.p>CT.span/2+8)tr.p=-CT.span/2-8;if(tr.p<-CT.span/2-8)tr.p=CT.span/2+8;if(tr.horiz)tr.g.position.set(tr.p,0,tr.ln+tr.off);else tr.g.position.set(tr.ln+tr.off,0,tr.p)}
 pgp.position.set(chassis.position.x+f.x*6.5,.07,chassis.position.z+f.z*6.5);pgp.rotation.y=Math.atan2(f.x,f.z);
 for(const tr of TRF){tr.pool.position.set(tr.g.position.x+(tr.horiz?tr.dir*6:0),.06,tr.g.position.z+(tr.horiz?0:tr.dir*6));tr.pool.rotation.y=tr.g.rotation.y}
-for(const bf of BFL){bf.mt.emissiveIntensity=bf.g*(.78+.22*Math.sin(t*bf.sp+bf.ph))}
+for(const bf of BFL){const mt=bf.bd.material[0];if(mt&&mt.emissive)mt.emissiveIntensity=bf.g*(.78+.22*Math.sin(t*bf.sp+bf.ph))}
 for(const pd of PEDS){pd.p+=pd.dir*pd.sp*dt;if(pd.p>CT.span/2+6)pd.p=-CT.span/2-6;if(pd.p<-CT.span/2-6)pd.p=CT.span/2+6;pd.av.vel.x=pd.horiz?pd.dir*pd.sp:0;pd.av.vel.z=pd.horiz?0:pd.dir*pd.sp;pd.av.position.x=pd.horiz?pd.p:pd.ln+pd.off;pd.av.position.z=pd.horiz?pd.ln+pd.off:pd.p}
 const up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
 if(cb.position.y<-10){cb.position.set(0,2.5,0);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)}
