@@ -53,3 +53,4 @@
 ## v100
 - Version tag and page title now say v100 (title was stale at v2).
 - Headless load check: page renders with no script errors.
+- Template "site" generator rebuilt: working nav anchors, hero CTAs, 6 features, steps, FAQ, WhatsApp contact form, SEO/OG meta, favicon, sticky nav, reduced-motion support. Tested: 56 generations (6 words x 4 kinds x 2 seeds) load with zero script errors, including words with HTML/script characters.
