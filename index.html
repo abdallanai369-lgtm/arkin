@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.32</span>
+  <span class="vtag">v9.32.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2014,7 +2014,7 @@ if(grounded){const thr=-a.y,MAX=(CFG.difficulty==='easy'?30:26);
  cb.wakeUp();cb.angularVelocity.y=-a.x*1.9*Math.max(-1,Math.min(1,fv/5))}
 spin+=fv*dt/.45;for(let i=0;i<4;i++){wm[i].rotation.x=spin;wm[i].rotation.y=i<2?-a.x*.45:0}
 if(grounded&&Math.abs(rv)>3&&sp>6){skD+=sp*dt;if(skD>.3){skD=0;const ry2=Math.atan2(f.x,f.z);for(const wx of[-.95,.95]){const q=sks[ski=(ski+1)%120];q.visible=true;q.position.set(chassis.position.x-f.x*1.2+rt.x*wx,.03,chassis.position.z-f.z*1.2+rt.z*wx);q.rotation.y=ry2}}}
-const drifting=grounded&&Math.abs(rv)>4&&sp>10;
+const drifting=grounded&&Math.abs(rv)>1.8&&sp>10;
 if(drifting){driftAcc+=Math.abs(rv)*sp*dt*.12;driftT=.35;driftOn=true}
 else if(driftOn){driftT-=dt;if(driftT<=0){driftOn=false;const pts=Math.round(driftAcc);driftAcc=0;if(pts>=3){driftTot+=pts;eng.score(pts);eng.popText(new THREE.Vector3(chassis.position.x,1.7,chassis.position.z),'انجراف +'+pts,0x7cff6b);eng.sfx('jump')}}}
 if(grounded&&a.y<-.1&&sp>14){const q=exs[exi=(exi+1)%36];q.life=.45;q.m.visible=true;q.m.position.set(chassis.position.x-f.x*1.9+(rnd()-.5)*.4,chassis.position.y-.1,chassis.position.z-f.z*1.9+(rnd()-.5)*.4);q.m.scale.setScalar(.6+rnd()*.5)}
