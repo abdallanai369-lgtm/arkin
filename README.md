@@ -53,4 +53,3 @@
 ## v100
 - Version tag and page title now say v100 (title was stale at v2).
 - Headless load check: page renders with no script errors.
-- Removed 15 old test_v*.html snapshots and 17 p*.txt scratch files (nothing referenced them).

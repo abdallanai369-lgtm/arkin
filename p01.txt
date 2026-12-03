@@ -1,0 +1,34 @@
+.price{text-align:center}.price h3{margin:6px 0}.price .big{font-size:26px;font-weight:900;color:#ff4d3d;margin:8px 0 12px}
+.price ul{list-style:none;padding:0;margin:0 0 16px;color:var(--mut);line-height:2;font-size:14px}
+.note{margin:36px auto 0;max-width:780px;border:1px solid var(--line);border-radius:16px;padding:16px 20px;color:var(--mut);line-height:1.9;font-size:14px;background:#0a0405}
+.note h3{margin:0 0 6px;color:var(--tx);font-size:16px}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.tag{cursor:pointer}textarea{resize:vertical;font-family:inherit;font-size:15px}
+#modal{display:none;position:fixed;inset:0;z-index:50;background:#000c;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
+#modal .box{max-width:640px;width:100%;margin:auto}#modal label{display:block;margin:12px 0 4px;color:var(--mut);font-size:13px}
+.warn{background:#ff2d2d18;border:1px solid #ff2d2d66;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.8;color:#ffb3ad}
+iframe{width:100%;height:680px}</style></head><body><div class="wrap">
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="brainsym" viewBox="0 0 100 100"><g fill="none" stroke="#ff3b2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14c-6-6-18-4-22 4-8 0-14 8-12 16-6 4-6 14 0 18-2 8 4 16 12 16 3 8 14 12 22 6"/><path d="M50 14c6-6 18-4 22 4 8 0 14 8 12 16 6 4 6 14 0 18 2 8-4 16-12 16-3 8-14 12-22 6"/><path d="M50 14v72"/><path d="M50 34h-12l-6 8M50 52H36l-6 8M50 68h-10M50 34h12l6 8M50 52h14l6 8M50 68h10"/></g><g fill="#ff3b2d"><circle cx="32" cy="42" r="2.4"/><circle cx="30" cy="60" r="2.4"/><circle cx="68" cy="42" r="2.4"/><circle cx="70" cy="60" r="2.4"/></g></symbol></defs></svg>
+<nav>
+<div class="logo" data-go="home"><svg><use href="#brainsym"/></svg><div><span class="brand">أركين</span><br><small class="brandsub">Arkin · by TITAN Digital</small></div></div>
+<div class="links" id="links"><a data-go="home">الرئيسية</a><a data-go="build">ابنِ مشروع</a><a data-go="chat">المحادثة</a><a data-go="dash">لوحة التحكم</a><a data-go="price">الخطط</a><a data-go="login" id="authlink">دخول</a></div>
+<span class="tag" id="setbtn">⚙ مفتاح API</span>
+</nav>
+
+<section class="scr on" id="s-home">
+<svg class="brain"><use href="#brainsym"/></svg>
+<h1>اكتب <em>كلمة واحدة</em><br>واطلع بمشروع جاهز</h1>
+<p class="sub">موقع أو تطبيق أو لعبة. اكتب الفكرة في كلمة، اختار النوع، وخد مشروع شغال تعاينه وتنزّله فورًا. <span class="badge real">القوالب شغالة</span> <span class="badge real">الذكاء الاصطناعي: بمفتاحك أنت</span> <span class="badge real">محرك 3D</span></p>
+<div class="center"><button class="btn" data-go="build">ابدأ البناء</button> &nbsp; <button class="btn g" data-go="chat">جرّب المحادثة</button></div>
+<div class="grid">
+<div class="glass"><svg class="ic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><h3>مشروع جاهز بكلمة</h3><p>موقع أو تطبيق أو لعبة بملف HTML واحد، تعاينه وتنزّله وتعدّل عليه.</p></div>
+<div class="glass"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><h3>حساب ولوحة تحكم</h3><p>شاشات دخول وتسجيل ولوحة تحكم كنموذج عرض. الحساب محفوظ في متصفحك فقط.</p></div>
+<div class="glass"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><h3>ذكاء اصطناعي بمفتاحك + تبديل تلقائي</h3><p>أدخل مفتاح OpenRouter (أو أي مزوّد) في الإعدادات، وحدد سلسلة نماذج بالترتيب. لو نموذج وصل للحد أو فشل، أركين ينتقل للي بعده تلقائيًا.</p></div>
+</div></section>
+
+<section class="scr" id="s-build">
+<h1>ابنِ <em>مشروعك</em></h1><p class="sub">اختر وضع القوالب (بدون مفتاح) أو وضع الذكاء الاصطناعي (بمفتاحك).</p>
+<div class="glass" style="max-width:760px;margin:auto">
+<div class="types" id="types"><button data-t="site" class="on">🌐 موقع</button><button data-t="app">📱 تطبيق</button><button data-t="game">🎮 لعبة 2D</button><button data-t="g3">🧊 لعبة 3D (محرك أركين)</button><button data-t="egy">🇪🇬 قوالب مصرية</button></div><div class="types" id="modes"><button data-m="tpl" class="on">⚙ قوالب (بدون ذكاء اصطناعي)</button><button data-m="ai">✨ ذكاء اصطناعي (بمفتاحك)</button></div>
+<div class="row"><input class="t" id="w" placeholder="مثال: قهوة، عيادة، فضاء، ثعبان…" maxlength="30"><button class="btn" id="go">ابنِ ✦</button></div>

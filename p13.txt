@@ -1,0 +1,57 @@
+  else if(P.kind==='anth'){res=await fetch(base+'/messages',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:r.m,max_tokens:16000,system:sys,messages:[{role:'user',content:user}]})})}
+  else{res=await fetch(base+'/models/'+encodeURIComponent(r.m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}]})})}
+  try{j=await res.json()}catch(e){j=null}
+ }finally{clearTimeout(to)}
+ if(!res.ok){const m=(j&&(j.error&&(j.error.message||j.error)||j.message))||'';const e=new Error('HTTP '+res.status+(m?' · '+String(m).slice(0,140):''));e.status=res.status;throw e}
+ let text='',model=r.m;
+ if(P.kind==='oai'){text=j?.choices?.[0]?.message?.content||'';model=j?.model||r.m}
+ else if(P.kind==='anth'){text=(j?.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');model=j?.model||r.m}
+ else{text=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+ if(!text.trim())throw new Error('رد فاضي');
+ return{text,model,provider:r.p};
+}
+async function runChain(sys,user,onLog){
+ const ch=chainList();if(!ch.length)throw new Error('NOCHAIN');const log=[];
+ for(const r of ch){
+  if(!getKey(r.p)){log.push(PROV[r.p]?.n+' · '+r.m+' → تخطّي (لا يوجد مفتاح)');onLog(log);continue}
+  onLog(log.concat(['⏳ '+r.m+' …']));
+  try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m);onLog(log);out.log=log;return out}
+  catch(e){log.push('✗ '+r.m+' → '+(e.name==='AbortError'?'انتهت المهلة':e.message)+' → التالي');onLog(log)}
+ }
+ const err=new Error('كل النماذج فشلت');err.log=log;throw err;
+}
+const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
+const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
+function extractCode(t){const m=t.match(/```(?:html|javascript|js)?\s*\n([\s\S]*?)```/);return (m?m[1]:t).trim()}
+/* ===== builder ===== */
+let mode='tpl';const TT={site:'موقع',app:'تطبيق',game:'لعبة',g3:'لعبة 3D',egy:'موقع نشاط'};
+function build(){const w=$('#w').value.trim();if(!w){$('#w').focus();return}seed=0;mode==='ai'?aiMake(w):make(w)}
+function show(w,html,o){o=o||{};cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0};renderEd();store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
+ $('#out').style.display='block';$('#ttl').textContent=TT[type]+' «'+w+'»';$('#fr').srcdoc=hook(html);$('#cd').textContent=html;setTimeout(()=>$('#out').scrollIntoView({behavior:'smooth'}),50)}
+function make(w){const g={site:genSite,app:genApp,game:genGame,g3:genG3,egy:genEgy}[type];$('#stat').textContent='';show(w,g(w,seed))}
+async function aiMake(w){
+ if(!chainList().length||!chainList().some(r=>getKey(r.p))){openSet('أضف مفتاح API وسلسلة النماذج أولًا.');return}
+ const btn=$('#go');btn.disabled=true;btn.textContent='جاري التوليد…';const st=$('#stat');
+ const user='النوع: '+({site:'موقع ويب',app:'تطبيق ويب',game:'لعبة ثنائية الأبعاد على canvas',g3:'لعبة ثلاثية الأبعاد بمحرك أركين',egy:'موقع نشاط تجاري مصري (عيادة/مطعم/ورشة/محل) بالعامية المصرية، أسعار بالجنيه، وزر حجز عبر واتساب'})[type]+'\nالفكرة (كلمة واحدة): '+w+(($('#extra').value||'').trim()?'\nتفاصيل إضافية: '+$('#extra').value.trim():'');
+ try{
+  const out=await runChain(type==='g3'?SYS_G3:SYS_HTML,user,l=>st.textContent=l.join('\n'));
+  let code=extractCode(out.text);const html=type==='g3'&&!/<html/i.test(code)?wrap3d(code,w):code;
+  st.textContent='أجاب: '+out.model+' ('+PROV[out.provider].n+')'+(out.log.length>1?'\n'+out.log.join('\n'):'');
+  show(w,html,{src:code,kind:type==='g3'&&!/<html/i.test(code)?'js':'html',ai:true});
+ }catch(e){
+  st.textContent=(e.message==='NOCHAIN'?'سلسلة النماذج فاضية. افتح الإعدادات.':'فشل التوليد: '+e.message+'\n'+(e.log||[]).join('\n'));
+ }finally{btn.disabled=false;btn.textContent='ابنِ ✦'}
+}
+$$('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#modes button').forEach(x=>x.classList.toggle('on',x===b));$('#aibox').style.display=mode==='ai'?'block':'none'});
+
+
+/* ===== preview error hook + one auto-fix ===== */
+const HOOK='<script>addEventListener("error",function(e){parent.postMessage({arkinErr:String(e.message||"error")},"*")});addEventListener("unhandledrejection",function(e){parent.postMessage({arkinErr:String(e.reason)},"*")})<\/script>';
+function hook(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+HOOK):HOOK+h}
+addEventListener('message',async e=>{
+ if(!cur||e.source!==$('#fr').contentWindow||!e.data||!e.data.arkinErr)return;
+ const msg=String(e.data.arkinErr).slice(0,300);const st=$('#edst');
+ if(!cur.ai||cur.fixTries>=1||cur.fixing){st.textContent='⚠ خطأ في المعاينة: '+msg;return}
+ if(!chainList().some(r=>getKey(r.p)))return;
+ cur.fixing=true;st.textContent='⚠ خطأ في المعاينة: '+msg+'\nبحاول أصلّحه تلقائيًا (مرة واحدة)…';
+ try{
