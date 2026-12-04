@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.50</span>
+  <span class="vtag">v9.50.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2081,7 +2081,7 @@ const spN=Math.max(0,Math.min(1,(sp-20)/14));spdM.opacity=spN*.55;VGN.style.opac
 for(const pd of PEDS){pd.p+=pd.dir*pd.sp*dt;if(pd.p>CT.span/2+6)pd.p=-CT.span/2-6;if(pd.p<-CT.span/2-6)pd.p=CT.span/2+6;pd.av.vel.x=pd.horiz?pd.dir*pd.sp:0;pd.av.vel.z=pd.horiz?0:pd.dir*pd.sp;pd.av.position.x=pd.horiz?pd.p:pd.ln+pd.off;pd.av.position.z=pd.horiz?pd.ln+pd.off:pd.p}
 const up=new THREE.Vector3(0,1,0).applyQuaternion(q);flipT=up.y<.25?flipT+dt:0;if(flipT>2){reset();flipT=0;eng.toast('اتعدّلت العربية')}
 if(cb.position.y<-10){cb.position.set(0,2.5,0);cb.quaternion.setFromEuler(0,0,0);cb.velocity.set(0,0,0);cb.angularVelocity.set(0,0,0)}
-const ff=f.clone();ff.y=0;ff.normalize();const want=new THREE.Vector3(chassis.position.x-ff.x*11,chassis.position.y+5.5,chassis.position.z-ff.z*11);camP.lerp(want,1-Math.exp(-3*dt));eng.camera.position.copy(camP);eng.camera.lookAt(chassis.position.x,chassis.position.y+1,chassis.position.z);CRL+=(Math.max(-.07,Math.min(.07,-rv*.006))-CRL)*Math.min(1,dt*4);eng.camera.rotateZ(CRL);
+const ff=f.clone();ff.y=0;ff.normalize();const want=new THREE.Vector3(chassis.position.x-ff.x*11,chassis.position.y+5.5,chassis.position.z-ff.z*11);camP.lerp(want,1-Math.exp(-3*dt));eng.camera.position.copy(camP);eng.camera.lookAt(chassis.position.x,chassis.position.y+1,chassis.position.z);CRL+=(Math.max(-.1,Math.min(.1,-rv*.02))-CRL)*Math.min(1,dt*4);eng.camera.rotateZ(CRL);
 if(shakeT>0){shakeT-=dt;eng.camera.position.x+=(rnd()-.5)*shakeT*1.6;eng.camera.position.y+=(rnd()-.5)*shakeT*1.2}
 if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
 if(chainT>0&&!driftOn){chainT-=dt;if(chainT<=0)chainN=0}
