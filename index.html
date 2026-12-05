@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.59</span>
+  <span class="vtag">v9.59.1</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2061,7 +2061,7 @@ if(tr.ot===3&&Math.abs(tr.curOff-tr.off)<.1){tr.ot=0;tr.curOff=tr.off}}}
 for(const tr of TRF){tr.p+=tr.dir*tr.sp*dt;if(tr.p>CT.span/2+8)tr.p=-CT.span/2-8;if(tr.p<-CT.span/2-8)tr.p=CT.span/2+8;if(tr.horiz)tr.g.position.set(tr.p,0,tr.ln+tr.curOff);else tr.g.position.set(tr.ln+tr.curOff,0,tr.p)}
 for(const tr of TRF){const bl=(tr.ot===1||tr.ot===3)&&Math.sin(t*12)>0,on=tr.sig>0?1:0;tr.ind[on].color.setHex(bl?0xffb020:0x2a1f08);tr.ind[1-on].color.setHex(0x2a1f08)}
 if(sirenT>0){sirenT-=dt;if(barG.parent!==null&&barG.parent===eng.scene)barG.removeFromParent();if(!barG.parent){let bq=null,bd3=1e9;for(const tr of TRF){const dq=tr.g.position.distanceTo(chassis.position);if(dq<bd3){bd3=dq;bq=tr}}if(bq)bq.g.add(barG)}barG.visible=true;const sph=Math.sin(t*13)>0;sirR.color.setHex(sph?0xff2a2a:0x401010);sirB2.color.setHex(sph?0x101040:0x2a6cff);sirP.visible=true;sirM.color.setHex(sph?0xff2a2a:0x2a6cff);sirM.opacity=.42+.2*Math.sin(t*26);const bp2=barG.parent;sirP.position.set(bp2.position.x,.07,bp2.position.z)}else if(barG.visible){barG.visible=false;sirP.visible=false;barG.removeFromParent()}
-pgp.position.set(chassis.position.x+f.x*6.5,.07,chassis.position.z+f.z*6.5);hlS+=(cb.angularVelocity.y*.055-hlS)*Math.min(1,dt*5);pgp.rotation.y=Math.atan2(f.x,f.z)+hlS;
+pgp.position.set(chassis.position.x+f.x*6.5,.07,chassis.position.z+f.z*6.5);hlS+=(Math.max(-.45,Math.min(.45,cb.angularVelocity.y*.16))-hlS)*Math.min(1,dt*5);pgp.rotation.y=Math.atan2(f.x,f.z)+hlS;
 UG.position.set(chassis.position.x,.06,chassis.position.z);UG.rotation.y=Math.atan2(f.x,f.z);
 {const umt=UG.material;if(umt)umt.opacity=.45+.15*Math.sin(t*6)+(driftOn?.4:0)}
 for(const tr of TRF){tr.pool.position.set(tr.g.position.x+(tr.horiz?tr.dir*6:0),.06,tr.g.position.z+(tr.horiz?0:tr.dir*6));tr.pool.rotation.y=tr.g.rotation.y}
