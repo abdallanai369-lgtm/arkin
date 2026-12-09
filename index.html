@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.139</span>
+  <span class="vtag">v9.140</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2586,7 +2586,8 @@ async function gh(tok,path,opt){
 async function publish(){
  if(!cur){toast('مفيش مشروع تنشره','bad');return}
  const tok=($('#pubTok')&&$('#pubTok').value.trim())||getKey('github');
- if(!tok){toast('محتاج GitHub token','bad');$('#pubTok')&&$('#pubTok').focus();return}
+ if(!tok){toast('محتاج مفتاح GitHub الأول','bad');$('#pubTok')&&$('#pubTok').focus();
+  const bs=$('#pubSt');if(bs)bs.textContent='محتاج مفتاح GitHub الأول.\nضيفه في الخانة اللي فوق (أو من الإعدادات) وبعدها اضغط نشر تاني.';return}
  const repoName=(($('#pubRepo')&&$('#pubRepo').value.trim())||'arkin-sites').replace(/[^A-Za-z0-9._-]/g,'-');
  const st=$('#pubSt'),lk=$('#pubLink'),L=[];const say=t=>{L.push(t);st.textContent=L.join('\n')};
  lk.innerHTML='';const btn=$('#pubBtn');btn.disabled=true;
@@ -2613,7 +2614,14 @@ async function publish(){
   lk.innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:#ff8a80">'+url+'</a>';
   say(up?'✓ الرابط شغال وعام لأي حد معاه الرابط.':'⚠ الملف اترفع، بس الرابط لسه مش جاهز. جرّب بعد دقيقة.');
   toast(up?'اتنشر ✓':'اترفع، الرابط لسه بينشر',up?'ok':'bad');
- }catch(e){say('✗ النشر ماحصلش. جرّب تاني.');toast('النشر ماحصلش. جرّب تاني بعد شوية.','bad')}
+ }catch(e){
+  const m=String((e&&e.message)||'');
+  say('✗ النشر ماحصلش'+(m?': '+m:''));
+  if(/مرفوض|HTTP 40[13]/.test(m))say('الخطوة الجاية: راجع مفتاح GitHub في الإعدادات، ولازم يكون معاه صلاحية public_repo.');
+  else if(/HTTP 422/.test(m))say('الخطوة الجاية: اسم المستودع مش صالح أو مستخدم، جرّب اسم تاني.');
+  else if(/HTTP 404/.test(m))say('الخطوة الجاية: المفتاح مش شايف المستودع. اتأكد من اسم المستودع ومن صلاحية المفتاح.');
+  else say('الخطوة الجاية: اتأكد إن النت شغال وجرّب تاني بعد شوية.');
+  toast('النشر ماحصلش — السبب والخطوة الجاية مكتوبين في الصندوق','bad')}
  finally{btn.disabled=false}
 }
 if($('#btnPub'))$('#btnPub').onclick=()=>{if(!cur){toast('ابنِ مشروع الأول','bad');return}openModal('pubModal')};
