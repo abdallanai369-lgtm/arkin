@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.134</span>
+  <span class="vtag">v9.135</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -788,7 +788,7 @@ class ArkinEngine{
     this.keys=new Set();this.stick={x:0,y:0};this._jump=false;
     addEventListener('keydown',e=>{this.keys.add(e.code);if(e.code==='Space'){if(!this._jumpHeld)this._jump=true;this._jumpHeld=true;e.preventDefault()}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyK')this._dash=true;if(e.code==='KeyR'&&this.onRestart)this.onRestart();if(e.code==='KeyH')this.helpToggle();if(e.code==='KeyM'&&this.onMenu)this.onMenu()});
     addEventListener('keyup',e=>{this.keys.delete(e.code);if(e.code==='Space')this._jumpHeld=false});
-    this.vol=.8;this._scale=this._mob?.85:1;this._mixers=[];this.gp={x:0,y:0};this.sens=1;this.reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.vol=.8;this._scale=this._mob?.85:1;this._scale0=this._scale;this._mixers=[];this.gp={x:0,y:0};this.sens=1;this.reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
     try{const S=JSON.parse(localStorage.getItem('arkin_set')||'{}');if(S.vol!=null)this.vol=S.vol;if(S.sens!=null)this.sens=S.sens;if(S.reduce!=null)this.reduce=S.reduce;if(S.quality)this.quality=S.quality;if(S.gfxMode)this.gfxMode=S.gfxMode}catch(e){}if(this.gfxMode!=='auto')this._gfx=this.gfxMode;
     let org=null,jid=null;
     c.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
@@ -1070,12 +1070,21 @@ music(on,o={}){this._musOn=!!on;clearInterval(this._mi);const m=document.getElem
   _applyGfx(force){let g=force||this.gfxMode||'auto';if(g==='auto')g=this._mob?'med':'high';this._gfx=g;this.renderer.shadowMap.type=g==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;this.renderer.toneMapping=g==='low'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;this.sun.shadow.mapSize.set(g==='high'?2048:1024,g==='high'?2048:1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}this.shadows(g!=='low'&&this._shOn,true);this._swapMats();try{this.renderer.compile(this.scene,this.camera)}catch(e){}this.env(this._gfx==='high'&&this._envOn!==false)},
   shake(a=.5){if(!this.reduce)this._sh=Math.max(this._sh||0,a)},
   vib(ms){if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(ms)}catch(e){}},
-  _autoq(fps){if(this.quality!=='auto'||this.paused)return;this._low=fps<45?(this._low||0)+1:0;if(this._low<2)return;this._low=0;const auto=this.gfxMode==='auto';
+  _autoq(fps){if(this.quality!=='auto'||this.paused)return;
+    const lo=fps<45;this._low=lo?(this._low||0)+1:0;this._hi=lo?0:(this._hi||0)+1;
+    if(this._low>=2){this._low=0;this._hi=0;this._down();return}
+    if(this._hi>=10&&(this._ups||0)<3){this._hi=0;this._ups=(this._ups||0)+1;this._up()}},
+  _down(){const auto=this.gfxMode==='auto';
     if(this._scale>.7){this._scale=Math.max(.7,+(this._scale-.15).toFixed(2));this.resize();this.toast('خفّضنا الدقة تلقائيًا عشان السلاسة')}
     else if(auto&&this._gfx==='high'){this._applyGfx('med');this.toast('خفّضنا الجرافيكس تلقائيًا عشان السلاسة')}
     else if(this.renderer.shadowMap.enabled){this.shadows(false,true);this.toast('قفلنا الظلال مؤقتًا عشان السلاسة')}
     else if(this._scale>.4){this._scale=Math.max(.4,+(this._scale-.15).toFixed(2));this.resize()}
     else if(auto&&this._gfx!=='low'){this._applyGfx('low');this.toast('اشتغل وضع الجرافيكس المنخفض تلقائيًا')}},
+  _up(){const auto=this.gfxMode==='auto';
+    if(auto&&this._gfx==='low'){this._applyGfx('med');return}
+    if(!this.renderer.shadowMap.enabled&&this._shOn){this.shadows(true,true);return}
+    if(auto&&this._gfx==='med'){this._applyGfx('high');return}
+    if(this._scale<(this._scale0||1)){this._scale=Math.min(this._scale0||1,+(this._scale+.15).toFixed(2));this.resize()}},
   _poll(){const g=(navigator.getGamepads?navigator.getGamepads():[])||[];let p=null;for(const x of g)if(x){p=x;break}
     if(!p){this.gp.x=this.gp.y=0;if(this._ga){this._ga=false;this._jumpHeld=false}return}
     const dz=v=>Math.abs(v)<.2?0:v;this.gp.x=dz(p.axes[0]||0);this.gp.y=dz(p.axes[1]||0);
