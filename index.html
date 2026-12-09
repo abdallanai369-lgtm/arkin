@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.138</span>
+  <span class="vtag">v9.139</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2300,8 +2300,31 @@ function hook(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+HOO
 function setPreview(html){
  const f=$('#fr');if(!f)return;
  $('#pvEmpty').style.display='none';f.style.display='block';
+ pvClear();
  f.onload=function(){try{f.contentWindow.postMessage({arkinActive:location.hash==='#studio'},'*')}catch(e){}};
  f.srcdoc=hook(html);
+ pvWatch();
+}
+let __pvT=0,__pvI=0;
+function pvClear(){clearTimeout(__pvT);clearInterval(__pvI);const d=document.getElementById('pvStuck');if(d)d.remove()}
+function pvRunning(){try{const e=$('#fr').contentWindow.__eng;return !!(e&&e.t>0.5)}catch(x){return false}}
+function pvWatch(){
+ clearTimeout(__pvT);clearInterval(__pvI);
+ __pvT=setTimeout(function(){
+  if(!cur||cur.kind!=='js'||pvRunning())return;
+  const st=$('#pvStage');if(!st||document.getElementById('pvStuck'))return;
+  if(getComputedStyle(st).position==='static')st.style.position='relative';
+  const d=document.createElement('div');d.id='pvStuck';
+  d.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(7,4,10,.93);color:#f7f1ef;font:600 15px Cairo,system-ui,Tahoma;z-index:6;direction:rtl';
+  const h=document.createElement('div');h.textContent='المعاينة ما اشتغلتش';
+  const p=document.createElement('div');p.style.cssText='font:400 13px Cairo,system-ui,Tahoma;color:#a99b9b;max-width:290px;line-height:1.8';
+  p.textContent='اللعبة ما بدأتش في الوقت المتوقع. جرّب تحدّث المعاينة، ولو فضلت واقفة اطلب مني أبنيها تاني.';
+  const b=document.createElement('button');b.textContent='حدّث المعاينة';
+  b.style.cssText='background:#ff2d2d;color:#fff;border:0;border-radius:10px;padding:9px 16px;font:700 14px Cairo,system-ui,Tahoma;cursor:pointer';
+  b.onclick=function(){if(cur)setPreview(cur.html)};
+  d.appendChild(h);d.appendChild(p);d.appendChild(b);st.appendChild(d);
+  __pvI=setInterval(function(){if(pvRunning()){const x=document.getElementById('pvStuck');if(x)x.remove();clearInterval(__pvI)}},1500);
+ },12000);
 }
 function pvMeta(){
  if(!cur){return}
