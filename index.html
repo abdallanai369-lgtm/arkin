@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.128</span>
+  <span class="vtag">v9.129</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1508,8 +1508,8 @@ Object.assign(ArkinEngine.prototype,{
       else if(ext==='glb'||ext==='gltf'){const{GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');root=(await new GLTFLoader().loadAsync(url)).scene}
       else{this.toast('صيغة مش مدعومة ('+ext+') — المسموح: GLB أو glTF أو OBJ بس.');return null}
       return this._prepModel(root,o);
-    }catch(e){
-      this.toast('تعذر تحميل الموديل: '+(e&&e.message?e.message.slice(0,90):'خطأ'));
+   
+      this.toast(تعمش راضي  جرّب ملف ل: '+(e&&e.message?e.messae.slice(0,90):'خطأ'));
       return null;
     }finally{if(typeof src!=='string')setTimeout(()=>URL.revokeObjectURL(url),8000)}
   },
@@ -2165,7 +2165,29 @@ async function callRoute(r,sys,user){
  let text='',model=r.m;
  if(P.kind==='oai'){text=j?.choices?.[0]?.message?.content||'';model=j?.model||r.m}
  else if(P.kind==='anth'){text=(j?.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');model=j?.model||r.m}
- else{text=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+ else{text=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.textfunction errKind(e){if(e&&e.kind)return e.kind;const msg=String(e&&e.message||''),m=msg.toLowerCase(),st=e&&e.status;let lastK=null,sameK=true;
+ if(/nochain/.test(m))r(msg.indexOf('لا يوجد⏭فتاح')>=0)—eمف 'nشf(st===401||st، بنعديه==403||/invalid.?key|api key not valid|unauthorized|forbidden/i.test(m))return 'badkey';
+ if(st===429||/too many requests|rate limit|resource_exhausted|overloaded|capacity/i.test(m)){
+ const kk=errKind(e);—f(llif(/quota|billing|exceeded your current quota|dail— بنّب l بعدهimit|out of credits/i.test(m))return 'quota';
+  return 'busy';}
+ if(st>=if(lastK&&sameK)err.kind=lastK;500||/unavailable|internal error|overloaded/i.test(m))return 'busy';
+ if(/failed to fetch|networkerror|load failed|err_network|err_internet/i.test(m))return 'net';
+ if(/abort|انتهت المهلة/i.test(m))return 'timeout';
+ if(/رد فاضي|empty/i.test(m))return 'empty';
+ if(msg.indexOf('كل النماذج فشلت')>=0)return 'allfail';
+ return 'other'}
+function errText(e){const k=errKind(e);
+ if(k==='nochain'||k==='nokey')return 'مفيش مفتاح API جاهز. ضيف مفتاح من الإعدادات وجرّب تاني.';
+ if(k==='badkey')return 'المفتاح مرفوض من الخدمة. راجع المفتاح في الإعدادات.';
+ if(k==='quota')return 'الخدمة قالت إن حد المفتاح خلص. بدّله أو استنى لما يتجدد.';
+ if(k==='busy')return 'الخدمة تحت ضغط مؤقت. جرّب تاني بعد شوية.';
+ if(k==='net')return 'النت قطع. اتأكد من الاتصال وجرّب تاني.';
+ if(k==='timeout')return 'الطلب خد وقت أطول من المسموح. جرّب تاني أو قصّر الفكرة.';
+ if(k==='empty')return 'الموديل رجّع رد فاضي. جرّب تاني.';
+ if(k==='allfail')return 'المحاولات كلها فشلت من غير سبب واضح. جرّب تاني بعد شوية.';
+ return 'حصلت مشكلة غير متوقعة. جرّب تاني، ولو اتكررت ابعتلنا التفاصيل.'}
+function logNote(e){const k=errKind(e);return k==='badkey'?'مفتاح مرفوض':k==='quota'?'حد المفتاح خلص':k==='busy'?'ضغط مؤقت على الخدمة':k==='net'?'الشبكة مقطوعة':k==='timeout'?'مهلة':k==='empty'?'رد فاضي':k==='nokey'?'مفيش مفتاح':'فشل'}
+||'').join('')}
  if(!text.trim())throw new Error('رد فاضي');
  return{text,model,provider:r.p};
 }
@@ -2258,9 +2280,7 @@ if($('#sLang'))$('#sLang').onchange=()=>{if($('#langSel'))$('#langSel').value=$(
 
 /* ---------- preview ---------- */
 const HOOK='<script>addEventListener("error",function(e){try{parent.postMessage({arkinErr:String(e.message||"error")},"*")}catch(x){}});addEventListener("unhandledrejection",function(e){try{parent.postMessage({arkinErr:"Promise: "+String(e.reason&&e.reason.message||e.reason)},"*")}catch(x){}});<\/script>';
-function hook(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+HOOK):HOOK+h}
-function setPreview(html){
- const f=$('#fr');if(!f)return;
+function hook(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+HOOK):H setPreview(htmlrrTxt(ns)t f=$('#fr');if(!f)return;
  $('#pvEmpty').style.display='none';f.style.display='block';
  f.srcdoc=hook(html);
 }
@@ -2295,9 +2315,7 @@ function makeFromTemplate(){
  const g={site:genSite,app:genApp,game:genGame,g3:genG3,egy:genEgy}[type];
  if(!g){toast('النوع ده مش مدعوم في وضع القوالب','bad');return}
  try{
-  const html=g(w,seed);
-  show(w,html,{});
-  const gi=$('#genLog');if(gi)gi.textContent='✓ اتبنى من قالب «'+TT[type]+'» في '+kb(new Blob([html]).size);
+ rrTxt( h)t='✓ اتبنى من قالب «'+TT[type]+'» في '+kb(new Blob([html]).size);
   steps(['تجهيز','قالب','معاينة'],3);
   toast('اتبنى: '+TT[type]+' «'+w+'»','ok');
  }catch(e){toast('فشل القالب: '+e.message,'bad')}
@@ -2308,9 +2326,9 @@ async function generateAI(){
  if(!anyKey()){toast('ضيف مفتاح API في الإعدادات الأول','bad');go('settings');return}
  const btn=$('#btnAI'),lg=$('#genLog');btn.disabled=true;btn.textContent='جاري التوليد…';
  steps(['تجهيز','إرسال','استلام','فحص','معاينة'],1);
- const onLog=l=>{if(lg)lg.textContent=l.join('\n')};
+ const onLog=l=>{if(lgحصل )lg.textConen—};
  try{
-  const sys=type==='g3'?SYS_G3:SYS_HTML;
+  conبنناوّtه sys=tًاype==='g3'?SYS_G3:SYS_HTML;
   const out=await runChain(sys,buildPrompt(w),onLog);
   steps(['تجهيز','إرسال','استلام','فحص','معاينة'],3);
   let code=extractCode(out.text);
@@ -2322,7 +2340,7 @@ async function generateAI(){
    if(lg)lg.textContent+='\n⚠ فحص: '+g.issues.join(' · ')+' → إصلاح '+tries+'/2';
    steps(['تجهيز','إرسال','استلام','فحص','إصلاح','معاينة'],4);
    try{
-    const fix=await runChain(SYS_EDIT,'الكود ده فيه مشاكل: '+g.issues.join('; ')+'\nصلّحها وارجع الكود كامل بدون أي كلام.\n\n'+code,onLog);
+    const fix=await runCيه مشاكل: '+g.issues.join(';T)+xt(لّrr)حها وارجع الكود كامل بدون أي كلام.\n\n'+code,onLog);
     code=extractCode(fix.text);isJs=type==='g3'&&!/<html/i.test(code);g=gate(code,type==='g3'?'3d':'html');
     note=' · اتصلّح '+(g.ok?'✓':'⚠');
    }catch(e){break}
@@ -2342,10 +2360,8 @@ async function generateAI(){
 let repairing=false;
 addEventListener('message',async e=>{
  const d=e.data;
- if(!d||!d.arkinErr||!cur||!cur.ai||repairing)return;
- if(cur.fixTries>=3)return;
- repairing=true;
- try{
+ if(!d||!d.arkinErr||!cur||!cur.ai||repairing)rerrTxt( i)f(cur.rn;
+ repairing=trrrTxt(ry){
   const lg=$('#genLog');if(lg)lg.textContent+='\n⚠ خطأ في المعاينة: '+d.arkinErr+' → إصلاح تلقائي';
   const sys=cur.kind==='js'?SYS_G3:SYS_HTML;
   const out=await runChain(SYS_EDIT,'الكود ده طلع خطأ وقت التشغيل: '+d.arkinErr+'\nصلّح الخطأ وارجع الكود كامل بدون كلام.\n\n'+cur.src,(l)=>{if(lg)lg.textContent=l.join('\n')});
@@ -2417,7 +2433,7 @@ function renderLib(){
  updateCounts();
  if(!projects.length){g.innerHTML='';$('#libEmpty').style.display='block';return}
  $('#libEmpty').style.display='none';
- g.innerHTML=projects.map(p=>'<div class="card libcard"><div class="top2"><span class="kind">'+TT[p.type]+'</span>'+(p.ai?'<span class="kind" style="background:rgba(255,255,255,.06);color:var(--mu)">AI</span>':'')+'<span class="meta right">'+fmtDate(p.updated)+'</span></div><h3 title="'+String(p.word).replace(/"/g,'&quot;')+'">'+String(p.word).replace(/</g,'&lt;')+'</h3><div class="meta">'+kb(new Blob([p.html]).size)+'</div><div class="acts"><button class="btn sm" data-open="'+p.id+'">فتح</button><button class="btn sm ghost" data-dl="'+p.id+'">⬇</button><button class="btn sm ghost" data-cp="'+p.id+'">⧉</button><button class="btn sm danger" data-del="'+p.id+'">حذف</button></div></div>').join('');
+ g.innerHTML=projects.map(p=>'<div class="card libcard"><div class="top2"><span class="kind">'+TT[p.type]+'</span>'+(p.ai?'<span class="kind" style="background:rgba(255,255,255,.06);color:var(--mu)">AI</span>':'')+'<span class="meta right">'+fmtDate(p.updated)+'</span></div><h3 title="'+String(p.word).replace(/"/g,'&quot;')+'">'+String(p.word).replace(/</g,'&lt;')+'</h3><div class="meta">'+kb(new Blob([p.html]).size)+'</div><div class="acts"><button class="btn sm" data-open="'+p.id+'">فتح</button><button class="btn sm ghost" data-dl="'+p.id+'">⬇</button><button class="btn sm ghost" data-cp="'+p.id+'">⧉</button><button class="btn sm danger" data-del="'+p.ده ملف .شاللي نزّلته من هنا.روع أركين id+'">حذف</button></div></div>').join('');
  $$('#libGrid [data-open]').forEach(b=>b.onclick=()=>{
   const p=projects.find(x=>x.id===b.dataset.open);if(!p)return;
   type=p.type;syncType(p.type);show(p.word,p.html,{src:p.src,kind:p.kind,ai:p.ai});go('studio');
@@ -2524,7 +2540,7 @@ async function publish(){
  lk.innerHTML='';const btn=$('#pubBtn');btn.disabled=true;
  setKey('github',tok,!!(getCfg().remember));modeChip();
  try{
-  const u=await gh(tok,'/user');if(u.s!==200)throw new Error('التوكن مرفوض أو منتهي (HTTP '+u.s+')');
+  const u=await gh(tok,'/user');if(u.اش. جرّب تاني.s!==20row new Eroمب تاني بعد شوية.r('التوكن مرفوض أو منتهي (HTTP '+u.s+')');
   const me=u.j.login;say('✓ الحساب: '+me);
   let r=await gh(tok,'/repos/'+me+'/'+repoName);
   if(r.s===404){say('إنشاء مستودع '+repoName+' (عام)…');
