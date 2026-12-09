@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.136</span>
+  <span class="vtag">v9.137</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -904,6 +904,7 @@ class ArkinEngine{
     if(window.ASSETS&&ASSETS.bg)this.background('bg');
     let last=performance.now(),n=0,fl=last;
     const loop=now=>{
+      if(this._off){last=now;requestAnimationFrame(loop);return}
       const dt=Math.min(0.05,(now-last)/1000);last=now;
       this._tick(dt*this._timeScale());
       n++;if(now-fl>500){const f=Math.round(n*1000/(now-fl));this.fpsEl.textContent=f+' FPS · '+this.renderH+'p';this.fps=f;this._autoq(f);n=0;fl=now}
@@ -1070,6 +1071,7 @@ music(on,o={}){this._musOn=!!on;clearInterval(this._mi);const m=document.getElem
   _applyGfx(force){let g=force||this.gfxMode||'auto';if(g==='auto')g=this._mob?'med':'high';this._gfx=g;this.renderer.shadowMap.type=g==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;this.renderer.toneMapping=g==='low'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;this.sun.shadow.mapSize.set(g==='high'?2048:1024,g==='high'?2048:1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}this.shadows(g!=='low'&&this._shOn,true);this._swapMats();try{this.renderer.compile(this.scene,this.camera)}catch(e){}this.env(this._gfx==='high'&&this._envOn!==false)},
   shake(a=.5){if(!this.reduce)this._sh=Math.max(this._sh||0,a)},
   vib(ms){if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(ms)}catch(e){}},
+  setActive(on){this._off=!on},
   _autoq(fps){if(this.quality!=='auto'||this.paused)return;
     const lo=fps<45;this._low=lo?(this._low||0)+1:0;this._hi=lo?0:(this._hi||0)+1;
     if(this._low>=2){this._low=0;this._hi=0;this._down();return}
@@ -2260,6 +2262,7 @@ function go(r){
  if(r==='library')renderLib();
  if(r==='settings')fillSettings();
  if(r==='studio'&&cur&&$('#fr')&&!$('#fr').srcdoc)setPreview(cur.html);
+ const __fr=$('#fr');if(__fr&&__fr.contentWindow)try{__fr.contentWindow.postMessage({arkinActive:r==='studio'},'*')}catch(e){}
 }
 $$('#nav a,#bottomNav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.route)}));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -2291,11 +2294,12 @@ if($('#langSel'))$('#langSel').onchange=()=>{if($('#sLang'))$('#sLang').value=$(
 if($('#sLang'))$('#sLang').onchange=()=>{if($('#langSel'))$('#langSel').value=$('#sLang').value};
 
 /* ---------- preview ---------- */
-const HOOK='<script>addEventListener("error",function(e){try{parent.postMessage({arkinErr:String(e.message||"error")},"*")}catch(x){}});addEventListener("unhandledrejection",function(e){try{parent.postMessage({arkinErr:"Promise: "+String(e.reason&&e.reason.message||e.reason)},"*")}catch(x){}});<\/script>';
+const HOOK='<script>addEventListener("error",function(e){try{parent.postMessage({arkinErr:String(e.message||"error")},"*")}catch(x){}});addEventListener("unhandledrejection",function(e){try{parent.postMessage({arkinErr:"Promise: "+String(e.reason&&e.reason.message||e.reason)},"*")}catch(x){}});addEventListener("message",function(e){var d=e.data;if(!d||typeof d.arkinActive==="undefined")return;try{if(window.__eng&&window.__eng.setActive)window.__eng.setActive(!!d.arkinActive)}catch(x){}});try{parent.postMessage({arkinAsk:1},"*")}catch(x){}<\/script>';
 function hook(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+HOOK):HOOK+h}
 function setPreview(html){
  const f=$('#fr');if(!f)return;
  $('#pvEmpty').style.display='none';f.style.display='block';
+ f.onload=function(){try{f.contentWindow.postMessage({arkinActive:location.hash==='#studio'},'*')}catch(e){}};
  f.srcdoc=hook(html);
 }
 function pvMeta(){
@@ -2376,6 +2380,7 @@ async function generateAI(){
 let repairing=false;
 addEventListener('message',async e=>{
  const d=e.data;
+ if(d&&d.arkinAsk){const __f=$('#fr');if(__f&&__f.contentWindow)try{__f.contentWindow.postMessage({arkinActive:location.hash==='#studio'},'*')}catch(x){}return}
  if(!d||!d.arkinErr||!cur||!cur.ai||repairing)return;
  if(cur.fixTries>=3)return;
  repairing=true;
