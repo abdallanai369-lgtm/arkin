@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.137</span>
+  <span class="vtag">v9.138</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1043,7 +1043,7 @@ music(on,o={}){this._musOn=!!on;clearInterval(this._mi);const m=document.getElem
     const tempo=o.tempo||96,step=60/tempo/4,beat=o.beat!==false,arp=!!o.arp;let i=0;const sc=o.scale||[0,3,5,7,10,12,10,7],prog=o.prog||[0,0,-4,-2];
     const osc=(type,f0,f1,t,dur,vol)=>{const x=ac.createOscillator(),g=ac.createGain();x.type=type;x.frequency.setValueAtTime(f0,t);if(f1!==f0)x.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(Math.max(.0002,vol*(this.vol??.8)),t);g.gain.exponentialRampToValueAtTime(.0004,t+dur);x.connect(g);g.connect(this._musG);x.start(t);x.stop(t+dur+.03)};
     const noise=(t,dur,vol,f,q)=>{const s=ac.createBufferSource();s.buffer=this._nz;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q||1;const g=ac.createGain();g.gain.setValueAtTime(vol*(this.vol??.8),t);g.gain.exponentialRampToValueAtTime(.0004,t+dur);s.connect(fl);fl.connect(g);g.connect(this._musG);s.start(t);s.stop(t+dur+.02)};
-    this._mi=setInterval(()=>{if(this.muted||this.paused||!this._musOn)return;const t=ac.currentTime,st=i%16,bar=(i/16)|0,pr=prog[bar%prog.length];
+    this._mi=setInterval(()=>{if(this.muted||this.paused||this._off||!this._musOn)return;const t=ac.currentTime,st=i%16,bar=(i/16)|0,pr=prog[bar%prog.length];
       if(st%2===0){const n=sc[(i>>1)%8],f=220*Math.pow(2,(n+pr)/12);osc('triangle',f,f,t,step*1.9,.05)}
       if(beat){if(st===0||st===8)osc('sine',120,42,t,.14,.5);if(st===4||st===12)noise(t,.09,.22,1800,.8);noise(t,.035,st%4===2?.09:.04,7000,1.2);if(st%4===0)osc('sawtooth',55*Math.pow(2,pr/12),55*Math.pow(2,pr/12),t,step*3.4,.16)}
       if(arp){const ch=[0,3,7,12],f=220*Math.pow(2,(pr+ch[i%4])/12);osc('square',f,f,t,step*.9,.02)}
@@ -1071,7 +1071,8 @@ music(on,o={}){this._musOn=!!on;clearInterval(this._mi);const m=document.getElem
   _applyGfx(force){let g=force||this.gfxMode||'auto';if(g==='auto')g=this._mob?'med':'high';this._gfx=g;this.renderer.shadowMap.type=g==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;this.renderer.toneMapping=g==='low'?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;this.sun.shadow.mapSize.set(g==='high'?2048:1024,g==='high'?2048:1024);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}this.shadows(g!=='low'&&this._shOn,true);this._swapMats();try{this.renderer.compile(this.scene,this.camera)}catch(e){}this.env(this._gfx==='high'&&this._envOn!==false)},
   shake(a=.5){if(!this.reduce)this._sh=Math.max(this._sh||0,a)},
   vib(ms){if(navigator.vibrate&&!this.reduce)try{navigator.vibrate(ms)}catch(e){}},
-  setActive(on){this._off=!on},
+  setActive(on){this._off=!on;const a=this._ac;if(a){try{if(!on&&a.state==='running')a.suspend();else if(on&&a.state==='suspended')a.resume()}catch(e){}}},
+  audioOff(){return !!(this._ac&&this._ac.state==='suspended')},
   _autoq(fps){if(this.quality!=='auto'||this.paused)return;
     const lo=fps<45;this._low=lo?(this._low||0)+1:0;this._hi=lo?0:(this._hi||0)+1;
     if(this._low>=2){this._low=0;this._hi=0;this._down();return}
