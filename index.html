@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.132</span>
+  <span class="vtag">v9.133</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2250,6 +2250,7 @@ function go(r){
  window.scrollTo({top:0,behavior:'smooth'});
  if(r==='library')renderLib();
  if(r==='settings')fillSettings();
+ if(r==='studio'&&cur&&$('#fr')&&!$('#fr').srcdoc)setPreview(cur.html);
 }
 $$('#nav a,#bottomNav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.route)}));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -2729,6 +2730,15 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- boot ---------- */
+function restoreLast(){
+ try{
+  const last=JSON.parse(localStorage.getItem('arkin2_last')||'null');
+  if(!last||!last.src)return false;
+  const html=last.kind==='js'?wrap3d(last.src,last.w||'مشروع'):last.src;
+  cur={w:last.w||'',html:html,src:last.src,kind:last.kind||'html',hist:[],ai:!!last.ai,fixTries:0,at:Date.now()};
+  renderEd();pvMeta();return true;
+ }catch(e){return false}
+}
 (function boot(){
  syncType('site');
  renderLib();updateCounts();modeChip();
@@ -2736,7 +2746,9 @@ addEventListener('keydown',e=>{
   const last=JSON.parse(localStorage.getItem('arkin2_last')||'null');
   if(last&&last.src){type=last.type||'site';syncType(type);if($('#sWord'))$('#sWord').value=last.w||'';if($('#w'))$('#w').value=last.w||''}
  }catch(e){}
+ const had=restoreLast();
  go(location.hash.slice(1)||'home');
+ if(had&&location.hash==='#studio')setTimeout(function(){if(cur&&$('#fr')&&!$('#fr').srcdoc)setPreview(cur.html)},120);
 })();
 
 </script>
