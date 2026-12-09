@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.135</span>
+  <span class="vtag">v9.136</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1073,7 +1073,7 @@ music(on,o={}){this._musOn=!!on;clearInterval(this._mi);const m=document.getElem
   _autoq(fps){if(this.quality!=='auto'||this.paused)return;
     const lo=fps<45;this._low=lo?(this._low||0)+1:0;this._hi=lo?0:(this._hi||0)+1;
     if(this._low>=2){this._low=0;this._hi=0;this._down();return}
-    if(this._hi>=10&&(this._ups||0)<3){this._hi=0;this._ups=(this._ups||0)+1;this._up()}},
+    if(this._hi>=10&&(this._ups||0)<8){this._hi=0;this._ups=(this._ups||0)+1;this._up()}},
   _down(){const auto=this.gfxMode==='auto';
     if(this._scale>.7){this._scale=Math.max(.7,+(this._scale-.15).toFixed(2));this.resize();this.toast('خفّضنا الدقة تلقائيًا عشان السلاسة')}
     else if(auto&&this._gfx==='high'){this._applyGfx('med');this.toast('خفّضنا الجرافيكس تلقائيًا عشان السلاسة')}
