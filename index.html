@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.133</span>
+  <span class="vtag">v9.134</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2517,7 +2517,12 @@ if($('#testChain'))$('#testChain').onclick=async()=>{
   const r=await runChain('أنت مساعد مختصر. رد بكلمة واحدة.',"رد بكلمة: تم",l=>{out.textContent=l.join('\n')});
   out.textContent+='\n\n✓ نجح: '+r.model+' ('+PROV[r.provider].n+') في '+Math.round(performance.now()-t0)+'ms\nالرد: '+r.text.trim().slice(0,80);
   toast('السلسلة شغالة ✓','ok');
- }catch(e){out.textContent+='\n\n✗ فشلت كل النماذج: '+e.message+'\n'+((e.log||[]).join('\n'));toast('السلسلة مش شغالة','bad')}
+ }catch(e){
+  const why=errText(e);
+  const rows=(e.log||[]).filter(x=>x.indexOf('✗')>=0||x.indexOf('⏭')>=0).join('\n');
+  out.textContent+='\n\n✗ '+why+(rows?'\n'+rows:'')+'\nالخطوة الجاية: راجع المفتاح أو جرّب مزوّد تاني من السلسلة.';
+  toast(why,'bad');
+ }
 };
 if($('#dataExport'))$('#dataExport').onclick=()=>{
  if(!projects.length){toast('مفيش مشاريع','bad');return}
