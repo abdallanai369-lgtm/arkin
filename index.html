@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.130</span>
+  <span class="vtag">v9.131</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -1509,7 +1509,7 @@ Object.assign(ArkinEngine.prototype,{
       else{this.toast('صيغة مش مدعومة ('+ext+') — المسموح: GLB أو glTF أو OBJ بس.');return null}
       return this._prepModel(root,o);
     }catch(e){
-      this.toast('تعذر تحميل الموديل: '+(e&&e.message?e.message.slice(0,90):'خطأ'));
+      this.toast('الموديل مش راضي يتحمّل. جرّب ملف تاني أو حدّث الصفحة.');
       return null;
     }finally{if(typeof src!=='string')setTimeout(()=>URL.revokeObjectURL(url),8000)}
   },
@@ -2169,15 +2169,39 @@ async function callRoute(r,sys,user){
  if(!text.trim())throw new Error('رد فاضي');
  return{text,model,provider:r.p};
 }
+function errKind(e){if(e&&e.kind)return e.kind;const msg=String(e&&e.message||''),m=msg.toLowerCase(),st=e&&e.status;
+ if(/nochain/.test(m))return 'nochain';
+ if(msg.indexOf('لا يوجد مفتاح')>=0)return 'nokey';
+ if(st===401||st===403||/invalid.?key|api key not valid|unauthorized|forbidden/i.test(m))return 'badkey';
+ if(st===429||/too many requests|rate limit|resource_exhausted|overloaded|capacity/i.test(m)){
+  if(/quota|billing|exceeded your current quota|daily limit|out of credits/i.test(m))return 'quota';
+  return 'busy';}
+ if(st>=500||/unavailable|internal error|overloaded/i.test(m))return 'busy';
+ if(/failed to fetch|networkerror|load failed|err_network|err_internet/i.test(m))return 'net';
+ if(/abort|انتهت المهلة/i.test(m))return 'timeout';
+ if(/رد فاضي|empty/i.test(m))return 'empty';
+ if(msg.indexOf('كل النماذج فشلت')>=0)return 'allfail';
+ return 'other'}
+function errText(e){const k=errKind(e);
+ if(k==='nochain'||k==='nokey')return 'مفيش مفتاح API جاهز. ضيف مفتاح من الإعدادات وجرّب تاني.';
+ if(k==='badkey')return 'المفتاح مرفوض من الخدمة. راجع المفتاح في الإعدادات.';
+ if(k==='quota')return 'الخدمة قالت إن حد المفتاح خلص. بدّله أو استنى لما يتجدد.';
+ if(k==='busy')return 'الخدمة تحت ضغط مؤقت. جرّب تاني بعد شوية.';
+ if(k==='net')return 'النت قطع. اتأكد من الاتصال وجرّب تاني.';
+ if(k==='timeout')return 'الطلب خد وقت أطول من المسموح. جرّب تاني أو قصّر الفكرة.';
+ if(k==='empty')return 'الموديل رجّع رد فاضي. جرّب تاني.';
+ if(k==='allfail')return 'المحاولات كلها فشلت من غير سبب واضح. جرّب تاني بعد شوية.';
+ return 'حصلت مشكلة غير متوقعة. جرّب تاني، ولو اتكررت ابعتلنا التفاصيل.'}
+function logNote(e){const k=errKind(e);return k==='badkey'?'مفتاح مرفوض':k==='quota'?'حد المفتاح خلص':k==='busy'?'ضغط مؤقت على الخدمة':k==='net'?'الشبكة مقطوعة':k==='timeout'?'مهلة':k==='empty'?'رد فاضي':k==='nokey'?'مفيش مفتاح':'فشل'}
 async function runChain(sys,user,onLog){
- const ch=chainList();if(!ch.length)throw new Error('NOCHAIN');const log=[];
+ const ch=chainList();if(!ch.length)throw new Error('NOCHAIN');const log=[];let lastK=null,sameK=true;
  for(const r of ch){
-  if(!getKey(r.p)){log.push((PROV[r.p]?.n||r.p)+' · '+r.m+' → تخطّي (لا يوجد مفتاح)');onLog&&onLog(log);continue}
+  if(!getKey(r.p)){log.push('⏭ '+r.m+' — مفيش مفتاح، بنعديه');onLog&&onLog(log);continue}
   onLog&&onLog(log.concat(['⏳ '+r.m+' …']));
   try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m);onLog&&onLog(log);out.log=log;return out}
-  catch(e){log.push('✗ '+r.m+' → '+(e.name==='AbortError'?'انتهت المهلة':e.message)+' → التالي');onLog&&onLog(log)}
+  catch(e){const kk=errKind(e);if(lastK&&kk!==lastK)sameK=false;lastK=kk;log.push('✗ '+r.m+' — '+logNote(e)+' — بنجرّب اللي بعده');onLog&&onLog(log)}
  }
- const err=new Error('كل النماذج فشلت');err.log=log;throw err;
+ const err=new Error('كل النماذج فشلت');err.log=log;if(lastK&&sameK)err.kind=lastK;throw err;
 }
 const SYS_HTML='You are the code generator inside Arkin. Reply with ONE complete, self-contained HTML file (inline CSS and JS, no build step, no external libraries). Modern, polished, responsive design. User-facing text in Arabic (RTL) unless asked otherwise. The result must run as-is. Output ONLY the code inside a single ```html block, with no explanation.';
 const SYS_G3='You write games for Arkin Engine, a small web 3D engine on three.js. Reply with ONLY JavaScript (module body) inside one ```js block, no HTML. Globals already available: THREE (three.js r160) and Arkin. API: const eng=new Arkin.Engine({background:0x0a0a14}); eng.box({size:[w,h,d],color,pos:[x,y,z],static:true|false,body:true|false,emissive,glow}) and eng.sphere({r,color,pos,body:true}) return THREE meshes. Static boxes are solid colliders. Meshes created with body:true get .vel (THREE.Vector3), .grounded and gravity plus collision against static boxes. eng.axis() returns {x,y} from WASD/arrows/touch (y positive = backward). eng.jump() returns true once per press. eng.onUpdate((dt,t)=>{}) per frame. eng.follow(mesh,[ox,oy,oz]) follows with the camera. eng.hud(htmlString) sets the on-screen text (Arabic). eng.scene, eng.camera, eng.sun are available for extras. Extras: eng.sfx(\'coin\'|\'jump\'|\'hit\'|\'win\'|\'lose\') plays a beep, eng.music(true,{arp:true,tempo:110}) starts a layered procedural music loop - melody, bass and drums by default, arp adds a fast arpeggio, eng.music(false) stops it, eng.burst(pos,color,n) makes particles, eng.banner(title,sub) shows an end screen with a replay button, eng.best(key,score) returns the saved best score, eng.chase(mesh,target,speed) moves a body mesh toward a target and returns the distance, eng.mover(staticBox,\'x\'|\'y\'|\'z\',range,speed) makes a static platform oscillate and carry the player. Shapes and characters: eng.shape({type:\'box\'|\'sphere\'|\'cylinder\'|\'cone\'|\'torus\'|\'gem\'|\'crystal\'|\'capsule\',r,size,color,pos,static,body}), eng.avatar(\'robot\'|\'car\'|\'rocket\'|\'cat\'|\'ghost\'|\'ball\',{color,pos}) makes a multi-part character that is a physics body and animates itself with speed - limb swing, rolling wheels, tail wag, ghost bob, flickering rocket flame, eng.pickup(\'coin\'|\'gem\'|\'crystal\',pos) makes a collectible, eng.scenery(\'tree\'|\'house\'|\'pillar\'|\'rock\'|\'cloud\',x,z,scale) adds scenery, eng.sky(topColor,bottomColor) sets a gradient sky. City: eng.city({blocks:4,block:26,roadW:11,tall:true,lit:.6,glow:1.1,hole:0,seed:7}) builds a procedural city - road-grid ground, buildings with lit windows, street lamps; returns {buildings,span,ground}; hole (world units) keeps that radius around the center free of buildings and lamps; traffic lights with soft glow halos and rooftop antennas with blinking lights are added automatically (disable with signals:false / roof:false), plus zebra crossings at intersections and glowing shop awnings on building faces (disable with crossings:false / awnings:false). Props: eng.prop(name,{pos:[x,y,z],rotY}) spawns a procedural low-poly street prop - palm, lamp, bench, cone or barrier (name as a double-quoted string); pos is the prop center, geometries and materials are cached and shared. The level editor offers these props as placeable pieces. The night-city car template includes headlight beams, brake-reactive taillights drift skid marks ambient two-way traffic with headlights pedestrians walking the sidewalks and boost exhaust particles, headlight light pools on the asphalt, gently breathing window lights, collision sparks with impact camera shake, a speed-reactive engine hum, coin magnetism, a pickup combo counter, near-miss bonuses, drift scoring with chain multipliers, a live meter and skid audio, falling rain with a wet-asphalt sheen, rain sound and pulsing neon reflections on the asphalt, a pink neon underglow that flares while drifting, traffic cars that overtake slower ones when the oncoming lane is clear, flashing an amber turn signal on the side they merge toward, brake lights that flare red with a red glow on the wet asphalt when you tailgate the car ahead, a distant skyline silhouette glowing on the horizon, mirrored light streaks on the wet road under every street lamp, glowing boost pads that fire a speed burst with a camera kick and a whoosh, a red and blue light bar that starts flashing on the nearest traffic car after a long drift chain, dark puddles on the road with slow rain ripples, speed streaks that whip past the camera at high speed, neon shop signs that stutter on one by one when the run starts, twinkling windows on the distant skyline, brighter headlight pools on the asphalt, a dark screen-edge vignette that deepens at high speed, a gentle camera roll when sliding sideways, a soft lens-flare glow on the nearest street lamp, tyre smoke puffs while drifting, pedestrians carrying umbrellas and casting soft contact shadows, car paint that picks up the colour of the nearest neon sign, rain splash rings bursting on the asphalt around the car, a fine spray of water kicked up behind the rear wheels at speed, headlight pools that sweep with the steering, a red brake glow pooling on the road behind the car, an exhaust puff at ignition, a faint idle wisp from the exhaust, soft light shafts under the street lamps, brighter and denser rain rings on the wet road, taillight bloom when braking, amber hazard flashers after the car sits still for a few seconds, headlight bloom at the front lamps, an amber indicator glow ticking on the road beside a merging traffic car, two soft headlight beams that glow through the rain ahead of the car, a slow warm city-glow haze along the horizon, a small camera kick when the car lands hard, slow clouds drifting across the night sky, distant lightning flickering across the sky with a warm afterglow and a distant thunder rumble, brighter rain splash rings, a low ground-fog band drifting over the road, a higher layer of thin clouds drifting above them, a warm pool of headlight on the road ahead, a red brake glow behind the car when you brake, thicker low clouds that slowly brighten and dim across the sky, long neon reflections streaking on the wet road, rain motes sparkling in the headlight beams, wide neon pools that slowly breathe on the road under the shop signs, neon lane lines with light pulses running down the road, a dashed centre line, painted zebra crossings at the junctions, raised pavements down both sides of the avenue with glowing studs and red and white stripes along the kerbs, lit street lamps standing along the pavements with a neon edge running along the outer side, neon arch gates spanning the avenue with chase lights, lit roadside billboards, a lit start gantry carrying the Arkin name inside a neon halo and a row of warm bulbs along the top edge a three-lamp start light on each post, concrete barriers lining the start straight, and bright edge strips framing the checkered start line, and tall neon pylons with warm caps flanking the start, with a checkered start line across the avenue in front of it and white lane arrows painted down the road, a neon glow pool under the car, a rear wing whose edge glows cyan and flares red under braking, the car body leaning into corners and dipping under braking, and full run stats on the result screen. Images: eng.sprite({src:urlOrName,pos:[x,y,z],size:[w,h]}) adds a billboard image, eng.skin(mesh,src) puts an image on a mesh, eng.background(src) sets a background image; failures fall back with an on-screen note. The user may attach a background (ASSETS.bg) and a hero image (ASSETS.hero) that the engine applies automatically at eng.start(). Real rigid-body physics (cannon-es) is optional: `await eng.physInit({gravity:-22})` once at the top (module top-level await is allowed), then eng.rigid(mesh,{mass,shape:\'box\'|\'sphere\',r}) gives a mesh real physics (mass 0 = fixed ground), eng.launch(mesh,dirVector3,speed) sets velocity, eng.unrigid(mesh) removes it; physics meshes are moved by the solver, do not set their position each frame. Physics extras: rigid(m,{material:"ice"|"rubber"|"metal"|"wood"|"bouncy" or {friction,bounce}, trigger:true for sensor volumes, kinematic:true for velocity-driven movers, freezeRot:true, group and mask numbers for collision layers}); eng.onCollide(m,e=>{}) fires on contact (e.other mesh, e.impact speed); eng.onTrigger(m,(mesh,enter)=>{}) fires when a body enters or leaves a trigger mesh; eng.addImpulse(m,v), eng.addForce(m,v), eng.setVel(m,v), eng.getVel(m), eng.setSpin(m,v). Joints (each returns an id, eng.unjoint(id) removes): eng.hinge(mA,mB,{pivotA,pivotB,axisA,axisB,motor:{speed,maxForce},limits:{min,max}}) for wheels/doors/pendulums (mB may be an anchor point {x,y,z} instead of a mesh), eng.link(mA,mB,{pivotA,pivotB}) ball/socket for chains and ragdolls, eng.rope(mA,mB,distance), eng.lock(mA,mB) welds two bodies, eng.motor(id,speed,maxForce) drives a hinge. 3D models (free formats GLB/glTF/OBJ only): const m=await eng.loadModel(urlOrFile,{size,pos:[x,y,z],scale,pivot:"bottom"|"center",body:true,mass,material,static:true}) normalizes scale and pivot, adds a box collision body from the model bounds when body/static, and auto-rejects models heavier than the phone triangle budget with an on-screen note; const m=await eng.pickModel({...}) opens the device file picker and loads the chosen model. Game logic: eng.on(name,cb)/eng.emit(name,data) event bus; eng.score(n) adds to the score (returns it), eng.lives(n) sets/gets lives, eng.hurt() removes one and fires eng.on(\'dead\') at zero; eng.every(sec,fn) repeats fn; eng.countdown(sec,{label,onDone}) shows a corner timer; levels: eng.levels({1:e=>{...build level 1...},2:e=>{...}}) then eng.playLevel(1) - playLevel clears the previous level objects, joints and bodies automatically, eng.nextLevel() advances and wins the game after the last one, eng.restartLevel() rebuilds; eng.win(subtitle) and eng.lose(subtitle) show the end screen with replay; eng.saveState(key,obj)/eng.loadState(key) persist progress on the device; eng.exportGame(title) downloads the running game as one standalone HTML file. Use these to make every game complete: goal, score or win/lose, and at least 2 levels when it fits. Finish with eng.start(). Make a complete playable game with goal, score or win/lose state, restart by page reload, and Arabic HUD text.';
@@ -2300,7 +2324,7 @@ function makeFromTemplate(){
   const gi=$('#genLog');if(gi)gi.textContent='✓ اتبنى من قالب «'+TT[type]+'» في '+kb(new Blob([html]).size);
   steps(['تجهيز','قالب','معاينة'],3);
   toast('اتبنى: '+TT[type]+' «'+w+'»','ok');
- }catch(e){toast('فشل القالب: '+e.message,'bad')}
+ }catch(e){toast(errText(e),'bad')}
 }
 async function generateAI(){
  const w=word();
@@ -2333,7 +2357,7 @@ async function generateAI(){
   show(w,html,{src:code,kind:isJs?'js':'html',ai:true,fixTries:tries});
   toast(g.ok?'تم التوليد بالذكاء الاصطناعي ✓':'تم التوليد، بس فيه ملاحظات في الفحص',g.ok?'ok':'bad');
  }catch(e){
-  const m=e.message==='NOCHAIN'?'سلسلة النماذج فاضية. افتح الإعدادات.':'فشل التوليد: '+e.message;
+  const m=errText(e);
   if(lg)lg.textContent=m+(e.log?'\n'+e.log.join('\n'):'');
   steps([],0);toast(m,'bad');
  }finally{btn.disabled=false;btn.textContent='🧠 بالذكاء الاصطناعي'}
@@ -2346,7 +2370,7 @@ addEventListener('message',async e=>{
  if(cur.fixTries>=3)return;
  repairing=true;
  try{
-  const lg=$('#genLog');if(lg)lg.textContent+='\n⚠ خطأ في المعاينة: '+d.arkinErr+' → إصلاح تلقائي';
+  const lg=$('#genLog');if(lg)lg.textContent+='\n⚠ حصل خطأ في المعاينة — بنحاول نصلّحه تلقائيًا';
   const sys=cur.kind==='js'?SYS_G3:SYS_HTML;
   const out=await runChain(SYS_EDIT,'الكود ده طلع خطأ وقت التشغيل: '+d.arkinErr+'\nصلّح الخطأ وارجع الكود كامل بدون كلام.\n\n'+cur.src,(l)=>{if(lg)lg.textContent=l.join('\n')});
   let code=extractCode(out.text);
@@ -2354,7 +2378,7 @@ addEventListener('message',async e=>{
   const html=isJs?wrap3d(code,cur.w):code;
   show(cur.w,html,{src:code,kind:isJs?'js':'html',ai:true,hist:cur.hist,fixTries:cur.fixTries+1});
   toast('اتصلح خطأ في المعاينة تلقائيًا','ok');
- }catch(err){toast('الإصلاح التلقائي فشل: '+err.message,'bad')}
+ }catch(err){toast(errText(err),'bad')}
  finally{repairing=false}
 });
 
@@ -2379,7 +2403,7 @@ async function aiEdit(){
   const hist=(cur.hist||[]).concat([{i,m:out.model,html:cur.html,src:cur.src,kind:cur.kind}]);
   show(cur.w,html,{src:code,kind:isJs?'js':'html',ai:true,hist,fixTries:cur.fixTries});
   inp.value='';toast('اتعدّل ✓','ok');
- }catch(e){if(st)st.textContent='✗ '+e.message;toast('فشل التعديل: '+e.message,'bad')}
+ }catch(e){if(st)st.textContent='✗ '+errText(e);toast(errText(e),'bad')}
 }
 function aiUndo(){
  if(!cur||!cur.hist||!cur.hist.length){toast('مفيش تعديل أرجع له','bad');return}
@@ -2444,7 +2468,7 @@ if($('#importFile'))$('#importFile').onchange=async e=>{
   const clean=arr.filter(x=>x&&x.html&&x.word).map(x=>({id:x.id||('p'+Math.random().toString(36).slice(2)),word:x.word,type:TT[x.type]?x.type:'site',html:x.html,src:x.src||x.html,kind:x.kind||'html',ai:!!x.ai,created:x.created||Date.now(),updated:x.updated||Date.now()}));
   if(!clean.length)throw new Error('مفيش مشاريع صالحة في الملف');
   projects=clean.concat(projects).slice(0,40);persist();renderLib();toast('اتضمّن '+clean.length+' مشروع','ok');
- }catch(err){toast('الملف مش صالح: '+err.message,'bad')}
+ }catch(err){toast('الملف ده مش ملف مشروع أركين صالح. اختار الملف اللي نزّلته من هنا.','bad')}
 };
 
 /* ---------- settings ---------- */
@@ -2545,7 +2569,7 @@ async function publish(){
   lk.innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:#ff8a80">'+url+'</a>';
   say(up?'✓ الرابط شغال وعام لأي حد معاه الرابط.':'⚠ الملف اترفع، بس الرابط لسه مش جاهز. جرّب بعد دقيقة.');
   toast(up?'اتنشر ✓':'اترفع، الرابط لسه بينشر',up?'ok':'bad');
- }catch(e){say('✗ '+e.message);toast('فشل النشر: '+e.message,'bad')}
+ }catch(e){say('✗ النشر ماحصلش. جرّب تاني.');toast('النشر ماحصلش. جرّب تاني بعد شوية.','bad')}
  finally{btn.disabled=false}
 }
 if($('#btnPub'))$('#btnPub').onclick=()=>{if(!cur){toast('ابنِ مشروع الأول','bad');return}openModal('pubModal')};
