@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.141</span>
+  <span class="vtag">v9.142</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2347,7 +2347,7 @@ function show(w,html,o){
  cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0,at:Date.now()};
  renderEd();pvMeta();setPreview(html);
  store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
- try{localStorage.setItem('arkin2_last',JSON.stringify({w,type,src:cur.src,kind:cur.kind,ai:cur.ai}))}catch(e){}
+ try{localStorage.setItem('arkin2_last',JSON.stringify({w,type,src:cur.src,kind:cur.kind,ai:cur.ai}))}catch(e){if(!window.__lastWarn){window.__lastWarn=1;toast('مساحة المتصفح اتملّت — المشروع مش هيرجع لوحده لما تفتح الصفحة تاني. احفظه في مشاريعي بعد ما تمسح مشاريع قديمة.','bad')}}
  if(location.hash!=='#studio')go('studio');
  if(window.innerWidth<=1020){const pv=document.querySelector('.pv');if(pv)setTimeout(()=>pv.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 }
@@ -2468,15 +2468,17 @@ if($('#edundo'))$('#edundo').onclick=aiUndo;
 const LSK='arkin2_projects';
 function loadProjects(){try{const a=JSON.parse(localStorage.getItem(LSK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 let projects=loadProjects();
-function persist(){try{localStorage.setItem(LSK,JSON.stringify(projects))}catch(e){toast('مساحة المتصفح اتملّت — امسح مشاريع قديمة','bad')}}
+function persist(){try{localStorage.setItem(LSK,JSON.stringify(projects));return true}catch(e){toast('مساحة المتصفح اتملّت — المشروع ما اتحفظش. امسح مشاريع قديمة وجرّب تاني.','bad');return false}}
 function saveCurrent(){
  if(!cur){toast('مفيش مشروع تحفظه','bad');return}
  const now=Date.now();
  const ex=projects.find(p=>p.word===cur.w&&p.type===type&&p.html===cur.html);
- if(ex){ex.updated=now;persist();toast('محفوظ بالفعل','ok');renderLib();return}
- projects.unshift({id:'p'+now.toString(36),word:cur.w,type,html:cur.html,src:cur.src,kind:cur.kind,ai:!!cur.ai,created:now,updated:now});
+ if(ex){const old=ex.updated;ex.updated=now;if(!persist()){ex.updated=old;return}toast('محفوظ بالفعل','ok');renderLib();return}
+ const id='p'+now.toString(36);
+ projects.unshift({id:id,word:cur.w,type,html:cur.html,src:cur.src,kind:cur.kind,ai:!!cur.ai,created:now,updated:now});
  if(projects.length>40)projects=projects.slice(0,40);
- persist();renderLib();updateCounts();toast('اتحفظ في مشاريعي ✓','ok');
+ if(!persist()){projects=projects.filter(p=>p.id!==id);updateCounts();return}
+ renderLib();updateCounts();toast('اتحفظ في مشاريعي ✓','ok');
 }
 function updateCounts(){
  const n=projects.length;
