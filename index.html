@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.147</span>
+  <span class="vtag">v9.148</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -393,6 +393,14 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
           </div>
         </div>
       </form>
+      <div class="card" id="lastCard" style="display:none;margin-top:18px;text-align:right">
+        <div class="tiny">آخر مشروع شغلت عليه</div>
+        <div class="flex" style="gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <b id="lastName" style="font:700 17px Cairo,system-ui,Tahoma"></b>
+          <span class="tiny" id="lastMeta"></span>
+          <button class="btn sm" id="lastOpen" type="button" style="margin-inline-start:auto">افتح في الاستوديو</button>
+        </div>
+      </div>
       <div class="chips" id="examples" style="justify-content:center;margin-top:16px"></div>
     </div>
 
@@ -2261,6 +2269,20 @@ const ROUTES=['home','studio','library','settings'];
 let device='desk';
 function getStyle(){return ($('#sStyle')&&$('#sStyle').value)||'neon'}
 function getLang(){return ($('#sLang')&&$('#sLang').value)||'ar'}
+function renderLast(){
+ const card=$('#lastCard');if(!card)return;
+ let last=null;try{last=JSON.parse(localStorage.getItem('arkin2_last')||'null')}catch(e){}
+ if(!last||!last.src){card.style.display='none';return}
+ if($('#lastName'))$('#lastName').textContent=last.w||'مشروع';
+ if($('#lastMeta'))$('#lastMeta').textContent=(TT[last.type]||'')+(last.ai?' · ذكاء اصطناعي':' · قالب');
+ const b=$('#lastOpen');
+ if(b)b.onclick=function(){
+  const t=last.type||'site';type=t;syncType(t);
+  const html=last.kind==='js'?wrap3d(last.src,last.w||'مشروع'):last.src;
+  show(last.w||'مشروع',html,{src:last.src,kind:last.kind||'html',ai:!!last.ai});
+ };
+ card.style.display='block';
+}
 function go(r){
  if(!ROUTES.includes(r))r='home';
  ROUTES.forEach(x=>{const s=$('#route-'+x);if(s)s.classList.toggle('on',x===r)});
@@ -2268,6 +2290,7 @@ function go(r){
  if(location.hash!=='#'+r)history.replaceState(null,'','#'+r);
  window.scrollTo({top:0,behavior:'smooth'});
  if(r==='library')renderLib();
+ if(r==='home')renderLast();
  if(r==='settings')fillSettings();
  if(r==='studio'&&cur&&$('#fr')&&!$('#fr').srcdoc)setPreview(cur.html);
  const __fr=$('#fr');if(__fr&&__fr.contentWindow)try{__fr.contentWindow.postMessage({arkinActive:r==='studio'},'*')}catch(e){}
