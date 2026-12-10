@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.152</span>
+  <span class="vtag">v9.153</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2750,6 +2750,7 @@ function renderAssets(){
  $$('#aslist [data-rm]').forEach(b=>b.onclick=()=>{delete ASSETUI[b.dataset.rm];renderAssets();applyAssets()});
 }
 function applyAssets(){if(!cur||type!=='g3')return;if(cur.kind==='js'){show(cur.w,wrap3d(cur.src,cur.w),{src:cur.src,kind:'js',hist:cur.hist,ai:cur.ai,fixTries:cur.fixTries})}else if(!cur.ai){show(cur.w,genG3(cur.w,seed),{})}}
+function assetErr(e,glb){const m=String((e&&e.message)||'');if(/[\u0600-\u06FF]/.test(m))return '✗ '+m;return '✗ الملف ما اتقراش. '+(glb?'اتأكد إنه مجسم GLB سليم':'اتأكد إنه صورة سليمة (PNG أو JPG)')+' وجرّب تاني، أو جرّب ملف تاني.'}
 function asMsg(t){const m=$('#asmsg');if(m)m.textContent=t}
 async function setAsset(role,dataUrl,label,extra,glb){ASSETUI[role]={src:dataUrl,label,glb:!!glb};renderAssets();applyAssets();asMsg(extra||'')}
 async function readGlb(f,role){
@@ -2762,10 +2763,10 @@ async function readGlb(f,role){
 }
 async function addAssetFile(f){
  if(!f)return;const role=$('#asrole').value;
- if(/\.glb$/i.test(f.name||'')){try{await readGlb(f,role)}catch(e){asMsg('✗ '+e.message)}return}
+ if(/\.glb$/i.test(f.name||'')){try{await readGlb(f,role)}catch(e){asMsg(assetErr(e,true))}return}
  if(!/^image\//.test(f.type)){asMsg('الملف ده مش صورة.');return}
  if(f.size>8*1024*1024){asMsg('الصورة كبيرة (أكتر من 8MB). صغّرها الأول.');return}
- try{const d=await blobToUrl(f);const o=await resizeImg(d,role==='bg'?1600:512,role!=='bg');await setAsset(role,o,f.name,'✓ اترفعت وبقت جوه اللعبة (بتتصغّر تلقائيًا). متأكد إن ليك حق استخدامها.')}catch(e){asMsg('✗ '+e.message)}
+ try{const d=await blobToUrl(f);const o=await resizeImg(d,role==='bg'?1600:512,role!=='bg');await setAsset(role,o,f.name,'✓ اترفعت وبقت جوه اللعبة (بتتصغّر تلقائيًا). متأكد إن ليك حق استخدامها.')}catch(e){asMsg(assetErr(e,false))}
 }
 async function addAssetUrl(){
  const u=($('#asurl')&&$('#asurl').value||'').trim(),role=$('#asrole').value;
