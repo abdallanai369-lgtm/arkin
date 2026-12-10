@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.144</span>
+  <span class="vtag">v9.145</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2478,7 +2478,7 @@ if($('#edundo'))$('#edundo').onclick=aiUndo;
 const LSK='arkin2_projects';
 function loadProjects(){try{const a=JSON.parse(localStorage.getItem(LSK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 let projects=loadProjects();
-function persist(){try{localStorage.setItem(LSK,JSON.stringify(projects));return true}catch(e){toast('مساحة المتصفح اتملّت — المشروع ما اتحفظش. امسح مشاريع قديمة وجرّب تاني.','bad');return false}}
+function persist(q){try{localStorage.setItem(LSK,JSON.stringify(projects));return true}catch(e){if(!q)toast('مساحة المتصفح اتملّت — المشروع ما اتحفظش. امسح مشاريع قديمة وجرّب تاني.','bad');return false}}
 function saveCurrent(){
  if(!cur){toast('مفيش مشروع تحفظه','bad');return}
  const now=Date.now();
@@ -2510,7 +2510,9 @@ function renderLib(){
  $$('#libGrid [data-del]').forEach(b=>b.onclick=()=>{
   const p=projects.find(x=>x.id===b.dataset.del);if(!p)return;
   if(!confirm('تحذف «'+p.word+'»؟'))return;
-  projects=projects.filter(x=>x.id!==p.id);persist();renderLib();toast('اتحذف','ok');
+  const before=projects;projects=projects.filter(x=>x.id!==p.id);
+  if(!persist(1)){projects=before;renderLib();toast('المشروع ماتحذفش — مساحة المتصفح اتملّت. امسح مشاريع قديمة الأول وجرّب تاني.','bad');return}
+  renderLib();toast('اتحذف','ok');
  });
 }
 if($('#btnSave'))$('#btnSave').onclick=saveCurrent;
@@ -2526,7 +2528,9 @@ if($('#importFile'))$('#importFile').onchange=async e=>{
   const arr=Array.isArray(j)?j:(j.projects||[]);
   const clean=arr.filter(x=>x&&x.html&&x.word).map(x=>({id:x.id||('p'+Math.random().toString(36).slice(2)),word:x.word,type:TT[x.type]?x.type:'site',html:x.html,src:x.src||x.html,kind:x.kind||'html',ai:!!x.ai,created:x.created||Date.now(),updated:x.updated||Date.now()}));
   if(!clean.length)throw new Error('مفيش مشاريع صالحة في الملف');
-  projects=clean.concat(projects).slice(0,40);persist();renderLib();toast('اتضمّن '+clean.length+' مشروع','ok');
+  const before=projects;projects=clean.concat(projects).slice(0,40);
+  if(!persist(1)){projects=before;renderLib();toast('المشاريع ماتضمّنتش — مساحة المتصفح اتملّت. امسح مشاريع قديمة وجرّب تاني.','bad');return}
+  renderLib();toast('اتضمّن '+clean.length+' مشروع','ok');
  }catch(err){toast('الملف ده مش ملف مشروع أركين صالح. اختار الملف اللي نزّلته من هنا.','bad')}
 };
 
