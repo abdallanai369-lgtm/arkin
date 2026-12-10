@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.146</span>
+  <span class="vtag">v9.147</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -624,6 +624,10 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
         <button class="btn sm" id="libImport">⬆ استيراد</button>
         <input type="file" id="importFile" accept="application/json" style="display:none">
       </div>
+    </div>
+    <div class="flex" style="margin-bottom:12px;gap:10px">
+      <input class="inp" id="libSearch" type="search" placeholder="دوّر على مشروع بالاسم…" autocomplete="off" aria-label="بحث في المشاريع" style="max-width:320px" oninput="libFilter(this.value)">
+      <span class="tiny" id="libSearchInfo"></span>
     </div>
     <div class="grid g3" id="libGrid"></div>
     <div class="empty" id="libEmpty" style="display:none"><div class="big">🗂</div><div>مفيش مشاريع محفوظة لسه.</div><div class="tiny" style="margin-top:8px">ابنِ مشروع من الاستوديو واضغط «حفظ في مشاريعي».</div></div>
@@ -2498,12 +2502,19 @@ function updateCounts(){
  if($('#navCount'))$('#navCount').textContent=n;
  if($('#libCount'))$('#libCount').textContent=n;
 }
+let libQ='';
+function libFilter(v){libQ=(v||'').trim();renderLib()}
 function renderLib(){
  const g=$('#libGrid');if(!g)return;
  updateCounts();
- if(!projects.length){g.innerHTML='';$('#libEmpty').style.display='block';return}
- $('#libEmpty').style.display='none';
- g.innerHTML=projects.map(p=>'<div class="card libcard"><div class="top2"><span class="kind">'+TT[p.type]+'</span>'+(p.ai?'<span class="kind" style="background:rgba(255,255,255,.06);color:var(--mu)">AI</span>':'')+'<span class="meta right">'+fmtDate(p.updated)+'</span></div><h3 title="'+String(p.word).replace(/"/g,'&quot;')+'">'+String(p.word).replace(/</g,'&lt;')+'</h3><div class="meta">'+kb(new Blob([p.html]).size)+'</div><div class="acts"><button class="btn sm" data-open="'+p.id+'">فتح</button><button class="btn sm ghost" data-dl="'+p.id+'">⬇</button><button class="btn sm ghost" data-cp="'+p.id+'">⧉</button><button class="btn sm danger" data-del="'+p.id+'">حذف</button></div></div>').join('');
+ const empty=$('#libEmpty'),info=$('#libSearchInfo'),q=libQ;
+ if(!projects.length){g.innerHTML='';if(empty){empty.innerHTML='<div class="big">🗂</div><div>مفيش مشاريع محفوظة لسه.</div><div class="tiny" style="margin-top:8px">ابنِ مشروع من الاستوديو واضغط «حفظ في مشاريعي».</div>';empty.style.display='block'}if(info)info.textContent='';return}
+ const ql=q.toLowerCase();
+ const list=q?projects.filter(function(p){const w=String(p.word||'');return w.indexOf(q)>=0||w.toLowerCase().indexOf(ql)>=0}):projects;
+ if(!list.length){g.innerHTML='';if(empty){empty.innerHTML='<div class="big">🔍</div><div>مفيش مشروع بالاسم ده.</div><div class="tiny" style="margin-top:8px">جرّب كلمة تانية، أو امسح خانة البحث ترجع كل المشاريع.</div>';empty.style.display='block'}if(info)info.textContent='مفيش نتائج';return}
+ if(empty)empty.style.display='none';
+ if(info)info.textContent=q?(list.length+' من '+projects.length):'';
+ g.innerHTML=list.map(p=>'<div class="card libcard"><div class="top2"><span class="kind">'+TT[p.type]+'</span>'+(p.ai?'<span class="kind" style="background:rgba(255,255,255,.06);color:var(--mu)">AI</span>':'')+'<span class="meta right">'+fmtDate(p.updated)+'</span></div><h3 title="'+String(p.word).replace(/"/g,'&quot;')+'">'+String(p.word).replace(/</g,'&lt;')+'</h3><div class="meta">'+kb(new Blob([p.html]).size)+'</div><div class="acts"><button class="btn sm" data-open="'+p.id+'">فتح</button><button class="btn sm ghost" data-dl="'+p.id+'">⬇</button><button class="btn sm ghost" data-cp="'+p.id+'">⧉</button><button class="btn sm danger" data-del="'+p.id+'">حذف</button></div></div>').join('');
  $$('#libGrid [data-open]').forEach(b=>b.onclick=()=>{
   const p=projects.find(x=>x.id===b.dataset.open);if(!p)return;
   type=p.type;syncType(p.type);show(p.word,p.html,{src:p.src,kind:p.kind,ai:p.ai});go('studio');
