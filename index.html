@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.148</span>
+  <span class="vtag">v9.149</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2225,7 +2225,8 @@ async function runChain(sys,user,onLog){
   if(window.__genCancel){const e=new Error('اتلغى التوليد');e.cancelled=1;throw e}
   if(!getKey(r.p)){log.push('⏭ '+r.m+' — مفيش مفتاح، بنعديه');onLog&&onLog(log);continue}
   onLog&&onLog(log.concat(['⏳ '+r.m+' …']));
-  try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m);onLog&&onLog(log);out.log=log;return out}
+  const __tm=Date.now();
+  try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m+' — '+((Date.now()-__tm)/1000).toFixed(1)+'ث');onLog&&onLog(log);out.log=log;return out}
   catch(e){const kk=errKind(e);if(lastK&&kk!==lastK)sameK=false;lastK=kk;log.push('✗ '+r.m+' — '+logNote(e)+' — بنجرّب اللي بعده');onLog&&onLog(log)}
  }
  const err=new Error('كل النماذج فشلت');err.log=log;if(lastK&&sameK)err.kind=lastK;throw err;
@@ -2430,7 +2431,7 @@ async function generateAI(){
   }
   steps(['تجهيز','إرسال','استلام','فحص','معاينة'],5);
   const html=isJs?wrap3d(code,w):code;
-  if(lg)lg.textContent='أجاب: '+out.model+' ('+(PROV[out.provider]?PROV[out.provider].n:out.provider)+')'+(out.log.length>1?'\n'+out.log.join('\n'):'')+(note?'\n'+note:'')+(g.ok?'':' \n⚠ الكود لسه فيه ملاحظات: '+g.issues.join(' · '));
+  if(lg)lg.textContent='أجاب: '+out.model+' ('+(PROV[out.provider]?PROV[out.provider].n:out.provider)+') في '+((Date.now()-__t0)/1000).toFixed(1)+'ث'+(out.log.length>1?'\n'+out.log.join('\n'):'')+(note?'\n'+note:'')+(g.ok?'':' \n⚠ الكود لسه فيه ملاحظات: '+g.issues.join(' · '));
   show(w,html,{src:code,kind:isJs?'js':'html',ai:true,fixTries:tries});
   toast(g.ok?'تم التوليد بالذكاء الاصطناعي ✓':'تم التوليد، بس فيه ملاحظات في الفحص',g.ok?'ok':'bad');
  }catch(e){
