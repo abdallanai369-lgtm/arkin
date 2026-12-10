@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.149</span>
+  <span class="vtag">v9.150</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2251,6 +2251,17 @@ function buildPrompt(w){
  const phone=($('#eph')&&$('#eph').value||'').replace(/\D/g,'');
  return base+'\nالفكرة: '+w+(extra?'\nتفاصيل: '+extra:'')+(type==='egy'&&phone?'\nرقم واتساب للحجز: '+phone:'')+'\n'+L+'\n'+styleHint()+'\nلازم يشتغل كملف واحد بدون أي مكتبات خارجية.';
 }
+function plainIssues(list){
+ const map=[
+  [/قصير|فاضي/,'الموديل رجّع كود ناقص، مش مشروع كامل.','اضغط «ابنِ» تاني، ولو اتكرر جرّب موديل تاني من الإعدادات.'],
+  [/markdown/,'الموديل حطّ علامات تنسيق زيادة حوالين الكود.','جرّب تولّد تاني.'],
+  [/eng\.start/,'اللعبة ناقصة سطر التشغيل، فالمشهد مش بيبدأ.','جرّب تولّد اللعبة تاني، أو بسّط الفكرة شوية.'],
+  [/الصياغة/,'كود اللعبة فيه خطأ يمنع تشغيلها.','جرّب تولّد تاني.'],
+  [/<html>|<\/body>/,'الصفحة ناقصة أجزاء أساسية، فالمتصفح مش هيعرضها صح.','جرّب تولّد تاني.'],
+  [/سكربت خارجي/,'المشروع بيحمّل ملف من برّه، ومشروع أركين لازم يبقى ملف واحد مستقل.','جرّب تولّد تاني.']
+ ];
+ return (list||[]).map(function(x){for(let i=0;i<map.length;i++){if(map[i][0].test(x))return map[i][1]+' '+map[i][2]}return 'المشروع محتاج مراجعة بسيطة. جرّب تولّد تاني.'});
+}
 function gate(html,kind){
  const issues=[];
  if(!html||html.length<400)issues.push('الكود قصير جدًا أو فاضي');
@@ -2421,7 +2432,7 @@ async function generateAI(){
   let tries=0,note='';
   while(!g.ok&&tries<2){
    tries++;
-   if(lg)lg.textContent+='\n⚠ فحص: '+g.issues.join(' · ')+' → إصلاح '+tries+'/2';
+   if(lg)lg.textContent+='\n⚠ '+plainIssues(g.issues).join(' ')+' → بنصلّح ('+tries+'/2)';
    steps(['تجهيز','إرسال','استلام','فحص','إصلاح','معاينة'],4);
    try{
     const fix=await runChain(SYS_EDIT,'الكود ده فيه مشاكل: '+g.issues.join('; ')+'\nصلّحها وارجع الكود كامل بدون أي كلام.\n\n'+code,onLog);
@@ -2431,9 +2442,9 @@ async function generateAI(){
   }
   steps(['تجهيز','إرسال','استلام','فحص','معاينة'],5);
   const html=isJs?wrap3d(code,w):code;
-  if(lg)lg.textContent='أجاب: '+out.model+' ('+(PROV[out.provider]?PROV[out.provider].n:out.provider)+') في '+((Date.now()-__t0)/1000).toFixed(1)+'ث'+(out.log.length>1?'\n'+out.log.join('\n'):'')+(note?'\n'+note:'')+(g.ok?'':' \n⚠ الكود لسه فيه ملاحظات: '+g.issues.join(' · '));
+  if(lg)lg.textContent='أجاب: '+out.model+' ('+(PROV[out.provider]?PROV[out.provider].n:out.provider)+') في '+((Date.now()-__t0)/1000).toFixed(1)+'ث'+(out.log.length>1?'\n'+out.log.join('\n'):'')+(note?'\n'+note:'')+(g.ok?'':' \n⚠ '+plainIssues(g.issues).join(' '));
   show(w,html,{src:code,kind:isJs?'js':'html',ai:true,fixTries:tries});
-  toast(g.ok?'تم التوليد بالذكاء الاصطناعي ✓':'تم التوليد، بس فيه ملاحظات في الفحص',g.ok?'ok':'bad');
+  toast(g.ok?'تم التوليد بالذكاء الاصطناعي ✓':'تم التوليد، بس المشروع محتاج مراجعة — التفاصيل تحت',g.ok?'ok':'bad');
  }catch(e){
   if(window.__genCancel||(e&&e.cancelled)){if(lg)lg.textContent='اتلغى التوليد — مفيش حاجة اتغيرت في المشروع.';steps([],0);toast('اتلغى التوليد','ok')}
   else{const m=errText(e);if(lg)lg.textContent=m+(e.log?'\n'+e.log.join('\n'):'');steps([],0);toast(m,'bad')}
