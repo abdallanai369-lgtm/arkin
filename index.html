@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.145</span>
+  <span class="vtag">v9.146</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2380,10 +2380,7 @@ async function generateAI(){
  if(!w){toast('اكتب فكرة الأول','bad');return}
  if(!anyKey()){toast('ضيف مفتاح API في الإعدادات الأول','bad');go('settings');return}
  const btn=$('#btnAI'),lg=$('#genLog');btn.disabled=true;window.__genCancel=0;const __t0=Date.now();
- const __cx=document.createElement('button');__cx.textContent='إلغاء التوليد';
- __cx.style.cssText='margin-top:8px;background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:7px 14px;font:600 13px Cairo,system-ui,Tahoma;cursor:pointer';
- __cx.onclick=function(){window.__genCancel=1;__cx.disabled=true;__cx.textContent='بنلغي…';try{(window.__acs||[]).slice().forEach(function(a){a.abort()})}catch(e){}};
- if(lg&&lg.parentElement)lg.parentElement.appendChild(__cx);let __iv=setInterval(function(){if(!btn.isConnected){clearInterval(__iv);return}btn.textContent='جاري التوليد… '+Math.round((Date.now()-__t0)/1000)+'ث'},1000);btn.textContent='جاري التوليد… 0ث';
+ const __cx=mkCancelBtn();if(lg&&lg.parentElement)lg.parentElement.appendChild(__cx);let __iv=setInterval(function(){if(!btn.isConnected){clearInterval(__iv);return}btn.textContent='جاري التوليد… '+Math.round((Date.now()-__t0)/1000)+'ث'},1000);btn.textContent='جاري التوليد… 0ث';
  steps(['تجهيز','إرسال','استلام','فحص','معاينة'],1);
  const onLog=l=>{if(lg)lg.textContent=l.join('\n')};
  try{
@@ -2441,15 +2438,22 @@ function renderEd(){
  l.innerHTML=(cur.hist||[]).map(h=>'<div>• '+String(h.i).replace(/</g,'&lt;')+' <span style="opacity:.6">('+h.m+')</span></div>').join('');
  const st=$('#edst');if(st)st.textContent=cur.hist&&cur.hist.length?(cur.hist.length+' تعديل · تقدر ترجع خطوة بـ↶'):'';
 }
+function mkCancelBtn(){
+ const b=document.createElement('button');b.textContent='إلغاء التوليد';
+ b.style.cssText='margin-top:8px;background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:7px 14px;font:600 13px Cairo,system-ui,Tahoma;cursor:pointer';
+ b.onclick=function(){window.__genCancel=1;b.disabled=true;b.textContent='بنلغي…';try{(window.__acs||[]).slice().forEach(function(a){a.abort()})}catch(e){}};
+ return b;
+}
 async function aiEdit(){
  if(!cur){toast('ابنِ مشروع الأول','bad');return}
  const inp=$('#edin'),i=(inp&&inp.value||'').trim();
  if(!i){inp&&inp.focus();return}
  if(!anyKey()){toast('ضيف مفتاح API في الإعدادات','bad');return}
  const st=$('#edst');if(st){st.style.whiteSpace='pre-line';st.style.color='';st.textContent='⏳ بعدّل…'}
+ window.__genCancel=0;const cx=mkCancelBtn();if(st&&st.parentElement)st.parentElement.appendChild(cx);
  try{
   const sys=(cur.kind==='js'?SYS_G3:SYS_HTML)+' '+SYS_EDIT;
-  const out=await runChain(sys,'المطلوب: '+i+'\n\nالكود الحالي:\n'+cur.src);
+  const out=await runChain(sys,'المطلوب: '+i+'\n\nالكود الحالي:\n'+cur.src,function(l){if(st)st.textContent='⏳ بعدّل…\n'+l.join('\n')});
   let code=extractCode(out.text);
   const isJs=cur.kind==='js';
   const html=isJs?wrap3d(code,cur.w):code;
@@ -2457,10 +2461,9 @@ async function aiEdit(){
   show(cur.w,html,{src:code,kind:isJs?'js':'html',ai:true,hist,fixTries:cur.fixTries});
   inp.value='';if(st){st.style.color='';st.style.whiteSpace=''};toast('اتعدّل ✓','ok');
  }catch(e){
-  const m=errText(e);const ln=(e&&e.log&&e.log.length)?('\n'+e.log.join('\n')):'';
-  if(st){st.style.whiteSpace='pre-line';st.style.color='#ff6b6b';st.textContent='✗ '+m+ln}
-  toast(m,'bad');
- }
+  if(window.__genCancel){if(st){st.style.whiteSpace='pre-line';st.style.color='';st.textContent='اتلغى التعديل — المشروع زي ما هو.'}toast('اتلغى التعديل','ok')}
+  else{const m=errText(e);const ln=(e&&e.log&&e.log.length)?('\n'+e.log.join('\n')):'';if(st){st.style.whiteSpace='pre-line';st.style.color='#ff6b6b';st.textContent='✗ '+m+ln}toast(m,'bad')}
+ }finally{window.__genCancel=0;try{cx.remove()}catch(e){}}
 }
 function aiUndo(){
  if(!cur||!cur.hist||!cur.hist.length){toast('مفيش تعديل أرجع له','bad');return}
