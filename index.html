@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.143</span>
+  <span class="vtag">v9.144</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2446,7 +2446,7 @@ async function aiEdit(){
  const inp=$('#edin'),i=(inp&&inp.value||'').trim();
  if(!i){inp&&inp.focus();return}
  if(!anyKey()){toast('ضيف مفتاح API في الإعدادات','bad');return}
- const st=$('#edst');if(st)st.textContent='⏳ بعدّل…';
+ const st=$('#edst');if(st){st.style.whiteSpace='pre-line';st.style.color='';st.textContent='⏳ بعدّل…'}
  try{
   const sys=(cur.kind==='js'?SYS_G3:SYS_HTML)+' '+SYS_EDIT;
   const out=await runChain(sys,'المطلوب: '+i+'\n\nالكود الحالي:\n'+cur.src);
@@ -2455,8 +2455,12 @@ async function aiEdit(){
   const html=isJs?wrap3d(code,cur.w):code;
   const hist=(cur.hist||[]).concat([{i,m:out.model,html:cur.html,src:cur.src,kind:cur.kind}]);
   show(cur.w,html,{src:code,kind:isJs?'js':'html',ai:true,hist,fixTries:cur.fixTries});
-  inp.value='';toast('اتعدّل ✓','ok');
- }catch(e){if(st)st.textContent='✗ '+errText(e);toast(errText(e),'bad')}
+  inp.value='';if(st){st.style.color='';st.style.whiteSpace=''};toast('اتعدّل ✓','ok');
+ }catch(e){
+  const m=errText(e);const ln=(e&&e.log&&e.log.length)?('\n'+e.log.join('\n')):'';
+  if(st){st.style.whiteSpace='pre-line';st.style.color='#ff6b6b';st.textContent='✗ '+m+ln}
+  toast(m,'bad');
+ }
 }
 function aiUndo(){
  if(!cur||!cur.hist||!cur.hist.length){toast('مفيش تعديل أرجع له','bad');return}
