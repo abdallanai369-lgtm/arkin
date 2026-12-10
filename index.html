@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.142</span>
+  <span class="vtag">v9.143</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2167,12 +2167,14 @@ function anyKey(){return chainList().some(r=>getKey(r.p))}
 async function callRoute(r,sys,user){
  const P=PROV[r.p],key=getKey(r.p),base=baseOf(r.p);if(!P)throw new Error('مزوّد غير معروف');if(!key)throw new Error('لا يوجد مفتاح');if(!base)throw new Error('لا يوجد عنوان');
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),150000);let res,j;
+ if(window.__genCancel){const e=new Error('اتلغى التوليد');e.cancelled=1;clearTimeout(to);throw e}
+ (window.__acs||(window.__acs=[])).push(ac);
  try{
   if(P.kind==='oai'){res=await fetch(base+'/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,...(r.p==='openrouter'?{'X-Title':'Arkin'}:{})},body:JSON.stringify({model:r.m,messages:[{role:'system',content:sys},{role:'user',content:user}]})})}
   else if(P.kind==='anth'){res=await fetch(base+'/messages',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:r.m,max_tokens:16000,system:sys,messages:[{role:'user',content:user}]})})}
   else{res=await fetch(base+'/models/'+encodeURIComponent(r.m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}]})})}
   try{j=await res.json()}catch(e){j=null}
- }finally{clearTimeout(to)}
+ }finally{clearTimeout(to);const __i=(window.__acs||[]).indexOf(ac);if(__i>=0)window.__acs.splice(__i,1)}
  if(!res.ok){const m=(j&&(j.error&&(j.error.message||j.error)||j.message))||'';const e=new Error('HTTP '+res.status+(m?' · '+String(m).slice(0,140):''));e.status=res.status;throw e}
  let text='',model=r.m;
  if(P.kind==='oai'){text=j?.choices?.[0]?.message?.content||'';model=j?.model||r.m}
@@ -2208,6 +2210,7 @@ function logNote(e){const k=errKind(e);return k==='badkey'?'مفتاح مرفو�
 async function runChain(sys,user,onLog){
  const ch=chainList();if(!ch.length)throw new Error('NOCHAIN');const log=[];let lastK=null,sameK=true;
  for(const r of ch){
+  if(window.__genCancel){const e=new Error('اتلغى التوليد');e.cancelled=1;throw e}
   if(!getKey(r.p)){log.push('⏭ '+r.m+' — مفيش مفتاح، بنعديه');onLog&&onLog(log);continue}
   onLog&&onLog(log.concat(['⏳ '+r.m+' …']));
   try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m);onLog&&onLog(log);out.log=log;return out}
@@ -2376,7 +2379,11 @@ async function generateAI(){
  const w=word();
  if(!w){toast('اكتب فكرة الأول','bad');return}
  if(!anyKey()){toast('ضيف مفتاح API في الإعدادات الأول','bad');go('settings');return}
- const btn=$('#btnAI'),lg=$('#genLog');btn.disabled=true;const __t0=Date.now();let __iv=setInterval(function(){if(!btn.isConnected){clearInterval(__iv);return}btn.textContent='جاري التوليد… '+Math.round((Date.now()-__t0)/1000)+'ث'},1000);btn.textContent='جاري التوليد… 0ث';
+ const btn=$('#btnAI'),lg=$('#genLog');btn.disabled=true;window.__genCancel=0;const __t0=Date.now();
+ const __cx=document.createElement('button');__cx.textContent='إلغاء التوليد';
+ __cx.style.cssText='margin-top:8px;background:#000c;color:#fff;border:1px solid #ff2d2d88;border-radius:10px;padding:7px 14px;font:600 13px Cairo,system-ui,Tahoma;cursor:pointer';
+ __cx.onclick=function(){window.__genCancel=1;__cx.disabled=true;__cx.textContent='بنلغي…';try{(window.__acs||[]).slice().forEach(function(a){a.abort()})}catch(e){}};
+ if(lg&&lg.parentElement)lg.parentElement.appendChild(__cx);let __iv=setInterval(function(){if(!btn.isConnected){clearInterval(__iv);return}btn.textContent='جاري التوليد… '+Math.round((Date.now()-__t0)/1000)+'ث'},1000);btn.textContent='جاري التوليد… 0ث';
  steps(['تجهيز','إرسال','استلام','فحص','معاينة'],1);
  const onLog=l=>{if(lg)lg.textContent=l.join('\n')};
  try{
@@ -2403,10 +2410,9 @@ async function generateAI(){
   show(w,html,{src:code,kind:isJs?'js':'html',ai:true,fixTries:tries});
   toast(g.ok?'تم التوليد بالذكاء الاصطناعي ✓':'تم التوليد، بس فيه ملاحظات في الفحص',g.ok?'ok':'bad');
  }catch(e){
-  const m=errText(e);
-  if(lg)lg.textContent=m+(e.log?'\n'+e.log.join('\n'):'');
-  steps([],0);toast(m,'bad');
- }finally{clearInterval(__iv);btn.disabled=false;btn.textContent='🧠 بالذكاء الاصطناعي'}
+  if(e&&e.cancelled){if(lg)lg.textContent='اتلغى التوليد — مفيش حاجة اتغيرت في المشروع.';steps([],0);toast('اتلغى التوليد','ok')}
+  else{const m=errText(e);if(lg)lg.textContent=m+(e.log?'\n'+e.log.join('\n'):'');steps([],0);toast(m,'bad')}
+ }finally{clearInterval(__iv);window.__genCancel=0;try{__cx.remove()}catch(e){};btn.disabled=false;btn.textContent='🧠 بالذكاء الاصطناعي'}
 }
 /* auto-repair on a runtime error inside the preview (max 3 per project) */
 let repairing=false;
