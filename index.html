@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.153</span>
+  <span class="vtag">v9.154</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -463,7 +463,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
           <h3><span class="num">1</span> الفكرة</h3>
           <div class="field">
             <label for="sWord">الفكرة (كلمة أو جملة قصيرة)</label>
-            <input class="inp" id="sWord" placeholder="مثال: قهوة" autocomplete="off">
+            <input class="inp" id="sWord" placeholder="مثال: قهوة · اضغط Enter للبناء السريع" autocomplete="off">
           </div>
           <div class="field">
             <label>النوع</label>
@@ -2733,6 +2733,7 @@ if($('#heroForm'))$('#heroForm').onsubmit=e=>{
  go('studio');setTimeout(makeFromTemplate,60);
 };
 if($('#btnTpl'))$('#btnTpl').onclick=makeFromTemplate;
+if($('#sWord'))$('#sWord').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();const b=$('#btnTpl');if(b&&!b.disabled)makeFromTemplate()}});
 if($('#btnAI'))$('#btnAI').onclick=generateAI;
 
 /* ---------- image / model assets for 3D ---------- */
