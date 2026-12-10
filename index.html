@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.150</span>
+  <span class="vtag">v9.151</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2684,8 +2684,15 @@ async function publish(){
   const url='https://'+me+'.github.io/'+repoName+'/'+slug+'/';
   say('⏳ بانتظار ما الرابط يشتغل (لحد دقيقتين)…');
   let up=false;for(let i=0;i<24&&!up;i++){await new Promise(x=>setTimeout(x,5000));try{const q=await fetch(url+'?t='+Date.now(),{cache:'no-store'});up=q.ok}catch(e){}}
-  lk.innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:#ff8a80">'+url+'</a>';
-  say(up?'✓ الرابط شغال وعام لأي حد معاه الرابط.':'⚠ الملف اترفع، بس الرابط لسه مش جاهز. جرّب بعد دقيقة.');
+  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=url;link.style.color='#ff8a80';lk.appendChild(link);
+  if(up){
+   const actions=document.createElement('div');actions.className='flex';actions.style.marginTop='10px';
+   const copy=document.createElement('button');copy.type='button';copy.className='btn sm';copy.textContent='انسخ رابط المشروع';
+   const status=document.createElement('span');status.className='tiny';status.setAttribute('role','status');
+   copy.onclick=async()=>{try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(url);status.textContent='الرابط اتنسخ.'}catch(e){status.textContent='النسخ ما اشتغلش. انسخ الرابط اللي فوق يدويًا.'}};
+   actions.append(copy,status);lk.appendChild(actions);
+  }
+  say(up?'✓ الرابط جاهز للمشاركة. أي حد يقدر يفتح المشروع.':'⚠ الملف اترفع، بس الرابط لسه مش جاهز. افتحه بعد دقيقة واتأكد إنه شغّال قبل ما تبعته.');
   toast(up?'اتنشر ✓':'اترفع، الرابط لسه بينشر',up?'ok':'bad');
  }catch(e){
   const m=String((e&&e.message)||'');
