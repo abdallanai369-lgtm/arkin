@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.158</span>
+  <span class="vtag">v9.159</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -451,6 +451,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
     <div class="flex" style="margin-bottom:14px">
       <h2>الاستوديو</h2>
       <span class="tiny" id="studioHint">اختار النوع، اكتب الفكرة، وابنِ.</span>
+        <span class="tiny" id="pubChip" style="display:none"></span>
       <div class="right flex">
         <button class="btn sm" id="btnSave" title="Ctrl+S">💾 حفظ في مشاريعي</button>
         <button class="btn sm" id="btnPub">🚀 نشر</button>
@@ -2388,7 +2389,7 @@ function pvMeta(){
 function show(w,html,o){
  o=o||{};
  cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0,at:Date.now(),pub:o.pub||''};
- renderEd();pvMeta();setPreview(html);
+ renderPubChip();renderEd();pvMeta();setPreview(html);
  store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
  try{localStorage.setItem('arkin2_last',JSON.stringify({w,type,src:cur.src,kind:cur.kind,ai:cur.ai}))}catch(e){if(!window.__lastWarn){window.__lastWarn=1;toast('مساحة المتصفح اتملّت — المشروع مش هيرجع لوحده لما تفتح الصفحة تاني. احفظه في مشاريعي بعد ما تمسح مشاريع قديمة.','bad')}}
  if(location.hash!=='#studio')go('studio');
@@ -2533,8 +2534,17 @@ function saveCurrent(){
  if(!persist()){projects=projects.filter(p=>p.id!==id);updateCounts();return}
  renderLib();updateCounts();toast('اتحفظ في مشاريعي ✓','ok');
 }
+function renderPubChip(){
+ const c=$('#pubChip');if(!c)return;
+ const u=(cur&&cur.pub)||'';
+ if(!u){c.style.display='none';c.innerHTML='';return}
+ c.style.display='inline-flex';c.style.alignItems='center';c.style.gap='6px';
+ c.innerHTML='<a href="'+u+'" target="_blank" rel="noopener" style="color:#ff8a80;text-decoration:none">🔗 المشروع منشور</a><button type="button" class="btn sm ghost" id="pubChipCp" title="انسخ رابط المشروع" style="font-size:11px;padding:1px 8px">نسخ</button>';
+ const b=c.querySelector('#pubChipCp');
+ if(b)b.onclick=()=>copyText(u).then(()=>toast('رابط المشروع اتنسخ ✓','ok')).catch(()=>toast('النسخ ما اشتغلش — افتح الرابط وانسخه يدويًا','bad'));
+}
 function markPublished(url){
- if(!cur)return;cur.pub=url;
+ if(!cur)return;cur.pub=url;renderPubChip();
  try{
   const p=projects.find(x=>x.word===cur.w&&x.type===type&&x.html===cur.html)||projects.find(x=>x.word===cur.w&&x.html===cur.html);
   if(p&&p.pub!==url){p.pub=url;persist(1);renderLib();updateCounts()}
