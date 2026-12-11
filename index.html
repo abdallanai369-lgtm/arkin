@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.156</span>
+  <span class="vtag">v9.157</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2387,7 +2387,7 @@ function pvMeta(){
 }
 function show(w,html,o){
  o=o||{};
- cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0,at:Date.now()};
+ cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0,at:Date.now(),pub:o.pub||''};
  renderEd();pvMeta();setPreview(html);
  store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
  try{localStorage.setItem('arkin2_last',JSON.stringify({w,type,src:cur.src,kind:cur.kind,ai:cur.ai}))}catch(e){if(!window.__lastWarn){window.__lastWarn=1;toast('مساحة المتصفح اتملّت — المشروع مش هيرجع لوحده لما تفتح الصفحة تاني. احفظه في مشاريعي بعد ما تمسح مشاريع قديمة.','bad')}}
@@ -2526,12 +2526,19 @@ function saveCurrent(){
  if(!cur){toast('مفيش مشروع تحفظه','bad');return}
  const now=Date.now();
  const ex=projects.find(p=>p.word===cur.w&&p.type===type&&p.html===cur.html);
- if(ex){const old=ex.updated;ex.updated=now;if(!persist()){ex.updated=old;return}toast('محفوظ بالفعل','ok');renderLib();return}
+ if(ex){const old=ex.updated;const oldPub=ex.pub;ex.updated=now;if(cur.pub&&ex.pub!==cur.pub)ex.pub=cur.pub;if(!persist()){ex.updated=old;return}toast('محفوظ بالفعل','ok');renderLib();return}
  const id='p'+now.toString(36);
- projects.unshift({id:id,word:cur.w,type,html:cur.html,src:cur.src,kind:cur.kind,ai:!!cur.ai,created:now,updated:now});
+ projects.unshift({id:id,word:cur.w,type,html:cur.html,src:cur.src,kind:cur.kind,ai:!!cur.ai,pub:cur.pub||'',created:now,updated:now});
  if(projects.length>40)projects=projects.slice(0,40);
  if(!persist()){projects=projects.filter(p=>p.id!==id);updateCounts();return}
  renderLib();updateCounts();toast('اتحفظ في مشاريعي ✓','ok');
+}
+function markPublished(url){
+ if(!cur)return;cur.pub=url;
+ try{
+  const p=projects.find(x=>x.word===cur.w&&x.type===type&&x.html===cur.html)||projects.find(x=>x.word===cur.w&&x.html===cur.html);
+  if(p&&p.pub!==url){p.pub=url;persist(1);renderLib();updateCounts()}
+ }catch(e){}
 }
 function updateCounts(){
  const n=projects.length;
@@ -2550,13 +2557,14 @@ function renderLib(){
  if(!list.length){g.innerHTML='';if(empty){empty.innerHTML='<div class="big">🔍</div><div>مفيش مشروع بالاسم ده.</div><div class="tiny" style="margin-top:8px">جرّب كلمة تانية، أو امسح خانة البحث ترجع كل المشاريع.</div>';empty.style.display='block'}if(info)info.textContent='مفيش نتائج';return}
  if(empty)empty.style.display='none';
  if(info)info.textContent=q?(list.length+' من '+projects.length):'';
- g.innerHTML=list.map(p=>'<div class="card libcard"><div class="top2"><span class="kind">'+TT[p.type]+'</span>'+(p.ai?'<span class="kind" style="background:rgba(255,255,255,.06);color:var(--mu)">AI</span>':'')+'<span class="meta right">'+fmtDate(p.updated)+'</span></div><h3 title="'+String(p.word).replace(/"/g,'&quot;')+'">'+String(p.word).replace(/</g,'&lt;')+'</h3><div class="meta">'+kb(new Blob([p.html]).size)+'</div><div class="acts"><button class="btn sm" data-open="'+p.id+'">فتح</button><button class="btn sm ghost" data-dl="'+p.id+'">⬇</button><button class="btn sm ghost" data-cp="'+p.id+'">⧉</button><button class="btn sm danger" data-del="'+p.id+'">حذف</button></div></div>').join('');
+ g.innerHTML=list.map(p=>'<div class="card libcard"><div class="top2"><span class="kind">'+TT[p.type]+'</span>'+(p.ai?'<span class="kind" style="background:rgba(255,255,255,.06);color:var(--mu)">AI</span>':'')+'<span class="meta right">'+fmtDate(p.updated)+'</span></div><h3 title="'+String(p.word).replace(/"/g,'&quot;')+'">'+String(p.word).replace(/</g,'&lt;')+'</h3><div class="meta">'+kb(new Blob([p.html]).size)+'</div>'+(p.pub?'<div class="meta" style="margin-top:4px"><a href="'+p.pub+'" target="_blank" rel="noopener" style="color:#ff8a80;text-decoration:none">🔗 الرابط المنشور</a></div>':'')+'<div class="acts"><button class="btn sm" data-open="'+p.id+'">فتح</button><button class="btn sm ghost" data-dl="'+p.id+'">⬇</button><button class="btn sm ghost" data-cp="'+p.id+'">⧉</button>'+(p.pub?'<button class="btn sm ghost" data-pubcp="'+p.id+'" title="انسخ رابط المشروع المنشور">انسخ الرابط</button>':'')+'<button class="btn sm danger" data-del="'+p.id+'">حذف</button></div></div>').join('');
  $$('#libGrid [data-open]').forEach(b=>b.onclick=()=>{
   const p=projects.find(x=>x.id===b.dataset.open);if(!p)return;
-  type=p.type;syncType(p.type);show(p.word,p.html,{src:p.src,kind:p.kind,ai:p.ai});go('studio');
+  type=p.type;syncType(p.type);show(p.word,p.html,{src:p.src,kind:p.kind,ai:p.ai,pub:p.pub||''});go('studio');
  });
  $$('#libGrid [data-dl]').forEach(b=>b.onclick=()=>{const p=projects.find(x=>x.id===b.dataset.dl);if(p)download(slugify(p.word)+'.html',p.html)});
  $$('#libGrid [data-cp]').forEach(b=>b.onclick=()=>{const p=projects.find(x=>x.id===b.dataset.cp);if(p)copyText(p.html).then(()=>toast('اتنسخ ✓','ok'))});
+ $$('#libGrid [data-pubcp]').forEach(b=>b.onclick=()=>{const p=projects.find(x=>x.id===b.dataset.pubcp);if(!p||!p.pub)return;copyText(p.pub).then(()=>toast('رابط المشروع اتنسخ ✓','ok')).catch(()=>toast('النسخ ما اشتغلش — افتح الرابط وانسخه يدويًا','bad'))});
  $$('#libGrid [data-del]').forEach(b=>b.onclick=()=>{
   const p=projects.find(x=>x.id===b.dataset.del);if(!p)return;
   if(!confirm('تحذف «'+p.word+'»؟'))return;
@@ -2682,7 +2690,7 @@ async function publish(){
   say('✓ الملف اترفع: '+slug+'/index.html');
   const pg=await gh(tok,'/repos/'+me+'/'+repoName+'/pages');
   if(pg.s===404){say('تفعيل GitHub Pages…');const e=await gh(tok,'/repos/'+me+'/'+repoName+'/pages',{method:'POST',body:{source:{branch:br,path:'/'}}});if(e.s!==201&&e.s!==409)throw new Error('تعذر تفعيل Pages (HTTP '+e.s+') '+((e.j&&e.j.message)||''))}
-  const url='https://'+me+'.github.io/'+repoName+'/'+slug+'/';
+  const url='https://'+me+'.github.io/'+repoName+'/'+slug+'/';markPublished(url);
   say('⏳ بانتظار ما الرابط يشتغل (لحد دقيقتين)…');
   let up=false;for(let i=0;i<24&&!up;i++){await new Promise(x=>setTimeout(x,5000));try{const q=await fetch(url+'?t='+Date.now(),{cache:'no-store'});up=q.ok}catch(e){}}
   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=url;link.style.color='#ff8a80';lk.appendChild(link);
@@ -2694,6 +2702,7 @@ async function publish(){
    actions.append(copy,status);lk.appendChild(actions);
   }
   say(up?'✓ الرابط جاهز للمشاركة. أي حد يقدر يفتح المشروع.':'⚠ الملف اترفع، بس الرابط لسه مش جاهز. افتحه بعد دقيقة واتأكد إنه شغّال قبل ما تبعته.');
+  if(!projects.some(x=>x.pub===url))say('الرابط مش محفوظ في مشاريعي — اضغط «حفظ في مشاريعي» وهو هيرجع مع المشروع.');
   toast(up?'اتنشر ✓':'اترفع، الرابط لسه بينشر',up?'ok':'bad');
  }catch(e){
   let m=String((e&&e.message)||'');
