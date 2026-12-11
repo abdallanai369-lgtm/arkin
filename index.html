@@ -125,6 +125,8 @@ h3{font-size:16px;font-weight:800}
 /* ===== inputs ===== */
 .field{display:grid;gap:7px}
 .field > label{font-size:12.5px;font-weight:800;color:var(--mu);letter-spacing:.02em}
+.field > .frow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.field > .frow > label{font-size:12.5px;font-weight:800;color:var(--mu);letter-spacing:.02em}
 .inp,select.inp,textarea.inp{
   width:100%;padding:12px 14px;border-radius:var(--r2);border:1px solid var(--line2);
   background:var(--bg2);color:var(--tx);font-size:14.5px;transition:.16s
@@ -339,7 +341,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.160</span>
+  <span class="vtag">v9.161</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -495,7 +497,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
             </div>
           </div>
           <div class="field">
-            <label for="extra">تفاصيل إضافية (اختياري، للذكاء الاصطناعي)</label>
+            <div class="frow"><label for="extra">تفاصيل إضافية (اختياري، للذكاء الاصطناعي)</label><button type="button" class="btn sm ghost" id="extraClear" title="امسح التفاصيل" style="display:none;font-size:11px;padding:1px 8px">امسح</button></div>
             <textarea class="inp" id="extra" placeholder="مثال: عيادة أسنان في القاهرة، ألوان هادية، قسم أسعار وزر حجز واتساب."></textarea>
             <div class="tiny" style="margin-top:6px"><span class="kbd">Ctrl/⌘ + Enter</span> يبدأ التوليد بالذكاء الاصطناعي</div>
           </div>
@@ -2757,7 +2759,7 @@ if($('#btnTpl'))$('#btnTpl').onclick=makeFromTemplate;
 if($('#sWord'))$('#sWord').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();const b=$('#btnTpl');if(b&&!b.disabled)makeFromTemplate()}});
 if($('#btnAI'))$('#btnAI').onclick=generateAI;
 if($('#extra'))$('#extra').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();const b=$('#btnAI');if(b&&!b.disabled)generateAI()}});
-if($('#extra'))(function(ta){const fit=()=>{ta.style.height='auto';const h=Math.min(Math.max(ta.scrollHeight,74),240);ta.style.height=h+'px';ta.style.overflowY=ta.scrollHeight>240?'auto':'hidden'};ta.addEventListener('input',fit);fit()})($('#extra'));
+if($('#extra'))(function(ta){const cl=$('#extraClear');const fit=()=>{ta.style.height='auto';const h=Math.min(Math.max(ta.scrollHeight,74),240);ta.style.height=h+'px';ta.style.overflowY=ta.scrollHeight>240?'auto':'hidden';if(cl)cl.style.display=ta.value.trim()?'inline-flex':'none'};ta.addEventListener('input',fit);if(cl)cl.onclick=()=>{ta.value='';fit();ta.focus()};fit()})($('#extra'));
 
 /* ---------- image / model assets for 3D ---------- */
 const ASSETUI={};
