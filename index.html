@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.155</span>
+  <span class="vtag">v9.156</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -495,7 +495,8 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
           </div>
           <div class="field">
             <label for="extra">تفاصيل إضافية (اختياري، للذكاء الاصطناعي)</label>
-            <textarea class="inp" id="extra" placeholder="مثال: عيادة أسنان في القاهرة، ألوان هادية، قسم أسعار وزر حجز واتساب. (Ctrl+Enter يبدأ التوليد بالذكاء الاصطناعي)"></textarea>
+            <textarea class="inp" id="extra" placeholder="مثال: عيادة أسنان في القاهرة، ألوان هادية، قسم أسعار وزر حجز واتساب."></textarea>
+            <div class="tiny" style="margin-top:6px"><span class="kbd">Ctrl/⌘ + Enter</span> يبدأ التوليد بالذكاء الاصطناعي</div>
           </div>
         </div>
 
@@ -2736,6 +2737,7 @@ if($('#btnTpl'))$('#btnTpl').onclick=makeFromTemplate;
 if($('#sWord'))$('#sWord').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();const b=$('#btnTpl');if(b&&!b.disabled)makeFromTemplate()}});
 if($('#btnAI'))$('#btnAI').onclick=generateAI;
 if($('#extra'))$('#extra').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();const b=$('#btnAI');if(b&&!b.disabled)generateAI()}});
+if($('#extra'))(function(ta){const fit=()=>{ta.style.height='auto';const h=Math.min(Math.max(ta.scrollHeight,74),240);ta.style.height=h+'px';ta.style.overflowY=ta.scrollHeight>240?'auto':'hidden'};ta.addEventListener('input',fit);fit()})($('#extra'));
 
 /* ---------- image / model assets for 3D ---------- */
 const ASSETUI={};
