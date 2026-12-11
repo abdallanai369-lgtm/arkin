@@ -339,7 +339,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.159</span>
+  <span class="vtag">v9.160</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2223,12 +2223,13 @@ function errText(e){const k=errKind(e);
 function logNote(e){const k=errKind(e);return k==='badkey'?'مفتاح مرفوض':k==='quota'?'حد المفتاح خلص':k==='busy'?'ضغط مؤقت على الخدمة':k==='net'?'الشبكة مقطوعة':k==='timeout'?'مهلة':k==='empty'?'رد فاضي':k==='nokey'?'مفيش مفتاح':'فشل'}
 async function runChain(sys,user,onLog){
  const ch=chainList();if(!ch.length)throw new Error('NOCHAIN');const log=[];let lastK=null,sameK=true;
+ try{const fv=store.get('arkin_fav','');if(fv){const i=ch.findIndex(x=>x.p+'|'+x.m===fv);if(i>0)ch.unshift(ch.splice(i,1)[0])}}catch(e){}
  for(const r of ch){
   if(window.__genCancel){const e=new Error('اتلغى التوليد');e.cancelled=1;throw e}
   if(!getKey(r.p)){log.push('⏭ '+r.m+' — مفيش مفتاح، بنعديه');onLog&&onLog(log);continue}
   onLog&&onLog(log.concat(['⏳ '+r.m+' …']));
   const __tm=Date.now();
-  try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m+' — '+((Date.now()-__tm)/1000).toFixed(1)+'ث');onLog&&onLog(log);out.log=log;return out}
+  try{const out=await callRoute(r,sys,user);log.push('✓ '+r.m+' — '+((Date.now()-__tm)/1000).toFixed(1)+'ث');onLog&&onLog(log);out.log=log;try{store.set('arkin_fav',r.p+'|'+r.m)}catch(e){}return out}
   catch(e){const kk=errKind(e);if(lastK&&kk!==lastK)sameK=false;lastK=kk;log.push('✗ '+r.m+' — '+logNote(e)+' — بنجرّب اللي بعده');onLog&&onLog(log)}
  }
  const err=new Error('كل النماذج فشلت');err.log=log;if(lastK&&sameK)err.kind=lastK;throw err;
