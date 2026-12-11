@@ -341,7 +341,7 @@ footer.foot{text-align:center;color:var(--mu2);font-size:12px;padding:26px 0 10p
 <body>
 <header class="top">
   <a class="brand" href="#home" aria-label="أركين"><span class="mk">A</span><span><b>أركين</b><small>TITAN Digital</small></span></a>
-  <span class="vtag">v9.162</span>
+  <span class="vtag">v9.163</span>
   <nav class="nav" id="nav">
     <a href="#home" data-route="home">الرئيسية</a>
     <a href="#studio" data-route="studio">الاستوديو</a>
@@ -2286,6 +2286,12 @@ const ROUTES=['home','studio','library','settings'];
 let device='desk';
 function getStyle(){return ($('#sStyle')&&$('#sStyle').value)||'neon'}
 function getLang(){return ($('#sLang')&&$('#sLang').value)||'ar'}
+function renderStudioHint(){
+ const h=$('#studioHint');if(!h)return;
+ if(!cur){h.textContent='اختار النوع، اكتب الفكرة، وابنِ.';return}
+ const saved=projects.some(p=>p.word===cur.w&&p.type===type&&p.html===cur.html);
+ h.textContent=(cur.w||'مشروع')+' · '+(saved?'محفوظ في مشاريعي':'لسه مش محفوظ');
+}
 function syncStudioFields(w){
  const a=$('#sWord'),b=$('#w'),x=$('#extra');
  if(a)a.value=w||'';
@@ -2398,7 +2404,7 @@ function pvMeta(){
 function show(w,html,o){
  o=o||{};
  cur={w,html,src:o.src||html,kind:o.kind||'html',hist:o.hist||[],ai:!!o.ai,fixTries:o.fixTries||0,at:Date.now(),pub:o.pub||''};
- renderPubChip();renderEd();pvMeta();setPreview(html);
+ renderPubChip();renderStudioHint();renderEd();pvMeta();setPreview(html);
  store.set('arkin_n',(+store.get('arkin_n','0')+1)+'');
  try{localStorage.setItem('arkin2_last',JSON.stringify({w,type,src:cur.src,kind:cur.kind,ai:cur.ai}))}catch(e){if(!window.__lastWarn){window.__lastWarn=1;toast('مساحة المتصفح اتملّت — المشروع مش هيرجع لوحده لما تفتح الصفحة تاني. احفظه في مشاريعي بعد ما تمسح مشاريع قديمة.','bad')}}
  if(location.hash!=='#studio')go('studio');
@@ -2568,7 +2574,7 @@ let libQ='';
 function libFilter(v){libQ=(v||'').trim();renderLib()}
 function renderLib(){
  const g=$('#libGrid');if(!g)return;
- updateCounts();
+ updateCounts();renderStudioHint();
  const empty=$('#libEmpty'),info=$('#libSearchInfo'),q=libQ;
  if(!projects.length){g.innerHTML='';if(empty){empty.innerHTML='<div class="big">🗂</div><div>مفيش مشاريع محفوظة لسه.</div><div class="tiny" style="margin-top:8px">ابنِ مشروع من الاستوديو واضغط «حفظ في مشاريعي».</div>';empty.style.display='block'}if(info)info.textContent='';return}
  const ql=q.toLowerCase();
